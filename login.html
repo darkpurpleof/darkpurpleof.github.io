@@ -2669,7 +2669,7 @@ async function refreshLegacyStatus() {
 }
 
     // Credentials are verified server-side; the page only exchanges the returned token.
-    const AUTH_LOGIN_URLS = "https://darkpurpleofswbsite.netlify.app/auth/login"
+    const AUTH_LOGIN_URLS = ["https://darkpurpleofswebsite.netlify.app/auth/login"];
 
     async function postLogin(email, password) {
       let lastErr;
