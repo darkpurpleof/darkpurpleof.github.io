@@ -7,42 +7,45 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { box-sizing: border-box; }
+  *, *::before, *::after { box-sizing: border-box; border-radius: 0 !important; }
   html, body { height: 100%; width: 100%; overflow-x: hidden; }
   img { max-width: 100%; display: block; }
 
   :root{
-    --bg: #171717;
-    --panel: #1b1b1b;
-    --card: #1f1f1f;
-    --card-2: #232323;
-    --muted: #a8a8a8;
-    --text: #eaeaea;
-    --accent: #6b21a8;
-    --accent-strong: #5b21b6;
-    --border: rgba(255,255,255,0.05);
-    --border-strong: rgba(255,255,255,0.08);
-    --soft: rgba(255,255,255,0.03);
-    --redeem: #2196f3;
-    --redeem-strong: #1c86dd;
+    --bg: #121315;
+    --panel: #161719;
+    --card: #1a1b1e;
+    --card-2: #1a1b1e;
+    --muted: #9a9ea6;
+    --text: #e4e6ea;
+    --accent: #8f86b8;
+    --accent-strong: #3b3558;
+    --border: #2a2c31;
+    --border-strong: #3a3d44;
+    --soft: #1e1f23;
+    --redeem: #5b8db8;
+    --redeem-strong: #4a7aa3;
     --moderation: #564059;
-    --watchdog: #8b3a3a;
-    --community: #345cfb;
-    --community-hover: #4b7bf5;
-    --radius: 16px;
+    --watchdog: #a04848;
+    --community: #7aa2d6;
+    --community-hover: #9bbbe6;
+    --radius: 0;
     --mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
   }
 
   body.light {
-    --bg: #f6f8fb;
-    --panel: #ffffff;
+    --bg: #ffffff;
+    --panel: #f6f6f7;
     --card: #ffffff;
-    --card-2: #f8fafc;
-    --muted: #475569;
-    --text: #0f172a;
-    --border: rgba(0,0,0,0.06);
-    --border-strong: rgba(0,0,0,0.09);
-    --soft: rgba(0,0,0,0.025);
+    --card-2: #f6f6f7;
+    --muted: #55595f;
+    --text: #15171a;
+    --accent: #3d3566;
+    --accent-strong: #3d3566;
+    --border: #d4d6da;
+    --border-strong: #b4b8be;
+    --soft: #f0f0f2;
+    --community: #1f4f8f;
   }
 
   body {
@@ -51,7 +54,7 @@
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
-    transition: background .25s ease, color .25s ease;
+    -webkit-font-smoothing: antialiased;
   }
 
   a { color: inherit; }
@@ -60,143 +63,228 @@
   /* ---------- Layout ---------- */
   main.container {
     max-width: 1320px; width: 100%; margin: 0 auto; padding: 0 20px;
-    display: grid; grid-template-columns: 250px minmax(0,1fr) 220px;
+    display: grid; grid-template-columns: 250px minmax(0,1fr) 210px;
     gap: 0; align-items: start;
+    border-left: 1px solid var(--border); border-right: 1px solid var(--border);
   }
   @media (max-width: 1180px) { main.container { grid-template-columns: 230px minmax(0,1fr); } .toc-col { display: none; } }
-  @media (max-width: 860px) { main.container { grid-template-columns: 1fr; padding: 0; } .side-col { display: none; } }
+  @media (max-width: 860px) { main.container { grid-template-columns: 1fr; padding: 0; border: none; } .side-col { display: none; } }
 
   /* ---------- Left sidebar ---------- */
-  .side-col { position: sticky; top: 60px; align-self: start; height: calc(100vh - 60px); overflow-y: auto; padding: 22px 16px 40px 0; border-right: 1px solid var(--border); }
-  .side-col::-webkit-scrollbar { width: 5px; }
-  .side-col::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 999px; }
-  .side-search { display: flex; align-items: center; gap: 8px; background: var(--soft); border: 1px solid var(--border-strong); border-radius: 10px; padding: 8px 10px; margin-bottom: 18px; }
+  .side-col { position: sticky; top: 60px; align-self: start; height: calc(100vh - 60px); overflow-y: auto; padding: 20px 16px 40px 0; border-right: 1px solid var(--border); background: var(--bg); }
+  .side-col::-webkit-scrollbar { width: 6px; }
+  .side-col::-webkit-scrollbar-thumb { background: var(--border-strong); }
+  .side-search { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border-strong); padding: 7px 10px; margin-bottom: 22px; }
   .side-search svg { width: 14px; height: 14px; color: var(--muted); flex-shrink: 0; }
   .side-search input { background: none; border: none; outline: none; color: var(--text); font-size: 13px; width: 100%; font-family: inherit; }
   .side-search input::placeholder { color: var(--muted); }
+  .side-search:focus-within { border-color: var(--accent); }
 
-  .nav-group { margin-bottom: 18px; }
-  .nav-group-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 0 10px; margin-bottom: 6px; }
-  .nav-group a { display: block; font-size: 13.5px; color: var(--muted); text-decoration: none; padding: 6px 10px; border-radius: 8px; border-left: 2px solid transparent; margin-bottom: 1px; transition: background .12s ease, color .12s ease, border-color .12s ease; }
+  .nav-group { margin-bottom: 22px; }
+  .nav-group-title { font-family: var(--mono); font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); padding: 0 10px 6px; margin-bottom: 6px; border-bottom: 1px solid var(--border); }
+  .nav-group a { display: block; font-size: 13px; color: var(--muted); text-decoration: none; padding: 5px 10px; border-left: 2px solid transparent; margin-bottom: 0; }
   .nav-group a:hover { color: var(--text); background: var(--soft); }
   .nav-group a.active { color: var(--text); background: var(--soft); border-left-color: var(--accent); font-weight: 600; }
 
   /* ---------- Right mini-TOC ---------- */
-  .toc-col { position: sticky; top: 60px; align-self: start; height: calc(100vh - 60px); overflow-y: auto; padding: 22px 0 40px 18px; }
-  .toc-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 10px; }
-  .toc-col a { display: block; font-size: 12.5px; color: var(--muted); text-decoration: none; padding: 4px 0 4px 12px; border-left: 1px solid var(--border-strong); margin-bottom: 1px; }
+  .toc-col { position: sticky; top: 60px; align-self: start; height: calc(100vh - 60px); overflow-y: auto; padding: 20px 0 40px 18px; border-left: 1px solid var(--border); margin-left: -1px; }
+  .toc-label { font-family: var(--mono); font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  .toc-col a { display: block; font-size: 12.5px; color: var(--muted); text-decoration: none; padding: 4px 0 4px 10px; border-left: 2px solid transparent; }
   .toc-col a:hover, .toc-col a.active { color: var(--text); border-left-color: var(--accent); }
 
   /* ---------- Content ---------- */
-  .content { min-width: 0; padding: 0 26px 90px 26px; }
+  .content { min-width: 0; padding: 0 36px 90px 36px; }
   @media (max-width: 860px) { .content { padding: 0 16px 80px 16px; } }
 
-  .hero { padding: 46px 0 30px 0; border-bottom: 1px solid var(--border); margin-bottom: 34px; }
-  .hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .07em; background: color-mix(in srgb, var(--accent) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); padding: 6px 11px; border-radius: 999px; margin-bottom: 16px; }
-  .hero h1 { margin: 0 0 12px 0; font-size: 38px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.12; }
-  .hero p { margin: 0; font-size: 15.5px; line-height: 1.65; color: var(--muted); max-width: 640px; }
-  .hero-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
-  .hero-tag { font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--muted); background: var(--card-2); border: 1px solid var(--border-strong); padding: 5px 9px; border-radius: 7px; }
+  .hero { padding: 40px 0 28px 0; border-bottom: 2px solid var(--text); margin-bottom: 40px; }
+  .hero::before { content: "DEVELOPER REFERENCE  /  .DPPLUGIN  /  PLUGIN SPECIFICATION"; display: block; font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: .12em; color: var(--muted); margin-bottom: 18px; }
+  .hero-eyebrow { display: inline-flex; font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .1em; border: 1px solid var(--border-strong); padding: 4px 8px; margin-bottom: 16px; }
+  .hero h1 { margin: 0 0 14px 0; font-size: 30px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.2; }
+  .hero p { margin: 0; font-size: 14.5px; line-height: 1.7; color: var(--muted); max-width: 680px; }
+  .hero p code { font-family: var(--mono); font-size: 12.5px; color: var(--text); background: var(--soft); border: 1px solid var(--border-strong); padding: 1px 5px; }
+  .hero-tags { display: flex; gap: 0; flex-wrap: wrap; margin-top: 20px; }
+  .hero-tag { font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--muted); border: 1px solid var(--border-strong); margin: 0 -1px -1px 0; padding: 4px 9px; }
 
-  section.doc-section { margin-bottom: 52px; scroll-margin-top: 76px; }
-  .doc-section h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 6px 0; display: flex; align-items: center; gap: 10px; }
-  .doc-section h2 .num { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--accent); }
-  .doc-kicker { color: var(--muted); font-size: 14px; margin: 0 0 22px 0; line-height: 1.6; max-width: 720px; }
-  .doc-section h3 { font-size: 16.5px; font-weight: 700; margin: 30px 0 10px 0; letter-spacing: -0.01em; }
-  .doc-section h4 { font-size: 14px; font-weight: 700; margin: 20px 0 8px 0; color: var(--text); }
-  .doc-section p { font-size: 14.5px; line-height: 1.72; color: var(--muted); margin: 0 0 14px 0; }
-  .doc-section p code, li code { background: var(--card-2); border: 1px solid var(--border-strong); border-radius: 5px; padding: 1.5px 6px; font-size: 12.5px; color: var(--text); }
-  .doc-section ul, .doc-section ol { font-size: 14.5px; line-height: 1.75; color: var(--muted); padding-left: 20px; margin: 0 0 16px 0; }
-  .doc-section li { margin-bottom: 5px; }
-  .doc-section li strong, .doc-section p strong { color: var(--text); font-weight: 700; }
-  .doc-section a.inline-link { color: var(--community); text-decoration: none; border-bottom: 1px dotted var(--community); }
+  section.doc-section { margin-bottom: 56px; scroll-margin-top: 76px; padding-top: 22px; border-top: 1px solid var(--border-strong); }
+  .doc-section h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 8px 0; display: flex; align-items: baseline; gap: 12px; }
+  .doc-section h2 .num { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--bg); background: var(--text); padding: 2px 6px; letter-spacing: .04em; }
+  .doc-kicker { color: var(--muted); font-size: 14px; margin: 0 0 22px 0; line-height: 1.7; max-width: 740px; }
+  .doc-section h3 { font-size: 15px; font-weight: 700; margin: 32px 0 10px 0; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  .doc-section h4 { font-size: 13.5px; font-weight: 700; margin: 20px 0 8px 0; color: var(--text); }
+  .doc-section p { font-size: 14px; line-height: 1.75; color: var(--muted); margin: 0 0 14px 0; max-width: 780px; }
+  .doc-section p code, li code, .doc-kicker code { background: var(--soft); border: 1px solid var(--border-strong); padding: 1px 5px; font-size: 12px; color: var(--text); }
+  .doc-section ul, .doc-section ol { font-size: 14px; line-height: 1.75; color: var(--muted); padding-left: 20px; margin: 0 0 16px 0; max-width: 780px; }
+  .doc-section ul { list-style: square; }
+  .doc-section li { margin-bottom: 6px; }
+  .doc-section li::marker { color: var(--accent); }
+  .doc-section li strong, .doc-section p strong { color: var(--text); font-weight: 600; }
+  .doc-section a.inline-link { color: var(--community); text-decoration: underline; }
 
   /* callouts */
-  .callout { display: flex; gap: 12px; border-radius: 12px; padding: 14px 16px; margin: 18px 0; border: 1px solid var(--border-strong); }
-  .callout svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; }
-  .callout-title { font-weight: 700; font-size: 13.5px; margin-bottom: 3px; }
-  .callout-body { font-size: 13.5px; line-height: 1.6; color: var(--muted); }
-  .callout.info { background: color-mix(in srgb, var(--redeem) 10%, transparent); border-color: color-mix(in srgb, var(--redeem) 30%, transparent); }
+  .callout { display: flex; gap: 12px; padding: 12px 16px; margin: 20px 0; border: 1px solid var(--border-strong); border-left-width: 4px; background: var(--soft); max-width: 780px; }
+  .callout svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 2px; fill: currentColor !important; }
+  .callout-title { font-family: var(--mono); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+  .callout-body { font-size: 13px; line-height: 1.65; color: var(--muted); }
+  .callout-body code { background: var(--bg); border: 1px solid var(--border-strong); padding: 1px 5px; font-size: 12px; color: var(--text); }
+  .callout.info { border-left-color: var(--redeem); }
   .callout.info svg, .callout.info .callout-title { color: var(--redeem); }
-  .callout.warn { background: color-mix(in srgb, var(--watchdog) 12%, transparent); border-color: color-mix(in srgb, var(--watchdog) 35%, transparent); }
-  .callout.warn svg, .callout.warn .callout-title { color: #d98a8a; }
-  .callout.note { background: var(--soft); border-color: var(--border-strong); }
+  .callout.warn { border-left-color: var(--watchdog); }
+  .callout.warn svg, .callout.warn .callout-title { color: #c97a7a; }
+  body.light .callout.warn svg, body.light .callout.warn .callout-title { color: #8a2f2f; }
+  .callout.note { border-left-color: var(--accent); }
   .callout.note svg, .callout.note .callout-title { color: var(--text); }
 
   /* code blocks */
-  .code-block { position: relative; background: var(--card-2); border: 1px solid var(--border-strong); border-radius: 12px; margin: 16px 0; overflow: hidden; }
-  .code-block-head { display: flex; align-items: center; justify-content: space-between; padding: 9px 14px; border-bottom: 1px solid var(--border); }
-  .code-block-lang { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
-  .copy-btn { font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--muted); background: var(--soft); border: 1px solid var(--border-strong); border-radius: 6px; padding: 4px 8px; cursor: pointer; }
-  .copy-btn:hover { color: var(--text); }
-  .code-block pre { margin: 0; padding: 16px; overflow-x: auto; font-size: 12.8px; line-height: 1.65; color: var(--text); }
+  .code-block { position: relative; background: #0d0e10; border: 1px solid var(--border-strong); margin: 18px 0; overflow: hidden; max-width: 780px; }
+  body.light .code-block { background: #f6f6f7; }
+  .code-block-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; border-bottom: 1px solid var(--border-strong); background: var(--soft); }
+  .code-block-lang { font-family: var(--mono); font-size: 10.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .copy-btn { font-family: var(--mono); font-size: 10.5px; font-weight: 600; color: var(--muted); background: transparent; border: 1px solid var(--border-strong); padding: 3px 8px; cursor: pointer; text-transform: uppercase; letter-spacing: .06em; }
+  .copy-btn:hover { color: var(--text); border-color: var(--text); }
+  .code-block pre { margin: 0; padding: 16px; overflow-x: auto; font-size: 12.5px; line-height: 1.65; color: var(--text); }
   .code-block pre::-webkit-scrollbar { height: 6px; }
-  .code-block pre::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 999px; }
-  .tok-key { color: #c9a0ff; } .tok-str { color: #822cc4; } .tok-com { color: var(--muted); font-style: italic; } .tok-punc { color: var(--muted); }
-
-  /* file tree */
-  .file-tree { background: var(--card-2); border: 1px solid var(--border-strong); border-radius: 12px; padding: 16px 18px; font-family: var(--mono); font-size: 12.8px; line-height: 1.9; color: var(--text); margin: 16px 0; overflow-x: auto; }
-  .file-tree .dim { color: var(--muted); }
-  .file-tree .hl { color: #c9a0ff; }
+  .code-block pre::-webkit-scrollbar-thumb { background: var(--border-strong); }
+  .tok-key { color: #9db4d6; } .tok-str { color: #d9a66b; } .tok-num { color: #c7a0f0; } .tok-kw { color: #c792d6; } .tok-com { color: var(--muted); font-style: italic; } .tok-punc { color: var(--muted); }
+  body.light .tok-key { color: #1f4f8f; } body.light .tok-str { color: #9a5a10; } body.light .tok-num { color: #6a3fb0; } body.light .tok-kw { color: #8a2f8a; }
 
   /* tables */
-  .table-wrap { overflow-x: auto; margin: 16px 0; border: 1px solid var(--border-strong); border-radius: 12px; }
+  .table-wrap { overflow-x: auto; margin: 18px 0; border: 1px solid var(--border-strong); }
   table.doc-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 560px; }
-  table.doc-table th { text-align: left; background: var(--card-2); color: var(--text); font-weight: 700; padding: 10px 14px; border-bottom: 1px solid var(--border-strong); white-space: nowrap; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
-  table.doc-table td { padding: 11px 14px; border-bottom: 1px solid var(--border); color: var(--muted); vertical-align: top; }
+  table.doc-table th { text-align: left; background: var(--soft); color: var(--text); font-family: var(--mono); font-weight: 600; padding: 9px 14px; border-bottom: 2px solid var(--border-strong); border-right: 1px solid var(--border); white-space: nowrap; font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; }
+  table.doc-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); color: var(--muted); vertical-align: top; line-height: 1.6; }
+  table.doc-table th:last-child, table.doc-table td:last-child { border-right: none; }
+  table.doc-table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--soft) 55%, transparent); }
   table.doc-table tr:last-child td { border-bottom: none; }
   table.doc-table td:first-child, table.doc-table td code { color: var(--text); }
-  table.doc-table code { font-family: var(--mono); font-size: 12.2px; background: var(--soft); border: 1px solid var(--border-strong); padding: 1.5px 6px; border-radius: 5px; white-space: nowrap; }
-  .badge { display: inline-block; font-family: var(--mono); font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; text-transform: uppercase; letter-spacing: .03em; }
-  .badge.req { background: color-mix(in srgb, var(--watchdog) 22%, transparent); color: #e6a3a3; }
-  .badge.opt { background: color-mix(in srgb, var(--redeem) 18%, transparent); color: #8fc6f8; }
+  table.doc-table code { font-family: var(--mono); font-size: 12px; background: var(--bg); border: 1px solid var(--border-strong); padding: 1px 5px; white-space: nowrap; }
+  .badge { display: inline-block; font-family: var(--mono); font-size: 10px; font-weight: 600; padding: 2px 6px; text-transform: uppercase; letter-spacing: .06em; border: 1px solid; }
+  .badge.req { border-color: var(--watchdog); color: #c97a7a; }
+  .badge.opt { border-color: var(--redeem); color: #8fb4d6; }
 
-  /* method cards */
-  .method-card { border: 1px solid var(--border-strong); border-radius: 14px; background: var(--card); margin: 16px 0; overflow: hidden; }
-  .method-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 13px 16px; border-bottom: 1px solid var(--border); background: var(--card-2); }
-  .method-sig { font-family: var(--mono); font-size: 13.5px; font-weight: 700; color: var(--text); }
-  .method-sig .fn { color: #c9a0ff; }
-  .method-tag { font-family: var(--mono); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 2px 8px; border-radius: 999px; }
-  .method-tag.async { background: color-mix(in srgb, var(--redeem) 20%, transparent); color: #8fc6f8; }
-  .method-tag.sync { background: color-mix(in srgb, var(--accent) 22%, transparent); color: #c9a0ff; }
-  .method-body { padding: 14px 16px; }
-  .method-body p { margin: 0 0 10px 0; font-size: 13.5px; }
-  .method-params { font-size: 12.8px; }
+  /* step list */
+  .steps { counter-reset: step; list-style: none; padding-left: 0; margin: 20px 0; border-left: 1px solid var(--border-strong); }
+  .steps li { counter-increment: step; position: relative; padding: 0 0 0 48px; margin-bottom: 22px; font-size: 14px; color: var(--muted); line-height: 1.7; }
+  .steps li::before { content: counter(step, decimal-leading-zero); position: absolute; left: -1px; top: 0; width: 34px; height: 24px; background: var(--bg); border: 1px solid var(--border-strong); color: var(--text); font-family: var(--mono); font-weight: 600; font-size: 11.5px; display: grid; place-items: center; }
+  .steps li strong { color: var(--text); }
+
+  .pill-row { display: flex; gap: 0; flex-wrap: wrap; margin: 14px 0; }
+  .pill { font-family: var(--mono); font-size: 11.5px; font-weight: 500; color: var(--text); border: 1px solid var(--border-strong); margin: 0 -1px -1px 0; padding: 4px 10px; }
+
+  .image-placeholder { margin: 16px 0; border: 1px solid var(--border-strong); background: var(--soft); overflow: hidden; }
+  .image-placeholder-frame { aspect-ratio: 16/8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--muted); padding: 20px; text-align: center; }
+  .image-placeholder-frame svg { width: 30px; height: 30px; opacity: .6; }
+  .image-placeholder-frame span { font-family: var(--mono); font-size: 11.5px; font-weight: 500; }
+  .image-placeholder-frame code { background: var(--bg); border: 1px solid var(--border-strong); padding: 1px 5px; font-size: 11.5px; }
+
+  hr.sep { border: none; border-top: 1px solid var(--border-strong); margin: 40px 0; }
+
+  #toast { position: fixed; top: 74px; left: 50%; transform: translateX(-50%); padding: 9px 14px; font-family: var(--mono); font-weight: 600; font-size: 12px; display: none; z-index: 999; border: 1px solid var(--border-strong); background: var(--text); color: var(--bg); }
+
+  @media (max-width: 600px) { .hero h1 { font-size: 24px; } .hero::before { font-size: 9.5px; } }
+
+  /* ===== additions ===== */
+  :root { --code-bg: #0d0e10; }
+  body.light { --code-bg: #f6f6f7; }
+  .code-block { background: var(--code-bg) !important; }
+
+  kbd { font-family: var(--mono); font-size: 10.5px; color: var(--muted); border: 1px solid var(--border-strong); padding: 0 5px; line-height: 16px; background: var(--bg); flex-shrink: 0; }
+
+  #progress { position: fixed; top: 60px; left: 0; height: 2px; width: 0; background: var(--accent); z-index: 140; }
+  #backTop { position: fixed; right: 20px; bottom: 20px; width: 36px; height: 36px; display: none; align-items: center; justify-content: center; background: var(--bg); color: var(--text); border: 1px solid var(--border-strong); font-family: var(--mono); font-size: 14px; cursor: pointer; z-index: 140; }
+  #backTop:hover { border-color: var(--text); }
+  #backTop.show { display: flex; }
+
+  /* spec grid in hero */
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--border-strong); border: 1px solid var(--border-strong); margin: 26px 0 0 0; max-width: 780px; }
+  .meta-cell { background: var(--bg); padding: 10px 14px; }
+  .meta-cell dt { font-family: var(--mono); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 4px; }
+  .meta-cell dd { margin: 0; font-family: var(--mono); font-size: 13px; color: var(--text); }
+
+  /* heading anchors */
+  .doc-section h2 a.anchor { margin-left: auto; font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--muted); text-decoration: none; opacity: 0; padding: 0 4px; }
+  .doc-section h2:hover a.anchor, .doc-section h2 a.anchor:focus { opacity: 1; }
+  .doc-section h2 a.anchor:hover { color: var(--text); }
+  .doc-section h2 { max-width: 780px; }
+
+  /* tabs */
+  .code-tabs { margin: 18px 0; max-width: 780px; }
+  .tab-list { display: flex; border: 1px solid var(--border-strong); border-bottom: none; background: var(--soft); overflow-x: auto; }
+  .tab-btn { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .04em; padding: 8px 16px; background: transparent; border: none; border-right: 1px solid var(--border-strong); color: var(--muted); cursor: pointer; white-space: nowrap; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { background: var(--code-bg); color: var(--text); box-shadow: inset 0 2px 0 var(--accent); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .code-tabs .code-block { margin: 0; }
+
+  /* checklist */
+  .doc-section ul.checklist { list-style: none; padding: 0; margin: 14px 0 18px; border: 1px solid var(--border-strong); max-width: 780px; }
+  .checklist li { margin: 0; border-bottom: 1px solid var(--border); }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist label { display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px; cursor: pointer; font-size: 13.5px; }
+  .checklist label:hover { background: var(--soft); }
+  .checklist input { appearance: none; -webkit-appearance: none; width: 15px; height: 15px; margin: 3px 0 0; border: 1px solid var(--border-strong); background: var(--bg); flex-shrink: 0; cursor: pointer; position: relative; }
+  .checklist input:checked { background: var(--accent); border-color: var(--accent); }
+  .checklist input:checked::after { content: ""; position: absolute; left: 4px; top: 0px; width: 4px; height: 9px; border: solid var(--bg); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .checklist input:checked + span { color: var(--text); }
+
+  /* FAQ */
+  .faq { margin: 16px 0; max-width: 780px; }
+  .faq details { border: 1px solid var(--border-strong); margin-bottom: -1px; }
+  .faq summary { cursor: pointer; padding: 11px 14px; font-weight: 600; font-size: 13.5px; color: var(--text); list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; font-family: var(--mono); color: var(--muted); }
+  .faq details[open] summary::after { content: "\2212"; }
+  .faq details[open] summary { background: var(--soft); border-bottom: 1px solid var(--border); }
+  .faq-body { padding: 12px 14px 14px; font-size: 13.5px; line-height: 1.7; color: var(--muted); }
+  .faq-body code { background: var(--soft); border: 1px solid var(--border-strong); padding: 1px 5px; font-size: 12px; color: var(--text); }
+
+  /* status chips used in tables */
+  .chip { display: inline-block; font-family: var(--mono); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; padding: 2px 6px; border: 1px solid var(--border-strong); color: var(--muted); white-space: nowrap; }
+  .chip.block { border-color: var(--watchdog); color: #c97a7a; }
+  .chip.warn { border-color: #b0883a; color: #d4b074; }
+  body.light .chip.block { color: #8a2f2f; } body.light .chip.warn { color: #7a5a14; }
+
+  /* footer */
+  .doc-footer { border-top: 2px solid var(--text); margin-top: 20px; padding-top: 14px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .04em; }
+  .doc-footer a { color: var(--muted); text-decoration: none; }
+  .doc-footer a:hover { color: var(--text); }
+
+  /* ===== plugin-doc specific ===== */
+  .file-tree { background: var(--code-bg); border: 1px solid var(--border-strong); padding: 16px 18px; font-family: var(--mono); font-size: 12.5px; line-height: 1.9; color: var(--text); margin: 18px 0; overflow-x: auto; max-width: 780px; }
+  .file-tree .dim { color: var(--muted); }
+  .file-tree .hl { color: #c792d6; }
+
+  .method-card { border: 1px solid var(--border-strong); background: var(--bg); margin: 18px 0; overflow: hidden; max-width: 780px; border-left: 3px solid var(--accent); }
+  .method-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid var(--border-strong); background: var(--soft); }
+  .method-sig { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--text); }
+  .method-sig .fn { color: #9db4d6; }
+  body.light .method-sig .fn { color: #1f4f8f; }
+  .method-tag { font-family: var(--mono); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; padding: 2px 7px; border: 1px solid var(--border-strong); margin-left: auto; }
+  .method-tag.async { border-color: var(--redeem); color: #8fb4d6; }
+  .method-tag.sync { border-color: var(--accent); color: var(--accent); }
+  body.light .method-tag.async { color: #1f4f8f; }
+  .method-body { padding: 12px 14px; }
+  .method-body p { margin: 0 0 10px 0; font-size: 13px; line-height: 1.7; }
+  .method-params { font-size: 12.5px; padding-left: 0 !important; list-style: none !important; border-top: 1px solid var(--border); padding-top: 10px; }
   .method-params li { list-style: none; margin: 0 0 6px 0; padding-left: 0; }
   .method-params code { color: var(--text); }
 
-  /* pills / step list */
-  .steps { counter-reset: step; list-style: none; padding-left: 0; margin: 20px 0; }
-  .steps li { counter-increment: step; position: relative; padding-left: 40px; margin-bottom: 22px; font-size: 14.5px; color: var(--muted); line-height: 1.7; }
-  .steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 8px; background: linear-gradient(135deg, var(--accent), var(--accent-strong)); color: #fff; font-weight: 800; font-size: 12.5px; display: grid; place-items: center; }
-  .steps li strong { color: var(--text); }
+  .runtime-note { margin: -6px 0 18px; font-size: 13px; line-height: 1.6; color: var(--muted); max-width: 780px; }
 
-  .pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
-  .pill { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--text); background: var(--card-2); border: 1px solid var(--border-strong); padding: 5px 10px; border-radius: 999px; }
-
-  .image-placeholder { margin: 16px 0; border-radius: 14px; border: 1.5px dashed var(--border-strong); background: var(--card-2); overflow: hidden; }
-  .image-placeholder-frame { aspect-ratio: 16/8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--muted); padding: 20px; text-align: center; }
-  .image-placeholder-frame svg { width: 34px; height: 34px; opacity: .6; }
-  .image-placeholder-frame span { font-size: 12.5px; font-weight: 600; }
-  .image-placeholder-frame code { background: var(--soft); border: 1px solid var(--border-strong); border-radius: 5px; padding: 1.5px 6px; font-size: 12px; }
-  .runtime-note { margin: -6px 0 18px; font-size: 13px; line-height: 1.6; color: var(--muted); }
-
-  .download-pending { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--border-strong); border-radius: 14px; padding: 13px 16px; margin: 16px 0; text-decoration: none; color: var(--text); cursor: default; }
-  .download-pending svg { width: 20px; height: 20px; color: var(--accent); flex-shrink: 0; }
-  .download-pending-title { display: block; font-weight: 700; font-size: 13.5px; }
+  .download-pending { display: flex; align-items: center; gap: 12px; background: var(--soft); border: 1px solid var(--border-strong); border-left: 4px solid var(--accent); padding: 12px 16px; margin: 18px 0; text-decoration: none; color: var(--text); cursor: default; max-width: 780px; }
+  .download-pending svg { width: 18px; height: 18px; color: var(--accent); flex-shrink: 0; fill: currentColor; }
+  .download-pending-title { display: block; font-weight: 600; font-size: 13.5px; }
   .download-pending-sub { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; }
-  .download-pending-badge { margin-left: auto; font-family: var(--mono); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; background: color-mix(in srgb, var(--redeem) 20%, transparent); color: #8fc6f8; padding: 4px 9px; border-radius: 999px; flex-shrink: 0; }
+  .download-pending-badge { margin-left: auto; font-family: var(--mono); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; border: 1px solid var(--redeem); color: #8fb4d6; padding: 3px 8px; flex-shrink: 0; }
+  body.light .download-pending-badge { color: #1f4f8f; }
 
-  hr.sep { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+  .end-card { display: flex; align-items: center; gap: 14px; border: 1px solid var(--border-strong); border-left: 4px solid var(--accent); background: var(--soft); padding: 14px 18px; color: var(--text); margin-top: 20px; max-width: 780px; }
+  .end-card svg { width: 22px; height: 22px; flex-shrink: 0; }
+  .end-card-title { font-weight: 600; font-size: 14.5px; }
+  .end-card-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
 
-  .end-card { display: flex; align-items: center; gap: 14px; background: linear-gradient(135deg, var(--accent), var(--accent-strong)); border-radius: 14px; padding: 18px 20px; color: #fff; margin-top: 20px; }
-  .end-card svg { width: 24px; height: 24px; flex-shrink: 0; }
-  .end-card-title { font-weight: 800; font-size: 15px; }
-  .end-card-sub { font-size: 12.5px; opacity: .85; margin-top: 2px; }
-
-  #toast { position: fixed; top: 74px; left: 50%; transform: translateX(-50%); padding: 10px 14px; border-radius: 11px; font-weight: 800; font-size: 13px; display: none; z-index: 999; box-shadow: 0 12px 28px rgba(0,0,0,0.22); background: var(--accent-strong); color: #fff; }
-
-  @media (max-width: 600px) { .hero h1 { font-size: 28px; } }
+  .image-placeholder { max-width: 780px; }
+  .image-placeholder img { background: var(--soft) !important; }
 </style>
 </head>
 <body>
@@ -204,6 +292,8 @@
 <!-- ================= TOPBAR ================= -->
 <dp-docs-topbar id="docsTopbar"></dp-docs-topbar>
 
+<div id="progress"></div>
+<button id="backTop" type="button" aria-label="Back to top" title="Back to top">&uarr;</button>
 <div id="toast"></div>
 
 <!-- ================= LAYOUT ================= -->
@@ -214,6 +304,7 @@
     <div class="side-search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
       <input type="text" placeholder="Search docs…" data-i18n-placeholder="side-search-placeholder" onkeydown="if(event.key==='Enter'){filterNav(this.value)}">
+      <kbd>/</kbd>
     </div>
 
     <div class="nav-group">
@@ -238,6 +329,7 @@
       <a href="#api"><span data-i18n="side-api">PluginAPI reference</span></a>
       <a href="#storage"><span data-i18n="side-storage">Local storage</span></a>
       <a href="#messaging"><span data-i18n="side-messaging">Inter-plugin messaging</span></a>
+      <a href="#purchases"><span>Purchases</span></a>
     </div>
 
     <div class="nav-group">
@@ -257,6 +349,15 @@
     <div class="hero">
       <h1 data-i18n="hero-h1">Build plugins for DarkPurpleOF's Website</h1>
       <p data-i18n="hero-p">A precise, end-to-end reference for the plugin system: how a plugin package is structured, how it's signed and verified, how it runs inside the app, and every native method exposed to it through <code>window.PluginAPI</code>.</p>
+
+      <dl class="meta-grid">
+        <div class="meta-cell"><dt>Package</dt><dd>.dpplugin (ZIP)</dd></div>
+        <div class="meta-cell"><dt>Manifest</dt><dd>manifest.ini</dd></div>
+        <div class="meta-cell"><dt>Default entry</dt><dd>index.html</dd></div>
+        <div class="meta-cell"><dt>Runtime</dt><dd>Sandboxed WebView</dd></div>
+        <div class="meta-cell"><dt>Bridge</dt><dd>window.PluginAPI</dd></div>
+        <div class="meta-cell"><dt>Signing</dt><dd>signature-v2 (enforced)</dd></div>
+      </dl>
     </div>
 
     <!-- ============ OVERVIEW ============ -->
@@ -499,6 +600,59 @@ PluginAPI.getLicenseStatus(<span class="tok-str">'onLicense'</span>);</pre>
         <div class="method-body"><p data-i18n="api-enableMyself">If not already enabled, prompts the user to enable this plugin, then calls back with <code>"true"</code>/<code>"false"</code>.</p></div>
       </div>
       <div class="method-card">
+        <div class="method-head"><span class="method-sig"><span class="fn">requestEnablePlugin</span>(targetId, callback)</span><span class="method-tag async">async</span></div>
+        <div class="method-body">
+          <p>Asks the user to enable <strong>another plugin</strong> (<code>targetId</code>), rather than your own. The host opens its enablement request screen and passes along the target's id and your plugin's id as the caller. Three aliases do exactly the same thing: <code>enablePlugin</code>, <code>requestEnable</code>, and <code>requestPluginEnablement</code>.</p>
+          <ul class="method-params">
+            <li><code>targetId</code> &mdash; id of the plugin to enable. Must not be blank.</li>
+            <li><code>callback</code> &mdash; name of the function that receives the result. It is called with one or two string arguments (see below).</li>
+          </ul>
+          <p>What happens, in order:</p>
+          <ol>
+            <li>A blank <code>targetId</code> calls back immediately with <code>"false"</code>, <code>"invalid_target_id"</code>.</li>
+            <li>If the target already has an <code>enabled.lock</code> file in its install folder (<code>filesDir/plugins/&lt;targetId&gt;/</code>), it is already enabled, so the callback fires with <code>"true"</code> and no prompt is shown.</li>
+            <li>Otherwise the request screen is opened. When the user finishes, the callback receives <code>"true"</code> if the plugin ended up enabled, or <code>"false"</code> if not.</li>
+            <li>Only one enablement request can be open at a time. A second call while one is pending calls back with <code>"false"</code>, <code>"busy"</code>.</li>
+            <li>If the screen can't be launched, the callback receives <code>"false"</code> and the launch error's message, or <code>"launch_error"</code> when there is none. The pending request is cleared, so you can try again.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="doc-table">
+          <thead><tr><th>Callback arguments</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>"true"</code></td><td>The target plugin is enabled &mdash; either it already was, or the user enabled it.</td></tr>
+            <tr><td><code>"false"</code></td><td>The user did not enable the plugin. No second argument is passed.</td></tr>
+            <tr><td><code>"false"</code>, <code>"invalid_target_id"</code></td><td><code>targetId</code> was blank.</td></tr>
+            <tr><td><code>"false"</code>, <code>"busy"</code></td><td>Another enablement request is already in progress.</td></tr>
+            <tr><td><code>"false"</code>, <code>"launch_error"</code> or a message</td><td>The request screen could not be opened.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-block">
+        <div class="code-block-head"><span class="code-block-lang">javascript</span><button class="copy-btn" onclick="copyBlock(this)">Copy</button></div>
+        <pre><span class="tok-com">// the second argument is only passed on early failures</span>
+window.onEnable = <span class="tok-key">function</span><span class="tok-punc">(</span>enabled, reason<span class="tok-punc">)</span> <span class="tok-punc">{</span>
+  <span class="tok-key">if</span> <span class="tok-punc">(</span>enabled === <span class="tok-str">'true'</span><span class="tok-punc">)</span> <span class="tok-punc">{</span>
+    console.log(<span class="tok-str">'target plugin is enabled'</span>);
+  <span class="tok-punc">}</span> <span class="tok-key">else</span> <span class="tok-punc">{</span>
+    console.log(<span class="tok-str">'not enabled'</span>, reason);
+  <span class="tok-punc">}</span>
+<span class="tok-punc">};</span>
+
+PluginAPI.requestEnablePlugin(<span class="tok-str">'some-plugin-id'</span>, <span class="tok-str">'onEnable'</span>);</pre>
+      </div>
+
+      <div class="callout info">
+        <svg viewBox="0 -960 960 960"><path d="M440-280h80v-240h-80v240Zm68.5-331.5Q520-623 520-640t-11.5-28.5Q497-680 480-680t-28.5 11.5Q440-657 440-640t11.5 28.5Q463-600 480-600t28.5-11.5ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/></svg>
+        <div>
+          <div class="callout-title">This method doesn't check that the plugin is installed</div>
+          <div class="callout-body">The call itself only looks for the <code>enabled.lock</code> marker and otherwise opens the request screen. If you need to know whether the target is installed first, call <code>getPluginState(targetId, callback)</code>, which reports <code>{ installed, enabled, version }</code>.</div>
+        </div>
+      </div>
+      <div class="method-card">
         <div class="method-head"><span class="method-sig"><span class="fn">disableSelf</span>(callback)</span><span class="method-tag async">async</span></div>
         <div class="method-body"><p data-i18n="api-disableSelf">Disables this plugin immediately and navigates the WebView to the built-in "disabled" page.</p></div>
       </div>
@@ -573,6 +727,80 @@ PluginAPI.getLicenseStatus(<span class="tok-str">'onLicense'</span>);</pre>
       <div class="method-card">
         <div class="method-head"><span class="method-sig"><span class="fn">readDatabase</span>(field)</span><span class="method-tag sync">sync</span></div>
         <div class="method-body"><p data-i18n="api-readDatabase">Reads a single field from the signed-in user's cloud profile document. <strong>Rate-limited to 10 calls per rolling 60-second window</strong> per plugin session — further calls return <code>null</code> until the window resets.</p></div>
+      </div>
+
+      <h3 id="purchases">Purchases</h3>
+      <div class="method-card">
+        <div class="method-head"><span class="method-sig"><span class="fn">promptPurchase</span>(author, itemId, type, callback)</span><span class="method-tag async">async</span></div>
+        <div class="method-body">
+          <p>Opens the host's purchase screen for a store item. Your plugin's own id is passed to that screen as <code>purchasingFrom</code>, so the host knows which plugin started the purchase. The three item values mirror the <code>author</code>, <code>id</code> and <code>type</code> query parameters of a store item link (for example <code>&amp;id=stickermaker&amp;type=1</code>, a development marketplace item).</p>
+          <ul class="method-params">
+            <li><code>author</code> &mdash; the item's author identifier. Must not be blank.</li>
+            <li><code>itemId</code> &mdash; the item's id. Must not be blank.</li>
+            <li><code>type</code> &mdash; the kind of item, passed as a <strong>string</strong>: <code>'0'</code> for <strong>shop</strong> items, <code>'1'</code> for <strong>development marketplace</strong> items. It is parsed as an integer, and anything that doesn't parse to exactly 0 or 1 is rejected.</li>
+            <li><code>callback</code> &mdash; name of the function that receives a single result code (a string).</li>
+          </ul>
+          <p>Rules checked before the screen opens:</p>
+          <ol>
+            <li>A blank <code>author</code>, a blank <code>itemId</code>, or an invalid <code>type</code> calls back immediately with <code>"error"</code>.</li>
+            <li>System-signed plugins can start a purchase without further requirements. Every other plugin must declare a non-empty <code>author</code> in its <code>manifest.ini</code>; if it doesn't, the call returns <code>"error"</code>.</li>
+            <li>Only one purchase request can be in progress at a time. If one is already pending, the call returns <code>"busy"</code>.</li>
+            <li>If the purchase screen can't be launched, the pending request is cleared and the call returns <code>"error"</code>, so you can try again. Any unexpected failure also returns <code>"error"</code>.</li>
+          </ol>
+          <p>If all checks pass, the callback is called later with whatever result code the purchase screen reports. Those codes come from the purchase screen, not from this method.</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="doc-table">
+          <thead><tr><th>Callback value</th><th>Returned when</th></tr></thead>
+          <tbody>
+            <tr><td><code>"error"</code></td><td>Invalid arguments, a non-system plugin with no <code>author</code> in its manifest, or the purchase screen failed to launch.</td></tr>
+            <tr><td><code>"busy"</code></td><td>Another purchase request is already in progress.</td></tr>
+            <tr><td>any other string</td><td>The result code reported by the purchase screen once it closes.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Purchase failures shown to the user</h4>
+      <p>When the purchase service rejects a purchase, the purchase screen turns the error code it receives into a message for the user. The item's name is included in the messages that name it.</p>
+      <div class="table-wrap">
+        <table class="doc-table">
+          <thead><tr><th>Service error code</th><th>Message shown</th></tr></thead>
+          <tbody>
+            <tr><td><code>banned</code></td><td>The "banned" message.</td></tr>
+            <tr><td><code>already_owned</code></td><td>The "already owned" message.</td></tr>
+            <tr><td><code>item_not_for_sale</code>, <code>item_not_found</code></td><td>The "not on sale" message. Both codes show the same text.</td></tr>
+            <tr><td><code>account_not_found</code></td><td>The "account not set up" message.</td></tr>
+            <tr><td><code>not_enough_coins</code></td><td>A message saying how many more coins are needed for the named item, along with its price. The amount needed is <code>price</code> minus <code>coins</code>. If either value is missing or isn't a number, the generic message below is shown instead.</td></tr>
+            <tr><td>any other code, or none</td><td>A generic "something went wrong" message that names the item.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-block">
+        <div class="code-block-head"><span class="code-block-lang">javascript</span><button class="copy-btn" onclick="copyBlock(this)">Copy</button></div>
+        <pre>window.onPurchase = <span class="tok-key">function</span><span class="tok-punc">(</span>code<span class="tok-punc">)</span> <span class="tok-punc">{</span>
+  <span class="tok-key">if</span> <span class="tok-punc">(</span>code === <span class="tok-str">'busy'</span><span class="tok-punc">)</span> <span class="tok-punc">{</span>
+    <span class="tok-com">// a purchase screen is already open</span>
+  <span class="tok-punc">}</span> <span class="tok-key">else if</span> <span class="tok-punc">(</span>code === <span class="tok-str">'error'</span><span class="tok-punc">)</span> <span class="tok-punc">{</span>
+    <span class="tok-com">// bad arguments, missing manifest author, or launch failure</span>
+  <span class="tok-punc">}</span> <span class="tok-key">else</span> <span class="tok-punc">{</span>
+    <span class="tok-com">// result code from the purchase screen</span>
+    console.log(<span class="tok-str">'purchase result:'</span>, code);
+  <span class="tok-punc">}</span>
+<span class="tok-punc">};</span>
+
+<span class="tok-com">// type is passed as a string</span>
+PluginAPI.promptPurchase(<span class="tok-str">'system@darkpurpleof.github.io'</span>, <span class="tok-str">'stickermaker'</span>, <span class="tok-str">'1'</span>, <span class="tok-str">'onPurchase'</span>);</pre>
+      </div>
+
+      <div class="callout warn">
+        <svg viewBox="0 -960 960 960"><path d="m40-120 440-760 440 760H40Zm138-80h604L480-720 178-200Zm330.5-51.5Q520-263 520-280t-11.5-28.5Q497-320 480-320t-28.5 11.5Q440-297 440-280t11.5 28.5Q463-240 480-240t28.5-11.5ZM440-360h80v-200h-80v200Zm40-100Z"/></svg>
+        <div>
+          <div class="callout-title">Set <code>author</code> in your manifest first</div>
+          <div class="callout-body">Unless your plugin is system-signed, <code>promptPurchase</code> fails with <code>"error"</code> when <code>manifest.ini</code> has no <code>author</code> value. See the <a class="inline-link" href="#manifest">manifest reference</a>.</div>
+        </div>
       </div>
 
       <h3 data-i18n="side-dependencies">Dependencies</h3>
@@ -2278,6 +2506,59 @@ base64 -w0 signature.bin > signature.b64</pre></div>
       a.style.display = (!q || a.textContent.toLowerCase().includes(q)) ? 'block' : 'none';
     });
   }
+</script>
+
+<script>
+(function () {
+  document.querySelectorAll('section.doc-section').forEach(function (s) {
+    var h = s.querySelector('h2');
+    if (!h || !s.id) return;
+    var a = document.createElement('a');
+    a.className = 'anchor'; a.href = '#' + s.id; a.textContent = '#'; a.setAttribute('aria-label', 'Link to this section');
+    h.appendChild(a);
+  });
+
+  var searchInput = document.querySelector('.side-search input');
+  function liveFilter(q) {
+    q = q.trim().toLowerCase();
+    document.querySelectorAll('.side-col .nav-group').forEach(function (g) {
+      var any = false;
+      g.querySelectorAll('a').forEach(function (a) {
+        var show = !q || a.textContent.toLowerCase().indexOf(q) !== -1;
+        a.style.display = show ? 'block' : 'none';
+        if (show) any = true;
+      });
+      g.style.display = any ? '' : 'none';
+    });
+  }
+  if (searchInput) {
+    searchInput.addEventListener('input', function (e) { liveFilter(e.target.value); });
+    document.addEventListener('keydown', function (e) {
+      var tag = (document.activeElement && document.activeElement.tagName) || '';
+      if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA') { e.preventDefault(); searchInput.focus(); }
+      if (e.key === 'Escape' && document.activeElement === searchInput) { searchInput.value = ''; liveFilter(''); searchInput.blur(); }
+    });
+  }
+
+  var bar = document.getElementById('progress'), toTop = document.getElementById('backTop');
+  function scroller() {
+    var b = document.body, d = document.documentElement;
+    return (b.scrollHeight > b.clientHeight + 1 && b.scrollTop > 0) || (b.scrollHeight - b.clientHeight > d.scrollHeight - d.clientHeight) ? b : d;
+  }
+  function update() {
+    var s = scroller(), max = s.scrollHeight - s.clientHeight;
+    var y = Math.max(s.scrollTop, window.scrollY || 0);
+    if (bar) bar.style.width = (max > 0 ? Math.min(100, (y / max) * 100) : 0) + '%';
+    if (toTop) toTop.classList.toggle('show', y > 600);
+  }
+  document.addEventListener('scroll', update, true);
+  window.addEventListener('resize', update);
+  if (toTop) toTop.addEventListener('click', function () {
+    var s = scroller();
+    (s === document.documentElement ? window : s).scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  update();
+})();
 </script>
 
 </body>

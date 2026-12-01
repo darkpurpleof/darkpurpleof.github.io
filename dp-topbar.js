@@ -2,6 +2,10 @@
 // Usage: ensure firebase is initialized globally (firebase, firebase.auth(), firebase.firestore())
 // Then include in your HTML: <script src="/path/to/dp-topbar.js"></script>
 // Use <dp-topbar></dp-topbar> anywhere in your pages.
+//
+// Legacy mode: on /legacy/* (and /es|ru|de|ja/legacy/*) the bar turns pitch black, hides everything
+// except the logo and shows a "Return to the present" button (search, seasonal effects, DF$ and the
+// hamburger are not rendered/initialised there).
 
 const template = document.createElement('template');
 template.innerHTML = `
@@ -10,762 +14,441 @@ template.innerHTML = `
       display: block;
       width: 100%;
       font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+      --tb-r: 3px;
+      --tb-bar-h: 56px;
+      --tb-bg: var(--md-surface-container-low, var(--topbar-bg, #1f1f1f));
+      --tb-text: var(--md-on-surface, var(--topbar-text, #e9e9e9));
+      --tb-muted: var(--md-on-surface-variant, color-mix(in srgb, var(--tb-text) 68%, transparent));
+      --tb-border: var(--md-outline-variant, var(--topbar-border, rgba(255, 255, 255, 0.08)));
+      --tb-field: var(--md-surface-container-high, var(--chip-bg, rgba(255, 255, 255, 0.05)));
+      --tb-pop: var(--md-surface-container, var(--dropdown-bg, #262626));
+      --tb-accent: var(--accent, #a855f7);
+      --tb-hover: color-mix(in srgb, var(--tb-text) 8%, transparent);
+      --tb-focus: var(--focus-ring, rgba(168, 85, 247, 0.45));
+      --tb-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
     }
 
+    :host { position: sticky; top: 0; z-index: 100; }
+:host([webview]) { display: none !important; }
+
+    * { box-sizing: border-box; }
+
     .bar {
-      box-sizing: border-box;
       width: 100%;
+      min-height: var(--tb-bar-h);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      padding: 10px 20px;
+      gap: 12px;
+      padding: 0 16px;
       position: relative;
       z-index: 30;
-      background: var(--topbar-bg, #1f1f1f);
-      color: var(--topbar-text, #e9e9e9);
-      border-bottom: 1px solid var(--topbar-border, rgba(255, 255, 255, 0.06));
-      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.03);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: var(--tb-bg);
+      color: var(--tb-text);
+      border-bottom: 1px solid var(--tb-border);
     }
 
-    .left {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      min-width: 0;
-      flex: 0 0 auto;
+    .left { display: flex; align-items: stretch; align-self: stretch; gap: 8px; min-width: 0; flex: 0 0 auto; }
+    .right { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 0 0 auto; }
+
+    .center { flex: 1 1 auto; display: flex; justify-content: center; min-width: 0; max-width: 520px; margin-inline: 8px; }
+
+    /* ---------- focus ---------- */
+    .brand:focus-visible, .hamburger:focus-visible, .balance:focus-visible, .profile:focus-visible,
+    .dropdown a:focus-visible, .dropdown button:focus-visible, .search-box:focus-within,
+    .search-item:focus-visible, .icon-button:focus-visible, nav.nav a:focus-visible,
+    .mobile-menu a:focus-visible, .search-back:focus-visible {
+      outline: 2px solid var(--tb-focus);
+      outline-offset: 2px;
     }
 
-    .center {
-      flex: 1 1 auto;
-      display: flex;
-      justify-content: center;
-      min-width: 0;
-      max-width: 520px;
-      margin-inline: 12px;
+    /* ---------- brand ---------- */
+    .brand {
+      display: inline-flex; align-items: center; align-self: center; cursor: pointer;
+      color: inherit; text-decoration: none; border-radius: var(--tb-r); padding: 4px; flex-shrink: 0;
+      transition: background-color 140ms ease;
     }
+    .brand:hover { background: var(--tb-hover); }
+    .brand img { width: 34px; height: 34px; border-radius: var(--tb-r); object-fit: cover; border: 1px solid var(--tb-border); flex-shrink: 0; }
 
-    .search-shell {
-      position: relative;
-      width: min(100%, 520px);
+    /* ---------- desktop nav ---------- */
+    nav.nav { display: flex; gap: 2px; align-items: stretch; align-self: stretch; min-width: 0; overflow: hidden; }
+    nav.nav a {
+      display: inline-flex; align-items: center; padding: 0 14px;
+      color: var(--tb-muted); text-decoration: none; white-space: nowrap;
+      font-weight: 700; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase;
+      box-shadow: inset 0 -2px 0 transparent;
+      transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
     }
+    nav.nav a:hover { background: var(--tb-hover); color: var(--tb-text); }
+    nav.nav a.active { color: var(--tb-text); box-shadow: inset 0 -2px 0 var(--tb-accent); }
+
+    /* ---------- search ---------- */
+    .search-shell { position: relative; width: min(100%, 520px); }
 
     .search-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 12px;
-      border-radius: 999px;
-      background: var(--chip-bg, rgba(255, 255, 255, 0.03));
-      border: 1px solid var(--surface-border, rgba(255, 255, 255, 0.05));
+      display: flex; align-items: center; gap: 10px; padding: 0 12px; min-height: 38px;
+      border-radius: var(--tb-r); background: var(--tb-field); border: 1px solid var(--tb-border);
       transition: background-color 140ms ease, border-color 140ms ease;
-      min-height: 40px;
     }
-
-    .search-box:hover {
-      background: var(--chip-hover, rgba(255, 255, 255, 0.05));
-      border-color: var(--surface-border-strong, rgba(255, 255, 255, 0.09));
-    }
-
-    .search-box svg {
-      width: 16px;
-      height: 16px;
-      flex-shrink: 0;
-      opacity: 0.72;
-    }
-
+    .search-box:hover { border-color: color-mix(in srgb, var(--tb-text) 30%, transparent); }
+    .search-box:focus-within { border-color: var(--tb-accent); }
+    .search-box > svg { width: 16px; height: 16px; flex-shrink: 0; opacity: .72; }
     .search-box input {
-      width: 100%;
-      border: none;
-      outline: none;
-      background: transparent;
-      color: inherit;
-      font: inherit;
-      font-size: 14px;
-      min-width: 0;
+      width: 100%; border: none; outline: none; background: transparent; color: inherit;
+      font: inherit; font-size: 14px; min-width: 0; padding: 9px 0;
     }
+    .search-box input::placeholder { color: inherit; opacity: .6; }
 
-    .search-box input::placeholder {
-      color: inherit;
-      opacity: 0.6;
+    .search-kbd {
+      flex-shrink: 0; min-width: 20px; padding: 1px 6px; border-radius: 2px; text-align: center;
+      border: 1px solid var(--tb-border); border-bottom-width: 2px; color: var(--tb-muted);
+      font: 600 11px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; user-select: none;
     }
+    .search-box:focus-within .search-kbd,
+    .search-box input:not(:placeholder-shown) ~ .search-kbd { display: none; }
+    @media (hover: none) { .search-kbd { display: none; } }
 
-    .search-hint {
-      display: none;
-      padding: 0 12px 8px 12px;
-      font-size: 11px;
-      line-height: 1.4;
-      opacity: 0.66;
-      user-select: none;
+    .search-back {
+      display: none; width: 36px; height: 36px; margin-left: -8px; padding: 0; border: 0;
+      border-radius: var(--tb-r); background: transparent; color: inherit; cursor: pointer;
+      place-items: center; flex-shrink: 0;
     }
-
-    .search-hint.show {
-      display: block;
-    }
+    .search-back svg { width: 20px; height: 20px; }
+    .search-back:hover { background: var(--tb-hover); }
 
     .search-dropdown {
-      display: none;
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: calc(100% + 8px);
-      background: var(--dropdown-bg, #262626);
-      color: var(--dropdown-text, #e9e9e9);
-      border-radius: 16px;
-      border: 1px solid var(--surface-border, rgba(255, 255, 255, 0.08));
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
-      padding: 8px;
-      z-index: 60;
-      overflow: hidden;
+      display: none; position: absolute; left: 0; right: 0; top: calc(100% + 6px);
+      background: var(--tb-pop); color: var(--tb-text);
+      border-radius: var(--tb-r); border: 1px solid var(--tb-border); box-shadow: var(--tb-shadow);
+      padding: 6px; z-index: 60; overflow: hidden;
     }
+    .search-dropdown.show { display: block; }
 
-    .search-dropdown.show {
-      display: block;
-    }
-
-    .search-meta {
-      padding: 8px 12px 10px 12px;
-      font-size: 12px;
-      opacity: 0.68;
-      user-select: none;
-    }
+    .search-meta { padding: 6px 10px 8px; font-size: 12px; color: var(--tb-muted); user-select: none; }
+    .search-hint { display: none; padding: 8px 10px 4px; font-size: 11px; line-height: 1.4; color: var(--tb-muted); user-select: none; }
+    .search-hint.show { display: block; }
 
     .search-results {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      max-height: 320px;
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding-right: 6px;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+      display: flex; flex-direction: column; gap: 2px; max-height: min(420px, 62vh);
+      overflow-y: auto; overflow-x: hidden; scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--tb-text) 30%, transparent) transparent;
     }
 
-    .search-results::-webkit-scrollbar {
-      width: 8px;
+    .search-section {
+      padding: 10px 10px 4px; font-size: 11px; font-weight: 700; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--tb-muted); display: flex; align-items: center; gap: 8px; user-select: none;
     }
-
-    .search-results::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    .search-results::-webkit-scrollbar-thumb {
-      background-color: rgba(255, 255, 255, 0.28);
-      border-radius: 999px;
-      border: 2px solid transparent;
-      background-clip: padding-box;
-    }
-
-    .search-results::-webkit-scrollbar-thumb:hover {
-      background-color: rgba(255, 255, 255, 0.42);
-    }
+    .search-section::after { content: ""; flex: 1; height: 1px; background: var(--tb-border); }
 
     .search-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      width: 100%;
-      padding: 10px 12px;
-      border: none;
-      border-radius: 12px;
-      background: transparent;
-      color: inherit;
-      text-align: left;
-      cursor: pointer;
-      font: inherit;
-      transition: background-color 140ms ease;
+      display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 10px;
+      border: none; border-radius: var(--tb-r); background: transparent; color: inherit;
+      text-align: left; cursor: pointer; font: inherit; flex-shrink: 0;
+      box-shadow: inset 3px 0 0 transparent;
+      transition: background-color 140ms ease, box-shadow 140ms ease;
     }
+    .search-item:hover, .search-item:focus-visible { background: var(--tb-hover); box-shadow: inset 3px 0 0 var(--tb-accent); }
 
-    .search-item:hover {
-      background: var(--nav-hover, rgba(255, 255, 255, 0.03));
+    .search-avatar-wrap { position: relative; width: 36px; height: 36px; flex-shrink: 0; }
+    .search-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 1px solid var(--tb-border); display: block; }
+    .search-avatar-frame { position: absolute; inset: 0; background-size: cover; background-position: center; pointer-events: none; display: none; }
+
+    .search-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; }
+    .search-name { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .search-name .nm { overflow: hidden; text-overflow: ellipsis; }
+    .search-name strong.hl { font-weight: 800; color: var(--tb-accent); }
+    .search-email { font-size: 12px; color: var(--tb-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .search-badge {
+      flex-shrink: 0; padding: 1px 6px; border-radius: 2px; font-size: 10px; font-weight: 800;
+      letter-spacing: .06em; text-transform: uppercase; line-height: 1.5;
+      background: color-mix(in srgb, #ef4444 22%, transparent); color: #fca5a5;
     }
+    :host-context(body.light) .search-badge { color: #b91c1c; }
 
-    .search-avatar-wrap {
-      position: relative;
-      width: 34px;
-      height: 34px;
-      flex-shrink: 0;
-    }
-
-    .search-avatar {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      object-fit: contain;
-      border: 1px solid var(--surface-border, rgba(255, 255, 255, 0.06));
-      display: block;
-    }
-
-    .search-avatar-frame {
-      position: absolute;
-      inset: 0;
-      border-radius: 10px;
-      background-size: cover;
-      background-position: center;
-      pointer-events: none;
-      display: none;
-    }
-
-    .search-text {
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      flex: 1 1 auto;
-    }
-
-    .search-name {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 700;
-      font-size: 14px;
-      line-height: 1.2;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .search-email {
-      font-size: 12px;
-      opacity: 0.68;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .search-empty {
-      padding: 14px 12px;
-      font-size: 13px;
-      opacity: 0.7;
-      user-select: none;
-    }
-
-    .search-preset-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin-bottom: 6px;
-    }
-
-    .search-chip-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 8px;
-      padding: 0 2px 2px 2px;
-    }
-
+    .search-empty { padding: 14px 10px; font-size: 13px; color: var(--tb-muted); user-select: none; }
+    .search-preset-list { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; border-top: 1px solid var(--tb-border); padding-top: 6px; }
+    .search-preset-list .search-name { font-weight: 500; font-size: 13.5px; }
+    .search-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; padding: 0 4px; }
     .search-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(255, 255, 255, 0.06);
-      color: inherit;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 140ms ease, border-color 140ms ease;
-      white-space: nowrap;
+      display: inline-flex; align-items: center; padding: 6px 10px; border-radius: var(--tb-r);
+      border: 1px solid var(--tb-border); background: var(--tb-field); color: inherit;
+      font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: border-color 140ms ease;
     }
+    .search-chip:hover { border-color: var(--tb-accent); }
+    .search-preset-icon { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--tb-muted); }
+    .search-preset-icon svg { width: 20px; height: 20px; fill: currentColor !important; stroke: none; }
 
-    .search-chip:hover {
-      background: rgba(255, 255, 255, 0.1);
-      border-color: rgba(255, 255, 255, 0.2);
-    }
-
-    .search-preset-icon {
-      width: 28px;
-      height: 28px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: #ffffff;
-      flex-shrink: 0;
-      margin-right: 2px;
-      opacity: 1;
-    }
-
-    .search-preset-icon svg {
-      width: 22px;
-      height: 22px;
-      stroke: #ffffff;
-      fill: #fff !important;
-      stroke-width: 2.2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      opacity: 1;
-      filter: drop-shadow(0 0 0.5px rgba(255,255,255,0.5));
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      cursor: pointer;
-      color: inherit;
-      text-decoration: none;
-      border-radius: 12px;
-      padding: 4px 6px;
-      flex-shrink: 0;
-      transition: background-color 140ms ease, opacity 140ms ease;
-    }
-
-    .brand:hover {
-      background: var(--nav-hover, rgba(255, 255, 255, 0.03));
-    }
-
-    .brand:focus-visible,
-    .hamburger:focus-visible,
-    .balance:focus-visible,
-    .profile:focus-visible,
-    .dropdown a:focus-visible,
-    .dropdown button:focus-visible,
-    .search-box:focus-within,
-    .search-item:focus-visible {
-      outline: 2px solid var(--focus-ring, rgba(168, 85, 247, 0.35));
-      outline-offset: 2px;
-    }
-
-    .brand img {
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
-      object-fit: cover;
-      border: 1px solid var(--surface-border, rgba(255, 255, 255, 0.08));
-      flex-shrink: 0;
-    }
-
-    nav.nav {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      min-width: 0;
-      overflow: hidden;
-    }
-
-    nav.nav a {
-      color: inherit;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 14px;
-      line-height: 1;
-      padding: 9px 12px;
-      border-radius: 999px;
-      transition: background-color 140ms ease, opacity 140ms ease, transform 140ms ease;
-      white-space: nowrap;
-    }
-
-    nav.nav a:hover {
-      background: var(--nav-hover, rgba(255, 255, 255, 0.03));
-    }
-
-    nav.nav a:active,
-    .dropdown a:active,
-    .dropdown button:active,
-    .balance:active,
-    .profile:active,
-    .search-item:active {
-      transform: translateY(1px);
-    }
-
+    /* ---------- buttons ---------- */
     .icon-button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 40px;
-      height: 40px;
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 12px;
-      color: inherit;
-      cursor: pointer;
-      padding: 0;
-      transition: background-color 140ms ease, border-color 140ms ease;
-      flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0;
+      background: transparent; border: 1px solid transparent; border-radius: var(--tb-r); color: inherit;
+      cursor: pointer; flex-shrink: 0; transition: background-color 140ms ease;
     }
-
-    .mobile-only {
-      display: none;
-    }
-
-    .icon-button img {
-      width: 20px;
-      height: 20px;
-      display: block;
-    }
-
-    .icon-button:hover {
-      background: var(--nav-hover, rgba(255, 255, 255, 0.03));
-      border-color: var(--surface-border, rgba(255, 255, 255, 0.06));
-    }
-
-    .icon-button:focus-visible {
-      outline: 2px solid var(--focus-ring, rgba(168, 85, 247, 0.35));
-      outline-offset: 2px;
-    }
-
-    .center.mobile-visible {
-      display: flex;
-      position: absolute;
-      left: 12px;
-      right: 12px;
-      top: calc(100% + 8px);
-      background: var(--dropdown-bg, #262626);
-      border-radius: 16px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
-      padding: 12px;
-      z-index: 35;
-      max-width: none;
-    }
-
-    .center.mobile-visible .search-shell {
-      width: 100%;
-    }
+    .icon-button img { width: 20px; height: 20px; display: block; }
+    .icon-button:hover { background: var(--tb-hover); }
+    .mobile-only { display: none; }
 
     .hamburger {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      width: 38px;
-      height: 38px;
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 10px;
-      color: inherit;
-      padding: 0;
-      margin: 0;
-      box-shadow: none;
-      appearance: none;
-      -webkit-appearance: none;
-      cursor: pointer;
-      transition: background-color 140ms ease, border-color 140ms ease;
-      flex-shrink: 0;
-    }
-
-    .hamburger:hover {
-      background: var(--nav-hover, rgba(255, 255, 255, 0.03));
-      border-color: var(--surface-border, rgba(255, 255, 255, 0.06));
-    }
-
-    .hamburger svg {
-      width: 18px;
-      height: 18px;
-      display: block;
-    }
-
-    .mobile-menu {
-      display: none;
-      position: absolute;
-      left: 12px;
-      top: calc(100% + 8px);
-      background: var(--dropdown-bg, #262626);
-      color: var(--dropdown-text, #e9e9e9);
-      border-radius: 14px;
-      border: 1px solid var(--surface-border, rgba(255, 255, 255, 0.08));
-      box-shadow: 0 12px 30px rgba(2, 6, 23, 0.28);
-      padding: 8px;
-      flex-direction: column;
-      gap: 4px;
-      z-index: 45;
-      min-width: 180px;
-    }
-
-    .mobile-menu.show {
-      display: flex;
-    }
-
-    .mobile-menu a {
-      color: inherit;
-      text-decoration: none;
-      padding: 10px 12px;
-      border-radius: 10px;
-      display: block;
-      font-weight: 600;
-      font-size: 14px;
+      display: none; align-items: center; justify-content: center; align-self: center; width: 40px; height: 40px;
+      background: transparent; border: 1px solid transparent; border-radius: var(--tb-r); color: inherit;
+      padding: 0; margin: 0; appearance: none; -webkit-appearance: none; cursor: pointer; flex-shrink: 0;
       transition: background-color 140ms ease;
     }
+    .hamburger:hover { background: var(--tb-hover); }
+    .hamburger svg { width: 22px; height: 22px; display: block; }
 
-    .mobile-menu a:hover {
-      background: var(--nav-hover, rgba(255, 255, 255, 0.03));
+    /* ---------- mobile drawer ---------- */
+    .drawer-scrim {
+      display: none; position: fixed; inset: 0; z-index: 44;
+      background: color-mix(in srgb, #000 55%, transparent);
     }
+    .drawer-scrim.show { display: block; }
 
-    .right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-      flex: 0 0 auto;
+    .mobile-menu {
+      position: fixed; top: 0; bottom: 0; left: 0; width: min(80vw, 300px); z-index: 45;
+      display: flex; flex-direction: column; gap: 2px; padding: 0 0 calc(12px + env(safe-area-inset-bottom, 0px));
+      background: var(--tb-bg); color: var(--tb-text); border-right: 1px solid var(--tb-border);
+      box-shadow: var(--tb-shadow); transform: translateX(-102%); visibility: hidden;
+      transition: transform 200ms ease, visibility 0s linear 200ms; overflow-y: auto;
     }
-
-    .balance-wrap {
-      position: relative;
-      flex-shrink: 0;
+    .mobile-menu.show { transform: none; visibility: visible; transition: transform 240ms cubic-bezier(.2, .8, .2, 1); }
+    .drawer-head {
+      display: flex; align-items: center; gap: 12px; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+      margin-bottom: 8px; border-bottom: 1px solid var(--tb-border); font-weight: 700; font-size: 14px;
     }
+    .drawer-head img { width: 36px; height: 36px; border-radius: var(--tb-r); object-fit: cover; border: 1px solid var(--tb-border); }
+    .mobile-menu a {
+      color: var(--tb-muted); text-decoration: none; padding: 14px 16px; display: block; font-weight: 700; font-size: 14px;
+      letter-spacing: .06em; text-transform: uppercase; box-shadow: inset 3px 0 0 transparent;
+      transition: background-color 140ms ease;
+    }
+    .mobile-menu a:hover { background: var(--tb-hover); }
+    .mobile-menu a.active { color: var(--tb-text); background: var(--tb-hover); box-shadow: inset 3px 0 0 var(--tb-accent); }
 
+    /* ---------- balance / profile ---------- */
+    .balance-wrap { position: relative; flex-shrink: 0; }
     .balance {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 12px;
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: 13px;
-      background: var(--chip-bg, rgba(255, 255, 255, 0.03));
-      border: 1px solid var(--surface-border, rgba(255, 255, 255, 0.05));
-      min-width: 104px;
-      position: relative;
-      cursor: pointer;
-      user-select: none;
-      transition: background-color 140ms ease, border-color 140ms ease;
+      display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; min-height: 38px;
+      border-radius: var(--tb-r); font-weight: 700; font-size: 13px; background: var(--tb-field);
+      border: 1px solid var(--tb-border); min-width: 104px; cursor: pointer; user-select: none;
+      transition: border-color 140ms ease;
     }
-
-    .balance:hover {
-      background: var(--chip-hover, rgba(255, 255, 255, 0.05));
-      border-color: var(--surface-border-strong, rgba(255, 255, 255, 0.09));
-    }
-
+    .balance:hover { border-color: color-mix(in srgb, var(--tb-text) 30%, transparent); }
     .balance::after {
-      content: "";
-      width: 7px;
-      height: 7px;
-      border-right: 1.5px solid currentColor;
-      border-bottom: 1.5px solid currentColor;
-      transform: rotate(45deg) translateY(-1px);
-      opacity: 0.6;
-      margin-left: 2px;
-      flex-shrink: 0;
+      content: ""; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+      transform: rotate(45deg) translateY(-1px); opacity: .6; margin-left: 2px; flex-shrink: 0;
     }
 
     .profile {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-      position: relative;
-      padding: 6px 8px 6px 6px;
-      border-radius: 14px;
-      user-select: none;
+      display: flex; align-items: center; gap: 10px; cursor: pointer; position: relative;
+      padding: 5px 8px 5px 5px; border-radius: var(--tb-r); user-select: none; flex-shrink: 0;
       transition: background-color 140ms ease;
-      flex-shrink: 0;
     }
-
-    .profile:hover {
-      background: var(--nav-hover, rgba(255, 255, 255, 0.03));
-    }
-
+    .profile:hover { background: var(--tb-hover); }
     .pfp {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background-repeat: no-repeat;
-      background-size: 105%;
-      background-position: center;
-      border: 1px solid var(--surface-border, rgba(255, 255, 255, 0.06));
-      flex-shrink: 0;
-      position: relative;
+      width: 36px; height: 36px; border-radius: 50%; background-repeat: no-repeat; background-size: 105%;
+      background-position: center; border: 1px solid var(--tb-border); flex-shrink: 0; position: relative;
     }
-
     .pfp .migration-dot {
-      position: absolute;
-      top: -1px;
-      right: -1px;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #a855f7;
-      border: 2px solid var(--dropdown-bg, #262626);
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
-      display: none;
+      position: absolute; top: -1px; right: -1px; width: 10px; height: 10px; border-radius: 50%;
+      background: var(--tb-accent); border: 2px solid var(--tb-bg); display: none;
     }
+    .pfp .migration-dot.show { display: block; }
 
-    .pfp .migration-dot.show {
-      display: block;
-    }
-
-    .pinfo {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.1;
-      min-width: 120px;
-      max-width: 220px;
-    }
-
-    .pinfo .name {
-      font-weight: 700;
-      font-size: 13px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .pinfo .small {
-      display: none;
-      font-size: 12px;
-      opacity: 0.68;
-      margin-top: 3px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .verified-icon {
-      width: 14px;
-      height: 14px;
-      object-fit: contain;
-      flex-shrink: 0;
-    }
+    .pinfo { display: flex; flex-direction: column; line-height: 1.1; min-width: 100px; max-width: 200px; }
+    .pinfo .name { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pinfo .small { display: none; font-size: 12px; color: var(--tb-muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .verified-icon { width: 14px; height: 14px; object-fit: contain; flex-shrink: 0; }
 
     .dropdown {
-      position: absolute;
-      top: calc(100% + 8px);
-      right: 0;
-      min-width: 220px;
-      border-radius: 14px;
-      background: var(--dropdown-bg, #262626);
-      color: var(--dropdown-text, #e9e9e9);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
-      border: 1px solid var(--surface-border, rgba(0, 0, 0, 0.06));
-      padding: 8px;
-      display: none;
-      flex-direction: column;
-      gap: 4px;
-      z-index: 40;
+      position: absolute; top: calc(100% + 6px); right: 0; min-width: 230px;
+      border-radius: var(--tb-r); background: var(--tb-pop); color: var(--tb-text);
+      box-shadow: var(--tb-shadow); border: 1px solid var(--tb-border); padding: 6px;
+      display: none; flex-direction: column; gap: 2px; z-index: 40;
     }
-
-    .dropdown.show {
-      display: flex;
+    .dropdown.show { display: flex; }
+    .dropdown a, .dropdown button {
+      color: inherit; text-decoration: none; background: transparent; border: none; padding: 10px 12px; text-align: left;
+      border-radius: var(--tb-r); cursor: pointer; font: inherit; font-size: 14px; line-height: 1.2;
+      box-shadow: inset 3px 0 0 transparent; transition: background-color 140ms ease, box-shadow 140ms ease;
     }
+    .dropdown a:hover, .dropdown button:hover { background: var(--tb-hover); box-shadow: inset 3px 0 0 var(--tb-accent); }
+    .dropdown .migration-link { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .dropdown .migration-link .migrate-badge { color: var(--tb-accent); font-weight: 800; font-size: 15px; line-height: 1; margin-left: auto; }
+    .dropdown a.disabled, .dropdown button.disabled { opacity: .6; cursor: not-allowed; pointer-events: none; }
+    .dropdown .separator { height: 1px; margin: 4px 0; background: var(--tb-border); }
+    .dropdown.left-align { right: auto; left: 0; }
+    .dropdown.banned-menu > :not(#settings-link):not(#support-link):not(#logout-btn) { display: none !important; }
 
-    .dropdown a,
-    .dropdown button {
-      color: inherit;
-      text-decoration: none;
-      background: transparent;
-      border: none;
-      padding: 10px 12px;
-      text-align: left;
-      border-radius: 10px;
-      cursor: pointer;
-      font: inherit;
-      font-size: 14px;
-      line-height: 1.2;
-      transition: background-color 140ms ease, opacity 140ms ease;
+    .coin-dropdown-header { display: none; padding: 10px 12px 10px; border-bottom: 1px solid var(--tb-border); margin-bottom: 6px; }
+    .coin-dropdown-label { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--tb-muted); }
+    .coin-dropdown-value { margin-top: 4px; font-weight: 700; font-size: 16px; }
+
+    /* ---------- profile preview (phones) ---------- */
+    .dropdown .profile-preview {
+      display: none; align-items: center; gap: 12px; width: 100%; padding: 12px 14px 14px; margin: 0 0 6px;
+      border-bottom: 1px solid var(--tb-border); border-radius: var(--tb-r) var(--tb-r) 0 0; text-align: left;
+      background: color-mix(in srgb, var(--tb-accent) 10%, transparent); box-shadow: none;
     }
+    .dropdown .profile-preview:hover { box-shadow: none; background: color-mix(in srgb, var(--tb-accent) 16%, transparent); }
+    .pp-avatar { position: relative; width: 52px; height: 52px; flex-shrink: 0; }
+    .pp-pfp, .pp-frame { position: absolute; inset: 0; background-size: cover; background-position: center; background-repeat: no-repeat; }
+    .pp-pfp { border-radius: 50%; border: 1px solid var(--tb-border); }
+    .pp-frame { pointer-events: none; }
+    .pp-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 auto; }
+    .pp-name { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 16px; line-height: 1.2; white-space: nowrap; overflow: hidden; }
+    .pp-name .pp-name-text { overflow: hidden; text-overflow: ellipsis; }
+    .pp-email { font-size: 12.5px; color: var(--tb-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .dropdown a:hover,
-    .dropdown button:hover {
-      background: var(--nav-hover, rgba(255, 255, 255, 0.03));
+    .drawer-close {
+      margin-left: auto; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--tb-r);
+      background: transparent; color: var(--tb-muted); cursor: pointer; display: grid; place-items: center; flex-shrink: 0;
+      transition: background-color 140ms ease, transform 120ms ease;
     }
+    .drawer-close svg { width: 20px; height: 20px; }
+    .drawer-close:hover { background: var(--tb-hover); }
+    .drawer-close:active { transform: scale(.9) rotate(90deg); }
 
-    .dropdown .migration-link {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+    /* ---------- seasonal chip (own effects toggle) ---------- */
+    .season {
+      display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; flex-shrink: 0; max-width: 230px;
+      border-radius: var(--tb-r); cursor: pointer; color: inherit; font: 700 12px Inter, system-ui, sans-serif;
+      border: 1px solid color-mix(in srgb, var(--tb-accent) 55%, var(--tb-border));
+      background: color-mix(in srgb, var(--tb-accent) 14%, transparent);
+      transition: background-color 140ms ease, opacity 140ms ease, transform 120ms ease;
     }
+    .season[hidden] { display: none; }
+    .season:hover { background: color-mix(in srgb, var(--tb-accent) 24%, transparent); }
+    .season:active { transform: scale(.96); }
+    .season:focus-visible { outline: 2px solid var(--tb-focus); outline-offset: 2px; }
+    .season-emoji { font-size: 16px; line-height: 1; }
+    .season-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .season[aria-pressed="false"] { opacity: .6; }
+    .season[aria-pressed="false"] .season-emoji { filter: grayscale(1); }
+    @media (max-width: 900px) { .season { height: 40px; padding: 0 8px; } .season-text { display: none; } }
 
-    .dropdown .migration-link .migrate-badge {
-      color: #f5d0fe;
-      font-weight: 800;
-      font-size: 15px;
-      line-height: 1;
-      margin-left: auto;
+    /* ---------- legacy "Return to the present" button (only shown on /legacy/*) ---------- */
+    .legacy-return {
+      display: none; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0;
+      padding: 10px 16px; border: 1px solid #6700B5; border-radius: 2px; background: #6700B5; color: #fff;
+      font: 700 12.5px/16px Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      letter-spacing: .07em; text-transform: uppercase; text-decoration: none; white-space: nowrap; cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
     }
+    .legacy-return svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: square; stroke-linejoin: miter; flex-shrink: 0; }
+    .legacy-return:hover { background: #8800EC; border-color: #8800EC; }
+    .legacy-return:active { transform: scale(.98); }
+    .legacy-return:focus-visible { outline: 2px solid #DCB8FF; outline-offset: 2px; }
 
-    .dropdown a.disabled,
-    .dropdown button.disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-      pointer-events: none;
+    /* ---------- legacy pages (/legacy/*): pitch black, stripped down ---------- */
+    :host([legacy]) {
+      --tb-bar-h: 52px;
+      --tb-bg: #000;
+      --tb-text: #c58bd6;
+      --tb-muted: #9a62ad;
+      --tb-border: purple;
+      --tb-accent: #a855f7;
+      --tb-hover: rgba(128, 0, 128, 0.22);
+      --tb-focus: rgba(168, 85, 247, 0.6);
+      background: #000;
     }
-
-    .dropdown .separator {
-      height: 1px;
-      margin: 4px 4px;
-      background: var(--surface-border, rgba(255, 255, 255, 0.06));
-      border-radius: 999px;
-    }
-
-    .dropdown.left-align {
-      right: auto;
-      left: 0;
-    }
-
-    .coin-dropdown-header {
-      display: none;
-      padding: 10px 12px 8px;
-      border-bottom: 1px solid var(--surface-border, rgba(255, 255, 255, 0.08));
-      margin-bottom: 8px;
-    }
-
-    .coin-dropdown-label {
-      font-size: 12px;
-      opacity: 0.72;
-    }
-
-    .coin-dropdown-value {
-      margin-top: 4px;
-      font-weight: 700;
-      font-size: 14px;
-    }
-
-    @media (max-width: 800px) {
-      .coin-dropdown-header {
-        display: block;
-      }
-
-      #coin-dropdown {
-        left: auto;
-        right: 0;
-      }
-    }
-
+    :host([legacy]) .bar { background: #000; }
+    :host([legacy]) nav.nav,
+    :host([legacy]) .hamburger,
+    :host([legacy]) .drawer-scrim,
+    :host([legacy]) .mobile-menu,
+    :host([legacy]) .center,
+    :host([legacy]) .balance-wrap,
+    :host([legacy]) .season,
+    :host([legacy]) .mobile-only,
+    :host([legacy]) .profile { display: none !important; }
+    :host([legacy]) .legacy-return { display: inline-flex; }
     @media (max-width: 900px) {
-      .center {
-        display: none;
-      }
+      :host([legacy]) .legacy-return { padding: 10px 12px; font-size: 11.5px; letter-spacing: .05em; }
     }
 
-    @media (max-width: 800px) {
-      .mobile-only {
-        display: inline-flex;
-      }
+    /* ---------- motion ---------- */
+    @keyframes tb-pop { from { opacity: 0; transform: translateY(-8px) scale(.96); } to { opacity: 1; transform: none; } }
+    @keyframes tb-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @keyframes tb-slide-in { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+    @keyframes tb-fade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes tb-search-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+    @keyframes tb-avatar-pop { 0% { transform: scale(1); } 40% { transform: scale(.88); } 100% { transform: scale(1); } }
 
-      nav.nav {
-        display: none;
-      }
+    .dropdown.show { transform-origin: top right; animation: tb-pop 170ms cubic-bezier(.2, .8, .2, 1); }
+    .dropdown.left-align.show { transform-origin: top left; }
+    .dropdown.show > * { animation: tb-rise 220ms cubic-bezier(.2, .8, .2, 1) both; }
+    .dropdown.show > :nth-child(1) { animation-delay: 15ms; }
+    .dropdown.show > :nth-child(2) { animation-delay: 40ms; }
+    .dropdown.show > :nth-child(3) { animation-delay: 65ms; }
+    .dropdown.show > :nth-child(4) { animation-delay: 90ms; }
+    .dropdown.show > :nth-child(5) { animation-delay: 115ms; }
+    .dropdown.show > :nth-child(6) { animation-delay: 140ms; }
+    .dropdown.show > :nth-child(n+7) { animation-delay: 165ms; }
 
-      .hamburger {
-        display: inline-flex;
-      }
+    .drawer-scrim.show { animation: tb-fade 200ms ease; }
+    .mobile-menu.show a, .mobile-menu.show .drawer-head { animation: tb-slide-in 260ms cubic-bezier(.2, .8, .2, 1) both; }
+    .mobile-menu.show a:nth-of-type(1) { animation-delay: 70ms; }
+    .mobile-menu.show a:nth-of-type(2) { animation-delay: 110ms; }
+    .mobile-menu.show a:nth-of-type(3) { animation-delay: 150ms; }
+    .mobile-menu.show a:nth-of-type(4) { animation-delay: 190ms; }
+    .center.mobile-visible { animation: tb-search-in 200ms cubic-bezier(.2, .8, .2, 1); }
 
-      .pinfo {
-        display: none;
-      }
+    /* press feedback */
+    .icon-button, .hamburger, .brand, .balance, .search-item, .search-chip, .dropdown a, .dropdown button, .mobile-menu a {
+      -webkit-tap-highlight-color: transparent;
+    }
+    .icon-button:active, .hamburger:active, .brand:active { transform: scale(.9); }
+    .icon-button, .hamburger, .brand, .balance { transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease; }
+    .balance:active { transform: scale(.96); }
+    .profile:active .pfp { animation: tb-avatar-pop 220ms ease; }
+    .dropdown a:active, .dropdown button:active, .mobile-menu a:active, .search-item:active {
+      background: color-mix(in srgb, var(--tb-accent) 22%, transparent);
+    }
 
-      .balance {
-        display: none;
-      }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
 
-      .bar {
-        padding: 10px 14px;
-        gap: 12px;
-      }
+    /* ======================= mobile (<= 900px) ======================= */
+    @media (max-width: 900px) {
+      .bar { padding: 0 8px; gap: 4px; }
+      .mobile-only { display: inline-flex; }
+      nav.nav { display: none; }
+      .hamburger { display: inline-flex; }
+      .pinfo, .balance { display: none; }
+      .icon-button { width: 44px; height: 44px; }
+      .profile { padding: 4px; }
+      .right { gap: 0; }
 
-      .left {
-        gap: 12px;
+      .center { display: none; }
+      .center.mobile-visible {
+        display: flex; flex-direction: column; justify-content: flex-start;
+        position: fixed; inset: 0; z-index: 60; max-width: none; margin: 0;
+        padding: calc(8px + env(safe-area-inset-top, 0px)) 8px calc(8px + env(safe-area-inset-bottom, 0px));
+        background: var(--tb-bg); color: var(--tb-text);
       }
+      .center.mobile-visible .search-shell { width: 100%; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+      .center.mobile-visible .search-box { min-height: 46px; }
+      .center.mobile-visible .search-box > svg, .center.mobile-visible .search-kbd { display: none; }
+      .center.mobile-visible .search-box input { font-size: 16px; } /* >=16px stops iOS zoom-on-focus */
+      .center.mobile-visible .search-back { display: grid; }
+      .center.mobile-visible .search-dropdown {
+        position: static; margin-top: 8px; flex: 1 1 auto; min-height: 0; background: transparent;
+        border: 0; box-shadow: none; padding: 0; overflow-y: auto;
+      }
+      .center.mobile-visible .search-results { max-height: none; overflow: visible; }
+      .center.mobile-visible .search-item { padding: 10px; }
+
+      .dropdown, .dropdown.left-align, #coin-dropdown {
+        position: fixed; top: calc(var(--tb-bar-h) + 4px); right: 8px; left: auto;
+        width: min(320px, calc(100vw - 16px)); max-height: calc(100vh - var(--tb-bar-h) - 16px); overflow-y: auto;
+      }
+      .dropdown a, .dropdown button { padding: 13px 14px; }
+      .coin-dropdown-header { display: block; }
+      .dropdown .profile-preview:not([hidden]) { display: flex; }
     }
   </style>
 
@@ -788,7 +471,10 @@ template.innerHTML = `
         </svg>
       </button>
 
+      <div class="drawer-scrim" id="drawer-scrim"></div>
+
       <div class="mobile-menu" id="mobile-menu" role="menu" aria-hidden="true">
+        <div class="drawer-head"><img src="/org-owner.jpg" alt=""><span>DarkPurpleOF's Website</span><button class="drawer-close" id="drawer-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
         <a href="/home" data-target="/home">Home</a>
         <a href="/ugc/posts" data-target="/ugc/posts">Posts</a>
         <a href="/creator/dashboard" data-target="/creator/dashboard">Create</a>
@@ -799,10 +485,14 @@ template.innerHTML = `
     <div class="center">
       <div class="search-shell" id="search-shell">
         <div class="search-box" id="search-box">
+          <button class="search-back" id="search-back" type="button" aria-label="Back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+          </button>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z"></path>
           </svg>
-          <input id="top-search-input" type="text" placeholder="Search users by name, username, marketplace items and posts" autocomplete="off" spellcheck="false" aria-label="Search users">
+          <input id="top-search-input" type="text" placeholder="Search users and friends" autocomplete="off" spellcheck="false" aria-label="Search users and friends" aria-keyshortcuts="/">
+          <kbd class="search-kbd" aria-hidden="true">/</kbd>
         </div>
         <div class="search-dropdown" id="search-dropdown" aria-hidden="true">
           <div class="search-meta" id="search-meta">Search users</div>
@@ -813,6 +503,11 @@ template.innerHTML = `
     </div>
 
     <div class="right">
+      <a class="legacy-return" id="legacy-return" href="/home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <span id="legacy-return-text">Return to the present</span>
+      </a>
+      <button class="season" id="season-chip" type="button" hidden aria-pressed="true"><span class="season-emoji" id="season-emoji" aria-hidden="true"></span><span class="season-text" id="season-text"></span></button>
       <button class="icon-button mobile-only" id="mobile-search-btn" type="button" aria-label="Open search">
         <img src="/assets/search.png" alt="Search icon">
       </button>
@@ -820,11 +515,11 @@ template.innerHTML = `
         <button class="icon-button mobile-only" id="mobile-coin-btn" type="button" aria-label="Open DF options">
           <img src="/assets/df.png" alt="DF icon">
         </button>
-        <div class="balance" id="coin-display" tabindex="0" aria-haspopup="true" aria-expanded="false">DF$ - 0</div>
+        <div class="balance" id="coin-display" tabindex="0" aria-haspopup="true" aria-expanded="false">DF$ 0</div>
         <div class="dropdown left-align" id="coin-dropdown" role="menu" aria-hidden="true">
           <div class="coin-dropdown-header">
             <div class="coin-dropdown-label">Balance</div>
-            <div class="coin-dropdown-value" id="coin-balance-summary">DF$ - 0</div>
+            <div class="coin-dropdown-value" id="coin-balance-summary">DF$ 0</div>
           </div>
           <a id="redeem-link" href="/redeem">Redeem DarkPurpleOF's Website codes</a>
           <a id="gifts-link" href="/gifts">My Gifts</a>
@@ -842,6 +537,13 @@ template.innerHTML = `
         </div>
 
         <div class="dropdown" id="profile-dropdown" role="menu" aria-hidden="true">
+          <button class="profile-preview" id="profile-preview" type="button" hidden>
+            <span class="pp-avatar"><span class="pp-pfp" id="pp-pfp"></span><span class="pp-frame" id="pp-frame"></span></span>
+            <span class="pp-text">
+              <span class="pp-name" id="pp-name"></span>
+              <span class="pp-email" id="pp-email"></span>
+            </span>
+          </button>
           <a id="login-link" href="/login" style="display:none;">Login</a>
           <a id="settings-link" href="/my/account">Settings</a>
           <a id="migrate-link" href="/migrate" class="migration-link" style="display:none;">
@@ -852,6 +554,7 @@ template.innerHTML = `
           <a id="support-link" href="/support">Support</a>
           <a id="manage-blocked" href="/manageblockedusers">Manage Blocked Users</a>
           <a id="beta-link" href="/creator/beta-features">Beta Program</a>
+          <button id="fx-toggle" type="button" hidden></button>
           <div id="profile-separator" class="separator" style="display:none;"></div>
           <a id="edit-profile" href="/profile" style="display:none;">Edit Profile</a>
           <button id="logout-btn" style="display:none;">Logout</button>
@@ -860,6 +563,121 @@ template.innerHTML = `
     </div>
   </div>
 `;
+
+// ---------------------------------------------------------------------------
+// Search helpers, ported from the Android UserSearchActivity (norm / Matcher / parseUser)
+// ---------------------------------------------------------------------------
+const SEARCH_EMAIL_RX = /^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+const SEARCH_NAME_KEYS = ['display name', 'display_name', 'displayName', 'username'];
+const SEARCH_DEFAULT_PFP = '/org-owner.jpg';
+const SEARCH_MAX_FRIENDS = 5;
+const SEARCH_MAX_USERS = 8;
+const SEARCH_RX_MARKS = /\p{Mn}+/gu;
+const SEARCH_RX_NON_WORD = /[^\p{L}\p{N}]+/gu;
+
+/** Unicode-safe normalisation: lowercase, strips Latin accents only (kana/Cyrillic untouched), punctuation -> space. */
+function searchNorm(value) {
+  const s = String(value || '');
+  if (!s) return '';
+  if (/^[\x00-\x7f]*$/.test(s)) return s.toLowerCase().replace(SEARCH_RX_NON_WORD, ' ').trim();
+  let out = '';
+  for (const ch of s) out += ch.codePointAt(0) < 0x250 ? ch.normalize('NFD') : ch;
+  return out.toLowerCase().replace(SEARCH_RX_MARKS, '').replace(SEARCH_RX_NON_WORD, ' ').trim();
+}
+
+/** true when the edit distance between a and b is <= 1 */
+function searchNear(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; } else {
+      if (++edits > 1) return false;
+      if (a.length > b.length) i++;
+      else if (a.length < b.length) j++;
+      else { i++; j++; }
+    }
+  }
+  return edits + (a.length - i) + (b.length - j) <= 1;
+}
+
+class SearchMatcher {
+  constructor(raw) {
+    this.q = searchNorm(raw);
+    this.tokens = this.q.split(' ').filter(Boolean);
+    this.isEmpty = this.tokens.length === 0;
+  }
+
+  /** All arguments must already be normalised with searchNorm. Secondary fields count half. */
+  scoreN(primary, ...secondary) {
+    if (this.isEmpty) return 0;
+    let best = this._scoreText(primary);
+    for (const s of secondary) if (s) best = Math.max(best, Math.floor(this._scoreText(s) / 2));
+    return best;
+  }
+
+  _scoreText(t) {
+    const q = this.q;
+    if (!t) return 0;
+    if (t === q) return 1000;
+    if (t.startsWith(q)) return 800;
+    if (t.includes(' ' + q)) return 600;
+    if (t.includes(q)) return 400;
+    let fuzzy = false;
+    let words = null;
+    for (const tok of this.tokens) {
+      if (t.includes(tok)) continue;
+      if (tok.length >= 4) {
+        words = words || t.split(' ');
+        if (words.some(w => searchNear(w, tok) || (w.length > tok.length && searchNear(w.slice(0, tok.length), tok)))) {
+          fuzzy = true;
+          continue;
+        }
+      }
+      return 0;
+    }
+    return fuzzy ? 100 : 300;
+  }
+}
+
+function searchRank(items, matcher, score, name) {
+  return items
+    .map(item => ({ item, s: score(item) }))
+    .filter(x => x.s > 0)
+    .sort((a, b) => (b.s - a.s) || name(a.item).toLowerCase().localeCompare(name(b.item).toLowerCase()))
+    .map(x => x.item);
+}
+
+function searchParseUser(doc) {
+  const data = (doc && typeof doc.data === 'function' ? doc.data() : null) || {};
+  let name = '';
+  for (const key of SEARCH_NAME_KEYS) {
+    const v = data[key];
+    if (typeof v === 'string' && v.trim()) { name = v.trim(); break; }
+  }
+  if (!name) return null;
+  const lower = name.toLowerCase();
+  if (lower === '[content deleted]' || lower === '[contenido eliminado]') return null;
+  if (lower.startsWith('https://')) return null;
+  const photo = typeof data.profile_picture === 'string' ? data.profile_picture.trim() : '';
+  const frame = typeof data.profile_picture_frame === 'string' ? data.profile_picture_frame.trim() : '';
+  return {
+    email: doc.id,
+    displayName: name,
+    photoUrl: photo || SEARCH_DEFAULT_PFP,
+    verified: data.is_verified === true,
+    frame: frame || null,
+    nName: searchNorm(name),
+    isPrivate: data.isProfilePublic === false || data.is_profile_public === false,
+    blockedList: [].concat(data.blockedUsers || [], data.blocked_users || []).filter(e => typeof e === 'string').map(e => e.toLowerCase())
+  };
+}
+
+// Only genuine locale prefixes. A bare /[a-z]{2}/ test also matched /my/account, /ai/..., etc.
+const LOCALE_PATH_RX = /^\/(es|ru|de|ja)(?=\/|$)/;
+// Pages that must never be redirected away from: the page itself sends the user on once signed in.
+const LOCALE_REDIRECT_SKIP = ['/login', '/signup', '/register', '/logout', '/reactivate'];
+// Legacy pages: /legacy/*, optionally behind a locale prefix
+const LEGACY_PATH_RX = /^\/(?:(?:es|ru|de|ja)\/)?legacy(?:\/|$)/;
 
 const SUPPORTED_LOCALES = ['en', 'es', 'ru', 'de', 'ja'];
 const LOCALE_FALLBACK = 'en';
@@ -874,10 +692,11 @@ const LOCALE_ROUTE_PREFIX = {
 const LOCALE_STRINGS = {
   en: {
     brandAria: 'Go to home',
+    returnPresent: 'Return to the present',
     mobileSearchAria: 'Open search',
     mobileCoinAria: 'Open DF options',
     coinAria: 'Open DF options',
-    searchPlaceholder: 'Search users by name, username, marketplace items and posts',
+    searchPlaceholder: 'Search users and friends',
     searchDiscoverHint: 'To look up posts, marketplace and more, press ⏎',
     searchUsers: 'Search users',
     searchSearching: 'Searching...',
@@ -913,14 +732,21 @@ const LOCALE_STRINGS = {
     acceptButton: 'Accept',
     declineButton: 'Decline',
     signedOutName: 'Not signed in',
-    noUsersFoundFor: 'No users found for "{query}"'
+    noUsersFoundFor: 'No users found for "{query}"',
+    sectionFriends: 'Friends',
+    sectionUsers: 'Users',
+    badgeBlocked: 'Blocked',
+    badgeBanned: 'Banned',
+    backAria: 'Back',
+    closeAria: 'Close'
   },
   es: {
     brandAria: 'Ir a inicio',
+    returnPresent: 'Volver al presente',
     mobileSearchAria: 'Abrir búsqueda',
     mobileCoinAria: 'Abrir opciones DF',
     coinAria: 'Abrir opciones DF',
-    searchPlaceholder: 'Buscar usuarios por nombre, nombre de usuario, artículos del mercado y publicaciones',
+    searchPlaceholder: 'Buscar usuarios y amigos',
     searchDiscoverHint: 'Para buscar publicaciones, marketplace y más, presiona ⏎',
     searchUsers: 'Buscar usuarios',
     searchSearching: 'Buscando...',
@@ -956,14 +782,21 @@ const LOCALE_STRINGS = {
     acceptButton: 'Aceptar',
     declineButton: 'Rechazar',
     signedOutName: 'No has iniciado sesión',
-    noUsersFoundFor: 'No se encontraron usuarios para "{query}"'
+    noUsersFoundFor: 'No se encontraron usuarios para "{query}"',
+    sectionFriends: 'Amigos',
+    sectionUsers: 'Usuarios',
+    badgeBlocked: 'Bloqueado',
+    badgeBanned: 'Baneado',
+    backAria: 'Atrás',
+    closeAria: 'Cerrar'
   },
   ru: {
     brandAria: 'Перейти на главную',
+    returnPresent: 'Вернуться в настоящее',
     mobileSearchAria: 'Открыть поиск',
     mobileCoinAria: 'Открыть DF опции',
     coinAria: 'Открыть DF опции',
-    searchPlaceholder: 'Искать пользователей по имени, имени пользователя, товарам маркетплейса и постам',
+    searchPlaceholder: 'Поиск пользователей и друзей',
     searchDiscoverHint: 'Чтобы искать посты, маркетплейс и другое, нажмите ⏎',
     searchUsers: 'Поиск пользователей',
     searchSearching: 'Поиск...',
@@ -999,14 +832,21 @@ const LOCALE_STRINGS = {
     acceptButton: 'Принять',
     declineButton: 'Отклонить',
     signedOutName: 'Не вошли в систему',
-    noUsersFoundFor: 'Пользователей не найдено для "{query}"'
+    noUsersFoundFor: 'Пользователей не найдено для "{query}"',
+    sectionFriends: 'Друзья',
+    sectionUsers: 'Пользователи',
+    badgeBlocked: 'Заблокирован',
+    badgeBanned: 'Забанен',
+    backAria: 'Назад',
+    closeAria: 'Закрыть'
   },
   de: {
     brandAria: 'Zur Startseite',
+    returnPresent: 'Zurück in die Gegenwart',
     mobileSearchAria: 'Suche öffnen',
     mobileCoinAria: 'DF-Optionen öffnen',
     coinAria: 'DF-Optionen öffnen',
-    searchPlaceholder: 'Benutzer nach Name, Benutzernamen, Marktplatzartikeln und Beiträgen suchen',
+    searchPlaceholder: 'Benutzer und Freunde suchen',
     searchDiscoverHint: 'Um Beiträge, Marketplace und mehr zu suchen, drücke ⏎',
     searchUsers: 'Benutzer suchen',
     searchSearching: 'Suche...',
@@ -1042,14 +882,21 @@ const LOCALE_STRINGS = {
     acceptButton: 'Akzeptieren',
     declineButton: 'Ablehnen',
     signedOutName: 'Nicht angemeldet',
-    noUsersFoundFor: 'Für "{query}" wurden keine Nutzer gefunden'
+    noUsersFoundFor: 'Für "{query}" wurden keine Nutzer gefunden',
+    sectionFriends: 'Freunde',
+    sectionUsers: 'Benutzer',
+    badgeBlocked: 'Blockiert',
+    badgeBanned: 'Gesperrt',
+    backAria: 'Zurück',
+    closeAria: 'Schließen'
   },
   ja: {
     brandAria: 'ホームへ移動',
+    returnPresent: '現在に戻る',
     mobileSearchAria: '検索を開く',
     mobileCoinAria: 'DFオプションを開く',
     coinAria: 'DFオプションを開く',
-    searchPlaceholder: '名前、ユーザー名、マーケットプレイスの商品、投稿でユーザーを検索',
+    searchPlaceholder: 'ユーザーと友だちを検索',
     searchDiscoverHint: '投稿、マーケットプレイスなどを検索するには ⏎ を押してください',
     searchUsers: 'ユーザーを検索',
     searchSearching: '検索中...',
@@ -1085,7 +932,13 @@ const LOCALE_STRINGS = {
     acceptButton: '同意する',
     declineButton: '拒否する',
     signedOutName: 'ログインしていません',
-    noUsersFoundFor: '「{query}」のユーザーは見つかりませんでした'
+    noUsersFoundFor: '「{query}」のユーザーは見つかりませんでした',
+    sectionFriends: '友だち',
+    sectionUsers: 'ユーザー',
+    badgeBlocked: 'ブロック済み',
+    badgeBanned: '停止中',
+    backAria: '戻る',
+    closeAria: '閉じる'
   }
 };
 
@@ -1100,6 +953,309 @@ const LOCALE_STRINGS = {
   }
 })();
 
+// ---------------------------------------------------------------------------
+// Seasonal themes (holidays, birthdays). Lives in the topbar so every page gets it:
+//  - sets html[data-season] + the accent/brand CSS variables (dark and light) and the topbar's own accent
+//  - draws a decoration strip and a particle canvas, with its own on/off toggle (chip + profile menu)
+// On http://development.darkpurpleof.local:8000/ pick one with ?theme=<id>|off (and ?date=YYYY-MM-DD);
+// everywhere else it follows the real date plus the signed-in user's birth_date / region.
+// ---------------------------------------------------------------------------
+const DPSeasonal = (() => {
+  const DEV = location.hostname === 'development.darkpurpleof.local' && location.port === '8000';
+  const qs = new URLSearchParams(location.search);
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const FX_KEY = 'dp-season-fx';
+  let today = new Date();
+  const dp = DEV && /^(\d{4})-(\d{2})-(\d{2})$/.exec(qs.get('date') || '');
+  if (dp) today = new Date(+dp[1], +dp[2] - 1, +dp[3], 12);
+  let userBday = false, userName = '', userRegion = '';
+
+    const RAINBOW = ['#ff5252', '#ffd740', '#ff80ab', '#40c4ff', '#e040fb', '#ff9100'];
+    // c: v vivid, d deep, t tint, p pale, h hero end, s/sd/sp secondary accent (mid/deep/pale)
+    const THEMES = {
+      christmas: { e: '🎅', title: { en: 'Merry Christmas', es: 'Feliz Navidad', ru: 'С Рождеством', de: 'Frohe Weihnachten', ja: 'メリークリスマス' },
+        c: { v: '#d32f2f', d: '#8e1c1c', t: '#ffb3ab', p: '#ffe3df', h: '#3b0a0a', s: '#f9a825', sd: '#8a5a00', sp: '#fff3c4' },
+        fx: [{ k: 'snow' }, { k: 'emoji', g: ['⭐', '🎁', '🔔'], d: 'down', n: 6 }] },
+      newyear: { e: '🎆', title: { en: 'Happy New Year', es: 'Feliz Año Nuevo', ru: 'С Новым годом', de: 'Frohes neues Jahr', ja: 'あけましておめでとうございます' },
+        c: { v: '#c9961a', d: '#7a5a0a', t: '#ffe08a', p: '#fff4cf', h: '#2a1f05', s: '#8d6e63', sd: '#5d4037', sp: '#f5e6df' },
+        col: ['#ffd54f', '#fff3c4', '#c0c0c0', '#ffffff'], fx: [{ k: 'fireworks' }, { k: 'confetti' }] },
+      valentines: { e: '💖', title: { en: "Happy Valentine's Day", es: 'Feliz Día de San Valentín', ru: 'С Днём святого Валентина', de: 'Alles Gute zum Valentinstag', ja: 'ハッピーバレンタイン' },
+        c: { v: '#e91e63', d: '#a0124a', t: '#ffb1cf', p: '#ffe0ec', h: '#3a0720', s: '#ad1457', sd: '#7b0f3f', sp: '#ffd9e8' },
+        fx: [{ k: 'emoji', g: ['💖', '💗', '💘', '💕'], d: 'up', n: 26 }] },
+      easter: { e: '🐣', title: { en: 'Happy Easter', es: 'Felices Pascuas', ru: 'С Пасхой', de: 'Frohe Ostern', ja: 'ハッピーイースター' },
+        c: { v: '#d65db1', d: '#8a2f72', t: '#ffc2ea', p: '#ffe6f6', h: '#2d1030', s: '#f9a825', sd: '#8a5a00', sp: '#fff3c4' },
+        fx: [{ k: 'emoji', g: ['🥚', '🌸', '🐣', '🐰'], d: 'down', n: 20 }] },
+      halloween: { e: '🎃', title: { en: 'Happy Halloween', es: 'Feliz Halloween', ru: 'Счастливого Хэллоуина', de: 'Frohes Halloween', ja: 'ハッピーハロウィン' },
+        c: { v: '#f57c00', d: '#a24e00', t: '#ffc180', p: '#ffe9d1', h: '#1d1030', s: '#7e57c2', sd: '#4a2c85', sp: '#e8dcff' },
+        fx: [{ k: 'emoji', g: ['👻', '🦇'], d: 'up', n: 12 }, { k: 'emoji', g: ['🎃', '🍂'], d: 'down', n: 12 }] },
+      birthday: { e: '🎂', title: { en: 'Happy birthday', es: 'Feliz cumpleaños', ru: 'С днём рождения', de: 'Alles Gute zum Geburtstag', ja: 'お誕生日おめでとうございます' },
+        c: { v: '#e040fb', d: '#8a1fa0', t: '#f3b3ff', p: '#fbe3ff', h: '#35073f', s: '#ffa000', sd: '#8a5700', sp: '#fff0c9' },
+        col: RAINBOW, fx: [{ k: 'confetti' }, { k: 'emoji', g: ['🎈'], d: 'up', n: 12 }, { k: 'fireworks' }] },
+      independence: { e: '🎆', regions: ['US'], title: { en: 'Happy Independence Day', es: 'Feliz Día de la Independencia', ru: 'С Днём независимости', de: 'Schönen Unabhängigkeitstag', ja: '独立記念日おめでとう' },
+        c: { v: '#2f5fd0', d: '#14307a', t: '#b3c8ff', p: '#e3ecff', h: '#0b1535', s: '#d32f2f', sd: '#8e1c1c', sp: '#ffe3df' },
+        col: ['#ff5252', '#ffffff', '#4d8dff'], fx: [{ k: 'fireworks' }, { k: 'confetti' }] },
+      thanksgiving: { e: '🦃', regions: ['US'], title: { en: 'Happy Thanksgiving', es: 'Feliz Día de Acción de Gracias', ru: 'С Днём благодарения', de: 'Frohes Thanksgiving', ja: '感謝祭おめでとう' },
+        c: { v: '#d9731a', d: '#8a4208', t: '#ffc999', p: '#ffe8d4', h: '#2b1405', s: '#8d4b2f', sd: '#5c2f1c', sp: '#f5e0d6' },
+        fx: [{ k: 'emoji', g: ['🍂', '🍁', '🦃', '🥧'], d: 'down', n: 20 }] },
+      canada: { e: '🍁', regions: ['CA'], title: { en: 'Happy Canada Day', es: 'Feliz Día de Canadá', ru: 'С Днём Канады', de: 'Alles Gute zum Kanada-Tag', ja: 'カナダデーおめでとう' },
+        c: { v: '#e53935', d: '#9a1b1b', t: '#ffb4b0', p: '#ffe5e3', h: '#330909', s: '#b71c1c', sd: '#7f1010', sp: '#ffe3df' },
+        col: ['#ff5252', '#ffffff'], fx: [{ k: 'emoji', g: ['🍁'], d: 'down', n: 22 }, { k: 'fireworks' }] },
+      bastille: { e: '🥖', regions: ['FR'], title: { en: 'Happy Bastille Day', es: 'Feliz Día de la Bastilla', ru: 'С Днём взятия Бастилии', de: 'Schönen Nationalfeiertag', ja: 'パリ祭おめでとう' },
+        c: { v: '#3055c9', d: '#17307f', t: '#b8c8ff', p: '#e6ecff', h: '#0c1538', s: '#d32f2f', sd: '#8e1c1c', sp: '#ffe3df' },
+        col: ['#4d73ff', '#ffffff', '#ff5252'], fx: [{ k: 'fireworks' }, { k: 'emoji', g: ['🥖', '🥐'], d: 'down', n: 8 }] },
+      cinco: { e: '🎉', regions: ['MX', 'US'], title: { en: 'Happy Cinco de Mayo', es: '¡Feliz Cinco de Mayo', ru: 'С Синко де Майо', de: 'Frohen Cinco de Mayo', ja: 'シンコ・デ・マヨおめでとう' },
+        c: { v: '#e4572e', d: '#9c2d12', t: '#ffb9a3', p: '#ffe5dc', h: '#33120a', s: '#fbc02d', sd: '#8a6500', sp: '#fff3c4' },
+        col: RAINBOW, fx: [{ k: 'confetti' }, { k: 'emoji', g: ['🌮', '🎉', '🌶️'], d: 'up', n: 14 }] },
+      lunar: { e: '🧧', title: { en: 'Happy Lunar New Year', es: 'Feliz Año Nuevo Lunar', ru: 'С Лунным Новым годом', de: 'Frohes Neujahrsfest', ja: '春節おめでとうございます' },
+        c: { v: '#e02424', d: '#8f1111', t: '#ffcf70', p: '#fff1cc', h: '#3a0505', s: '#f9a825', sd: '#8a5a00', sp: '#fff3c4' },
+        col: ['#ff5252', '#ffd54f', '#fff3c4'], fx: [{ k: 'fireworks' }, { k: 'emoji', g: ['🏮', '🧧'], d: 'down', n: 12 }] },
+      diwali: { e: '🪔', title: { en: 'Happy Diwali', es: 'Feliz Diwali', ru: 'С Дивали', de: 'Frohes Diwali', ja: 'ディワリおめでとう' },
+        c: { v: '#f59e0b', d: '#9a5a00', t: '#ffd98a', p: '#fff0cf', h: '#2a1700', s: '#c2185b', sd: '#7b0f3f', sp: '#ffd9e8' },
+        col: ['#ffd54f', '#ff9100', '#ff80ab'], fx: [{ k: 'emoji', g: ['🪔', '✨'], d: 'up', n: 16 }, { k: 'fireworks' }] }
+    };
+
+    /* ---------- date logic ---------- */
+    function easter(y) {
+      const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+        g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
+        l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+        mo = Math.floor((h + l - 7 * m + 114) / 31), da = (h + l - 7 * m + 114) % 31 + 1;
+      return new Date(y, mo - 1, da, 12);
+    }
+    function isBday(raw, d) { // user_data.birth_date = "DD/MM/YYYY"; Feb 29 is celebrated on Feb 28 in non-leap years
+      const m = /^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})\s*$/.exec(String(raw || ''));
+      if (!m) return false;
+      let bd = +m[1]; const bm = +m[2], y = d.getFullYear();
+      if (bm === 2 && bd === 29 && !((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0)) bd = 28;
+      return bd === d.getDate() && bm === d.getMonth() + 1;
+    }
+    // Lunar New Year and Diwali move every year (lunisolar): known dates, MM-DD (2026-2030 / 2032)
+    const LUNAR = { 2026: '02-17', 2027: '02-06', 2028: '01-26', 2029: '02-13', 2030: '02-03', 2032: '02-11' };
+    const DIWALI = { 2026: '11-08', 2027: '10-29', 2028: '10-17', 2029: '11-05', 2030: '10-26' };
+    function nthWeekday(y, mo, wd, n) { const f = new Date(y, mo, 1, 12); return new Date(y, mo, 1 + (wd - f.getDay() + 7) % 7 + 7 * (n - 1), 12); }
+    function auto(bday) {
+      if (bday) return 'birthday';
+      const y = today.getFullYear(), m = today.getMonth() + 1, d = today.getDate(), R = userRegion;
+      const day0 = new Date(y, m - 1, d, 12);
+      const since = md => { if (!md) return -1; const t = md.split('-'); return Math.round((day0 - new Date(y, +t[0] - 1, +t[1], 12)) / 864e5); };
+      const at = (mm, dd) => m === mm && d === dd;
+      if (m === 12 && d >= 20 && d <= 26) return 'christmas';
+      if (at(12, 31) || at(1, 1)) return 'newyear';
+      if (at(2, 14)) return 'valentines';
+      const lu = since(LUNAR[y]); if (lu >= 0 && lu <= 2) return 'lunar';
+      const es = Math.round((day0 - easter(y)) / 864e5); if (es === 0 || es === -1) return 'easter'; // Easter Saturday + Sunday
+      // Country events only show once the user's region (user_data.region) is known and matches
+      for (const [id, mm, dd] of [['independence', 7, 4], ['canada', 7, 1], ['bastille', 7, 14], ['cinco', 5, 5]])
+        if (at(mm, dd) && THEMES[id].regions.includes(R)) return id;
+      if (m === 10 && d >= 25) return 'halloween';
+      if (R === 'US' && +day0 === +nthWeekday(y, 10, 4, 4)) return 'thanksgiving'; // 4th Thursday of November
+      const di = since(DIWALI[y]); if (di >= 0 && di <= 2) return 'diwali';
+      return null;
+    }
+    function resolve() {
+      if (DEV && qs.has('theme')) {
+        const v = (qs.get('theme') || '').toLowerCase();
+        if (v === 'off' || v === 'none') return null;
+        if (THEMES[v]) return v;
+      }
+      return auto(userBday);
+    }
+
+    /* ---------- particles ---------- */
+    const FX = {
+      snow(W, H) {
+        const p = Array.from({ length: Math.min(110, Math.round(W / 12)) }, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(1.4, 4), v: rnd(.5, 1.6), ph: rnd(0, 6.28) }));
+        return {
+          step(dt) { for (const s of p) { s.y += s.v * dt; s.ph += .01 * dt; s.x += Math.sin(s.ph) * .5 * dt; if (s.y > H + 5) { s.y = -5; s.x = rnd(0, W); } } },
+          draw(c) { c.fillStyle = document.body.classList.contains('light') ? 'rgba(120,160,215,.85)' : 'rgba(255,255,255,.85)'; for (const s of p) { c.beginPath(); c.arc(s.x, s.y, s.r, 0, 6.283); c.fill(); } }
+        };
+      },
+      confetti(W, H, o, col) {
+        const cols = col || RAINBOW;
+        const p = Array.from({ length: Math.min(80, Math.round(W / 14)) }, () => ({ x: rnd(0, W), y: rnd(-H, H), w: rnd(5, 9), h: rnd(8, 14), v: rnd(1, 2.6), ph: rnd(0, 6.28), r: rnd(0, 6.28), vr: rnd(-.08, .08), c: cols[Math.floor(rnd(0, cols.length))] }));
+        return {
+          step(dt) { for (const s of p) { s.y += s.v * dt; s.ph += .05 * dt; s.r += s.vr * dt; s.x += Math.sin(s.ph) * .6 * dt; if (s.y > H + 14) { s.y = -14; s.x = rnd(0, W); } } },
+          draw(c) { for (const s of p) { c.save(); c.translate(s.x, s.y); c.rotate(s.r); c.scale(1, Math.cos(s.ph)); c.fillStyle = s.c; c.fillRect(-s.w / 2, -s.h / 2, s.w, s.h); c.restore(); } }
+        };
+      },
+      emoji(W, H, o) {
+        const up = o.d === 'up';
+        const mk = fresh => ({ x: rnd(0, W), y: fresh ? rnd(0, H) : (up ? H + 40 : -40), s: rnd(16, 34), v: rnd(.4, 1.3), ph: rnd(0, 6.28), g: o.g[Math.floor(rnd(0, o.g.length))] });
+        const p = Array.from({ length: Math.min(o.n, Math.max(6, Math.round(W / 55))) }, () => mk(true));
+        return {
+          step(dt) { for (let i = 0; i < p.length; i++) { const s = p[i]; s.y += (up ? -s.v : s.v) * dt; s.ph += .02 * dt; s.x += Math.sin(s.ph) * .6 * dt; if (up ? s.y < -40 : s.y > H + 40) p[i] = mk(false); } },
+          draw(c) { c.globalAlpha = .8; c.textAlign = 'center'; c.textBaseline = 'middle'; for (const s of p) { c.font = s.s + 'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; c.fillText(s.g, s.x, s.y); } c.globalAlpha = 1; }
+        };
+      },
+      fireworks(W, H, o, col) {
+        const cols = col || ['#ffd54f', '#ff8a80', '#80d8ff', '#ff80ab'];
+        let sp = [], timer = 0;
+        return {
+          step(dt) {
+            timer -= dt * 16.67;
+            if (timer <= 0) {
+              timer = rnd(700, 1400); const cx = rnd(W * .15, W * .85), cy = rnd(H * .12, H * .45), c = cols[Math.floor(rnd(0, cols.length))];
+              for (let i = 0; i < 46; i++) { const a = rnd(0, 6.283), v = rnd(1.5, 4.5); sp.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(55, 90), max: 90, c }); }
+            }
+            for (const s of sp) { s.x += s.vx * dt; s.y += s.vy * dt; s.vy += .04 * dt; s.vx *= .985; s.life -= dt; }
+            sp = sp.filter(s => s.life > 0);
+          },
+          draw(c) { for (const s of sp) { c.globalAlpha = Math.max(0, s.life / s.max); c.fillStyle = s.c; c.beginPath(); c.arc(s.x, s.y, 2, 0, 6.283); c.fill(); } c.globalAlpha = 1; }
+        };
+      }
+    };
+
+    function startFx(T) {
+      const cv = document.createElement('canvas');
+cv.className = 'dp-season-canvas';
+cv.setAttribute('aria-hidden', 'true');
+// inline fallback so it overlays the page even if the stylesheet hasn't applied yet
+cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90;';
+document.body.appendChild(cv);
+      const c = cv.getContext('2d'); let W, H, effs, raf, last = performance.now(), alive = true;
+      function size() {
+        const r = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+        cv.width = W * r; cv.height = H * r; c.setTransform(r, 0, 0, r, 0, 0);
+        effs = T.fx.map(o => FX[o.k](W, H, o, T.col));
+      }
+      function loop(now) {
+        if (!alive) return;
+        const dt = Math.min(3, (now - last) / 16.67); last = now;
+        c.clearRect(0, 0, W, H);
+        for (const e of effs) { e.step(dt); e.draw(c); }
+        raf = requestAnimationFrame(loop);
+      }
+      size(); addEventListener('resize', size); raf = requestAnimationFrame(loop);
+      return { stop() { alive = false; cancelAnimationFrame(raf); removeEventListener('resize', size); cv.remove(); } };
+    }
+
+    /* ---------- apply / render ---------- */
+    const STR = { en: ['Seasonal effects', 'On', 'Off'], es: ['Efectos de temporada', 'Activados', 'Desactivados'], ru: ['Сезонные эффекты', 'вкл.', 'выкл.'], de: ['Saisonale Effekte', 'An', 'Aus'], ja: ['季節エフェクト', 'オン', 'オフ'] };
+    let locale = 'en', cur = null, fx = null, els = [], styleEl = null, devSel = null, inited = false;
+    let pref = (() => { try { return localStorage.getItem(FX_KEY) !== 'off'; } catch (e) { return true; } })();
+    const fxActive = () => !reduce && pref;
+    const lang = () => (STR[locale] ? locale : 'en');
+    const subs = new Set();
+    const notify = () => subs.forEach(f => { try { f(); } catch (e) { console.warn('season subscriber failed', e); } });
+
+    const BASE_CSS = `
+      .dp-season-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90}
+      .dp-season-deco{position:fixed;left:0;right:0;top:0;z-index:101;pointer-events:none}
+      .dp-season-deco[data-k=christmas]{height:20px;background:
+        radial-gradient(circle at 8px 12px,#ff5252 0 4px,transparent 5px) 0 0/64px 20px repeat-x,
+        radial-gradient(circle at 24px 14px,#ffd54f 0 4px,transparent 5px) 0 0/64px 20px repeat-x,
+        radial-gradient(circle at 40px 12px,#b388ff 0 4px,transparent 5px) 0 0/64px 20px repeat-x,
+        radial-gradient(circle at 56px 14px,#42a5f5 0 4px,transparent 5px) 0 0/64px 20px repeat-x,
+        linear-gradient(#2b2b2b,#2b2b2b) 0 5px/100% 1.5px no-repeat;animation:dp-lights 1.8s steps(1) infinite}
+      @keyframes dp-lights{0%{filter:brightness(1.35) saturate(1.2)}50%{filter:brightness(.8)}}
+      .dp-season-deco[data-k=birthday]{height:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='30'%3E%3Cpath d='M0 4h72' stroke='%23fff' stroke-opacity='.6'/%3E%3Cpath d='M0 4h24l-12 24z' fill='%23ff5252'/%3E%3Cpath d='M24 4h24l-12 24z' fill='%23ffd740'/%3E%3Cpath d='M48 4h24l-12 24z' fill='%2340c4ff'/%3E%3C/svg%3E") 0 0/72px 30px repeat-x}
+      .dp-season-deco[data-k=newyear]{height:3px;background:linear-gradient(90deg,transparent,#ffd54f,#fff6d0,#ffd54f,transparent) 0 0/200% 100%;animation:dp-shine 3s linear infinite}
+      @keyframes dp-shine{to{background-position:-200% 0}}
+      .dp-season-deco[data-k=valentines]{inset:0;z-index:89;box-shadow:inset 0 0 140px color-mix(in srgb,#ff4f8b 30%,transparent)}
+      .dp-season-deco[data-k=easter]{height:6px;background:repeating-linear-gradient(90deg,#ffb3c6 0 24px,#ffd1a8 24px 48px,#fff3b0 48px 72px,#c7b8ff 72px 96px)}
+      .dp-season-deco[data-k=independence]{height:8px;background:linear-gradient(90deg,#2f5fd0 0 18%,transparent 18%),repeating-linear-gradient(90deg,#d32f2f 0 14px,#fff 14px 28px)}
+      .dp-season-deco[data-k=bastille]{height:6px;background:linear-gradient(90deg,#3055c9 0 33.3%,#fff 33.3% 66.6%,#e53935 66.6%)}
+      .dp-season-deco[data-k=canada]{height:6px;background:linear-gradient(90deg,#e53935 0 25%,#fff 25% 75%,#e53935 75%)}
+      .dp-season-deco[data-k=thanksgiving]{height:6px;background:repeating-linear-gradient(90deg,#d9731a 0 30px,#8d4b2f 30px 60px,#f2b134 60px 90px)}
+      .dp-season-deco[data-k=cinco]{height:6px;background:repeating-linear-gradient(90deg,#e4572e 0 20px,#fbc02d 20px 40px,#ec407a 40px 60px,#29b6f6 60px 80px)}
+      .dp-season-deco[data-k=lunar]{height:6px;background:repeating-linear-gradient(90deg,#e02424 0 40px,#ffd54f 40px 44px)}
+      .dp-season-deco[data-k=diwali]{height:16px;background:radial-gradient(circle at 12px 8px,#ffd54f 0 3px,transparent 5px) 0 0/40px 16px repeat-x,radial-gradient(circle at 32px 10px,#ff9100 0 3px,transparent 5px) 0 0/40px 16px repeat-x;animation:dp-lights 1.8s steps(1) infinite}
+      .dp-season-deco[data-k=halloween]{top:auto;bottom:0;height:150px;z-index:89;background:
+        radial-gradient(60% 100% at 20% 100%,color-mix(in srgb,#b388ff 26%,transparent),transparent) 0 0/200% 100%,
+        radial-gradient(60% 100% at 80% 100%,color-mix(in srgb,#ff9100 18%,transparent),transparent) 0 0/200% 100%;animation:dp-fog 14s ease-in-out infinite alternate}
+      @keyframes dp-fog{to{background-position:100% 0,-100% 0}}
+      @media (prefers-reduced-motion:reduce){.dp-season-deco{animation:none!important}}
+      .dp-season-dev{position:fixed;left:12px;bottom:12px;z-index:99998;display:flex;gap:6px;align-items:center;padding:6px 8px;border-radius:3px;background:#332F35;color:#F6EEF6;font:600 12px/16px Inter,system-ui,sans-serif}
+      .dp-season-dev select{font:inherit;background:transparent;color:inherit;border:1px solid currentColor;border-radius:2px;padding:2px 4px}
+      .dp-season-dev select option{color:#000}`;
+
+    function css(id) {
+      const c = THEMES[id].c, e = THEMES[id].e;
+      const dark = `--accent:${c.v};--accent-strong:${c.d};--accent-soft:${c.v}2e;--community:${c.v};--community-hover:${c.v};--brand-vivid:${c.v};--brand-deep:${c.d};--brand-tint:${c.t};--brand-pale:${c.p};--md-primary:${c.t};--md-primary-container:${c.d};--md-on-primary-container:${c.p};--md-inverse-primary:${c.v};--md-tertiary:${c.s};--md-tertiary-container:${c.sd};--tertiary-deep:${c.sd};--tertiary-pale:${c.sp};--hero-end:${c.h};--season-emoji:"${e}";`;
+      const light = `--md-primary:${c.v};--md-primary-container:${c.p};--md-on-primary-container:${c.d};--md-inverse-primary:${c.t};--md-tertiary:${c.s};--md-tertiary-container:${c.sd};--md-on-tertiary-container:${c.sp};--accent-soft:${c.v}1f;`;
+      return `html[data-season],html[data-season] body{${dark}}html[data-season] body.light{${light}}`;
+    }
+
+    function state() {
+      const T = cur && THEMES[cur];
+      if (!T) return { id: null };
+      const l = lang(), bang = l === 'ja' ? '！' : '!', nm = cur === 'birthday' && userName ? ', ' + userName : '';
+      return {
+        id: cur, emoji: T.e, c: T.c, fxOn: fxActive(), canFx: !reduce,
+        title: (l === 'es' ? '¡' : '') + (T.title[l] || T.title.en) + nm + bang,
+        fxLabel: STR[l][0] + ': ' + (fxActive() ? STR[l][1] : STR[l][2])
+      };
+    }
+
+    function clear() {
+      if (fx) { fx.stop(); fx = null; }
+      els.forEach(e => e.remove()); els = [];
+      if (styleEl) styleEl.textContent = '';
+      document.documentElement.removeAttribute('data-season');
+    }
+    function apply(id) {
+      if (id === cur) { notify(); return; }
+      clear(); cur = id; syncDev();
+      if (id) {
+        const T = THEMES[id];
+        document.documentElement.dataset.season = id;
+        styleEl.textContent = css(id);
+        const deco = document.createElement('div'); deco.className = 'dp-season-deco'; deco.dataset.k = id; deco.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(deco); els.push(deco);
+        if (fxActive()) fx = startFx(T);
+      }
+      notify();
+    }
+
+    function toggleFx() {
+      if (reduce) return;
+      pref = !pref;
+      try { localStorage.setItem(FX_KEY, pref ? 'on' : 'off'); } catch (e) {}
+      if (cur) {
+        if (fxActive() && !fx) fx = startFx(THEMES[cur]);
+        else if (!fxActive() && fx) { fx.stop(); fx = null; }
+      }
+      notify();
+    }
+
+    function setUser(d) {
+      userBday = false; userName = ''; userRegion = '';
+      if (d) {
+        userBday = isBday(d.birth_date, today);
+        userName = String(d.name || '').trim().split(' ')[0];
+        const rg = /^([A-Za-z]{2})/.exec(String(d.region || '').trim());
+        userRegion = rg ? rg[1].toUpperCase() : '';
+      }
+      if (inited) apply(resolve());
+    }
+
+    function syncDev() { if (devSel) devSel.value = DEV && qs.has('theme') ? (qs.get('theme') || 'auto').toLowerCase() : 'auto'; }
+
+    function init() {
+      if (inited) return;
+      inited = true;
+      const base = document.createElement('style'); base.id = 'dp-season-css'; base.textContent = BASE_CSS; document.head.appendChild(base);
+      styleEl = document.createElement('style'); styleEl.id = 'dp-season-vars'; document.head.appendChild(styleEl);
+      if (DEV) { // dev-only theme switcher
+        const box = document.createElement('div'); box.className = 'dp-season-dev';
+        box.innerHTML = '<span>Theme</span><select aria-label="Theme preview"></select>';
+        devSel = box.querySelector('select');
+        ['auto', 'off', ...Object.keys(THEMES)].forEach(v => { const o = document.createElement('option'); o.value = o.textContent = v; devSel.appendChild(o); });
+        devSel.addEventListener('change', () => { const p = new URLSearchParams(location.search); if (devSel.value === 'auto') p.delete('theme'); else p.set('theme', devSel.value); location.search = p.toString(); });
+        document.body.appendChild(box);
+      }
+      apply(resolve());
+    }
+
+    function destroy() { clear(); cur = null; subs.clear(); }
+    function setLocale(l) { locale = l; notify(); }
+    function subscribe(fn) { subs.add(fn); return () => subs.delete(fn); }
+
+    return { init, destroy, setUser, setLocale, toggleFx, subscribe, state };
+})();
+window.DPSeasonal = { state: DPSeasonal.state, subscribe: DPSeasonal.subscribe, toggleFx: DPSeasonal.toggleFx };
+
 class DPTopbar extends HTMLElement {
   constructor() {
     super();
@@ -1109,15 +1265,20 @@ class DPTopbar extends HTMLElement {
     this._authUnsub = null;
     this._currentUser = null;
     this._currentUserEmail = null;
+    this._deactivated = false; // deactivated accounts have no Firebase session but are shown as a signed-in "No One!"
     this._mobileMenuOpen = false;
     this._mobileSearchOpen = false;
     this._verifiedIcon = null;
     this._pageLocked = false;
+    this._legacy = false;
     this._locale = LOCALE_FALLBACK;
     this._localeRedirectEnabled = false;
     this._globalGatePromise = null;
     this._globalGatesChecked = false;
-    this._searchCache = { ts: 0, users: [] };
+    this._social = null;
+    this._profileCache = new Map();
+    this._bannedCache = new Map();
+    this._wasMobile = window.innerWidth <= 900;
     this._searchRequestId = 0;
     this._searchTimer = null;
     this._boundOnDocumentClick = this._onDocumentClick.bind(this);
@@ -1127,9 +1288,30 @@ class DPTopbar extends HTMLElement {
 
   connectedCallback() {
     this._setupElements();
+    // Pages set overflow-x:hidden on both <html> and <body>, which silently breaks position:sticky.
+// With <html> visible, <body>'s overflow moves to the viewport and the bar stays pinned.
+if (!document.getElementById('dp-topbar-sticky-fix')) {
+  const fix = document.createElement('style');
+  fix.id = 'dp-topbar-sticky-fix';
+  fix.textContent = 'html{overflow:visible!important}';
+  document.head.appendChild(fix);
+}
+this._applyWebViewMode();
+    this._applyLegacyMode();
     this._setupTheme();
     this._wireUI();
+    this._seasonUnsub = DPSeasonal.subscribe(() => this._renderSeason());
+    // no seasonal effects on legacy pages
+    if (!this._legacy) DPSeasonal.init();
+    this._renderSeason();
     this._setLocale(this._getBrowserLocale(), { redirect: false });
+
+    if (this._shouldRedirectToReactivate()) {
+      this._redirectToReactivate();
+      return;
+    }
+
+    this._markActiveNav();
     this._waitForFirebaseAndInit();
     
     // If the current URL contains a supported search query, populate the
@@ -1146,31 +1328,39 @@ class DPTopbar extends HTMLElement {
     // Also monitor for SPA navigation
     const originalPushState = window.history.pushState;
     const originalReplaceState = window.history.replaceState;
-    window.history.pushState = (...args) => {
+    this._patchedPush = (...args) => {
       originalPushState.apply(window.history, args);
       this._onUrlChange();
-      return;
     };
-    window.history.replaceState = (...args) => {
+    this._patchedReplace = (...args) => {
       originalReplaceState.apply(window.history, args);
       this._onUrlChange();
-      return;
     };
+    this._originalPush = originalPushState;
+    this._originalReplace = originalReplaceState;
+    window.history.pushState = this._patchedPush;
+    window.history.replaceState = this._patchedReplace;
   }
 
   disconnectedCallback() {
     if (this._authUnsub) this._authUnsub();
+    if (this._seasonUnsub) this._seasonUnsub();
     document.removeEventListener('click', this._boundOnDocumentClick, true);
     window.removeEventListener('keydown', this._boundOnWindowKeydown);
     window.removeEventListener('resize', this._boundOnResize);
     window.removeEventListener('popstate', this._boundOnUrlChange);
+    if (window.history.pushState === this._patchedPush) window.history.pushState = this._originalPush;
+    if (window.history.replaceState === this._patchedReplace) window.history.replaceState = this._originalReplace;
     if (this._searchTimer) clearTimeout(this._searchTimer);
+    document.documentElement.style.overflow = '';
   }
 
   _onUrlChange() {
     const currentPathname = window.location.pathname;
     if (currentPathname !== this._lastPathname) {
       this._lastPathname = currentPathname;
+      this._applyLegacyMode();
+      this._markActiveNav();
       const pathLocale = this._getPathLocale();
       const newLocale = pathLocale || (this._currentUser ? this._locale : this._getBrowserLocale());
       if (newLocale !== this._locale) {
@@ -1182,6 +1372,23 @@ class DPTopbar extends HTMLElement {
       } catch (err) {
         console.warn('Could not populate search from URL on navigation', err);
       }
+    }
+  }
+
+  /** /legacy/* (any locale prefix): pitch-black bar with only the logo and "Return to the present". */
+  _applyLegacyMode() {
+    const on = LEGACY_PATH_RX.test(window.location.pathname || '/');
+    this._legacy = on;
+    this.toggleAttribute('legacy', on);
+    // inline + !important so page rules like `dp-topbar { background: var(--bg-color) }` (white on body.light) can't win
+    if (on) this.style.setProperty('background', '#000', 'important');
+    else this.style.removeProperty('background');
+    if (on) {
+      this._hideDropdown();
+      this._hideCoinDropdown();
+      this._closeMobileMenu();
+      this._hideSearchDropdown();
+      this._hideMobileSearchPanel();
     }
   }
 
@@ -1201,8 +1408,17 @@ class DPTopbar extends HTMLElement {
     this.$edit = s.getElementById('edit-profile');
     this.$login = s.getElementById('login-link');
     this.$brand = s.getElementById('brand');
+    this.$legacyReturn = s.getElementById('legacy-return');
+    this.$legacyReturnText = s.getElementById('legacy-return-text');
     this.$nav = s.getElementById('nav');
     this.$hamburger = s.getElementById('hamburger');
+    this.$drawerScrim = s.getElementById('drawer-scrim');
+    this.$drawerClose = s.getElementById('drawer-close');
+    this.$ppPreview = s.getElementById('profile-preview');
+    this.$ppPfp = s.getElementById('pp-pfp');
+    this.$ppFrame = s.getElementById('pp-frame');
+    this.$ppName = s.getElementById('pp-name');
+    this.$ppEmail = s.getElementById('pp-email');
     this.$mobileMenu = s.getElementById('mobile-menu');
     this.$center = s.querySelector('.center');
     this.$mobileSearchBtn = s.getElementById('mobile-search-btn');
@@ -1219,6 +1435,10 @@ class DPTopbar extends HTMLElement {
     this.$support = s.getElementById('support-link');
     this.$manageBlocked = s.getElementById('manage-blocked');
     this.$beta = s.getElementById('beta-link');
+    this.$season = s.getElementById('season-chip');
+    this.$seasonEmoji = s.getElementById('season-emoji');
+    this.$seasonText = s.getElementById('season-text');
+    this.$fxToggle = s.getElementById('fx-toggle');
 
     this.$searchShell = s.getElementById('search-shell');
     this.$searchBox = s.getElementById('search-box');
@@ -1234,7 +1454,7 @@ class DPTopbar extends HTMLElement {
       if (this._pageLocked) return;
       e.stopPropagation();
       if (this.$coinDropdown.contains(e.target)) return;
-      if (!this._currentUser) {
+      if (!this._currentUser && !this._deactivated) {
         window.location.href = this._localizePath('/login');
         return;
       }
@@ -1248,7 +1468,7 @@ class DPTopbar extends HTMLElement {
       if (this._pageLocked) return;
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        if (!this._currentUser) {
+        if (!this._currentUser && !this._deactivated) {
           window.location.href = this._localizePath('/login');
           return;
         }
@@ -1264,6 +1484,8 @@ class DPTopbar extends HTMLElement {
     this.$profileArea.addEventListener('click', e => {
       if (this._pageLocked) return;
       e.stopPropagation();
+      // clicks on the menu's own rows must not collapse it (the menu lives inside the profile area)
+      if (e.target && e.target.closest && e.target.closest('.dropdown')) return;
       this._toggleDropdown();
       this._hideCoinDropdown();
       this._closeMobileMenu();
@@ -1317,7 +1539,7 @@ class DPTopbar extends HTMLElement {
       this.$mobileCoinBtn.addEventListener('click', e => {
         if (this._pageLocked) return;
         e.stopPropagation();
-        if (!this._currentUser) {
+        if (!this._currentUser && !this._deactivated) {
           window.location.href = this._localizePath('/login');
           return;
         }
@@ -1342,6 +1564,13 @@ class DPTopbar extends HTMLElement {
     if (!email) {
       // No user email — open login instead
       window.location.href = this._localizePath('/login');
+      return;
+    }
+
+    if (this._deactivated) {
+      if (window.ProfileBottomSheet && typeof window.ProfileBottomSheet.open === 'function') {
+        window.ProfileBottomSheet.open({ email, username: 'No One!', bio: '', banner: '/assets/default_banner.png', pfp: '/org-owner.jpg', frame: '', verified: false });
+      }
       return;
     }
 
@@ -1381,6 +1610,12 @@ class DPTopbar extends HTMLElement {
       window.location.href = this._localizePath('/home');
     });
 
+    if (this.$legacyReturn) this.$legacyReturn.addEventListener('click', e => {
+      if (this._pageLocked) return;
+      e.preventDefault();
+      window.location.href = this._localizePath('/home');
+    });
+
     this.$login.addEventListener('click', e => {
       if (this._pageLocked) return;
       e.preventDefault();
@@ -1395,6 +1630,7 @@ class DPTopbar extends HTMLElement {
 
     this.$logout.addEventListener('click', async () => {
       if (this._pageLocked) return;
+      try { sessionStorage.removeItem('reactivate_ticket'); } catch (_) {}
       try {
         if (!window.firebase || !firebase.auth) {
           console.warn('Firebase not available');
@@ -1446,6 +1682,17 @@ class DPTopbar extends HTMLElement {
       window.location.href = this._localizePath('/creator/beta-features');
     });
 
+    if (this.$drawerClose) this.$drawerClose.addEventListener('click', e => { e.stopPropagation(); this._closeMobileMenu(); });
+    if (this.$ppPreview) this.$ppPreview.addEventListener('click', e => {
+      e.stopPropagation();
+      if (this._pageLocked || !this._currentUserEmail) return;
+      this._hideDropdown();
+      this._openProfileSheetForEmail(this._currentUserEmail);
+    });
+
+    if (this.$season) this.$season.addEventListener('click', e => { if (this._pageLocked) return; e.stopPropagation(); DPSeasonal.toggleFx(); });
+    if (this.$fxToggle) this.$fxToggle.addEventListener('click', e => { if (this._pageLocked) return; DPSeasonal.toggleFx(); });
+
     this._setupSearch();
 
     document.addEventListener('click', this._boundOnDocumentClick, true);
@@ -1455,6 +1702,13 @@ class DPTopbar extends HTMLElement {
 
   _setupSearch() {
     if (!this.$searchInput) return;
+
+    const back = this._shadow.getElementById('search-back');
+    if (back) back.addEventListener('click', e => {
+      e.stopPropagation();
+      this._hideSearchDropdown();
+      this._hideMobileSearchPanel();
+    });
 
     this.$searchInput.addEventListener('focus', () => {
       if (this._pageLocked) return;
@@ -1487,8 +1741,25 @@ class DPTopbar extends HTMLElement {
       this._scheduleSearch(e.target.value);
     });
 
+    // Arrow keys walk through the result rows; Escape/ArrowUp from the first row returns to the input
+    const rows = () => Array.from(this.$searchResults.querySelectorAll('.search-item'));
+    this.$searchResults.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Escape') return;
+      e.preventDefault();
+      const list = rows();
+      const i = list.indexOf(this._shadow.activeElement);
+      if (e.key === 'Escape' || (e.key === 'ArrowUp' && i <= 0)) { this.$searchInput.focus(); return; }
+      const next = list[e.key === 'ArrowDown' ? Math.min(i + 1, list.length - 1) : i - 1];
+      if (next) next.focus();
+    });
+
     this.$searchInput.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' && this.$searchDropdown.classList.contains('show')) {
+        const first = rows()[0];
+        if (first) { e.preventDefault(); first.focus(); return; }
+      }
       if (e.key === 'Escape') {
+        if (!this.$searchInput.value && !this.$searchDropdown.classList.contains('show')) this.$searchInput.blur();
         this._hideSearchDropdown();
       }
       if (e.key === 'Enter') {
@@ -1519,7 +1790,7 @@ class DPTopbar extends HTMLElement {
     try {
       const pathnameRaw = window.location.pathname || '/';
       // strip optional locale prefix like /es
-      let pathname = pathnameRaw.replace(/^\/[a-z]{2}(?=\/|$)/, '');
+      let pathname = pathnameRaw.replace(LOCALE_PATH_RX, '');
       if (!pathname.startsWith('/')) pathname = '/' + pathname;
       // remove .html suffix for file-based pages
       const pathNoHtml = pathname.replace(/\.html$/, '');
@@ -1542,7 +1813,7 @@ class DPTopbar extends HTMLElement {
             this._updateSearchHintVisibility();
             // If user is signed in, run search and show dropdown; otherwise
             // just leave the value visible for the user.
-            if (this._currentUserEmail) {
+            if (this._currentUserEmail && !this._legacy) {
               try {
                 this._showSearchDropdown();
                 this._scheduleSearch(value);
@@ -1559,11 +1830,11 @@ class DPTopbar extends HTMLElement {
     }
   }
 
+  /* ---------- user + friend search (logic ported from the Android UserSearchActivity) ---------- */
+
   _scheduleSearch(rawQuery) {
     if (this._searchTimer) clearTimeout(this._searchTimer);
-    this._searchTimer = setTimeout(() => {
-      this._searchUsers(rawQuery);
-    }, 180);
+    this._searchTimer = setTimeout(() => this._searchUsers(rawQuery), 250);
   }
 
   async _searchUsers(rawQuery) {
@@ -1581,97 +1852,262 @@ class DPTopbar extends HTMLElement {
       return;
     }
 
-    this._showSearchDropdown();
-    this._setSearchState(this._getStrings().searchSearching);
-
-    try {
-      const users = await this._fetchUsersForSearch();
-      if (token !== this._searchRequestId) return;
-
-      const filtered = users.filter(user => this._matchesSearchUser(user, query));
-      const limited = filtered.slice(0, 7);
-      this._renderSearchResults(limited, query);
-    } catch (err) {
-      if (token !== this._searchRequestId) return;
-      console.warn('Search failed:', err);
+    if (this._deactivated || !window.firebase || !firebase.firestore) {
       this._setSearchState(this._getStrings().searchUnavailable);
-      this._clearSearchResults(this._getStrings().searchUnavailable);
       this._showSearchDropdown();
-    }
-  }
-
-  async _fetchUsersForSearch() {
-    const now = Date.now();
-    if (this._searchCache.users.length && (now - this._searchCache.ts) < 30000) {
-      return this._searchCache.users;
-    }
-
-    if (!window.firebase || !firebase.firestore) return [];
-
-    const db = firebase.firestore();
-    const snapshot = await db.collection('user_data').get();
-    const users = snapshot.docs.map(doc => ({ email: doc.id, ...doc.data() }));
-    this._searchCache = { ts: now, users };
-    return users;
-  }
-
-  _matchesSearchUser(user, query) {
-    const q = String(query || '').trim().toLowerCase();
-    if (!q) return false;
-
-    const email = String(user?.email || '').toLowerCase();
-    const displayNameRaw = String(user?.['display name'] || user?.display_name || '');
-    const displayName = displayNameRaw.toLowerCase().trim();
-    const publicFlag = user?.isProfilePublic;
-    const publicFlagAlt = user?.is_profile_public;
-    const isPrivate = publicFlag === false || publicFlagAlt === false;
-
-    if (isPrivate) return false;
-    if (email === this._currentUserEmail?.toLowerCase()) return false;
-
-    const blockedByUser = Array.isArray(user?.blockedUsers) && user.blockedUsers.includes(this._currentUserEmail);
-    const blockedByUserAlt = Array.isArray(user?.blocked_users) && user.blocked_users.includes(this._currentUserEmail);
-    if (blockedByUser || blockedByUserAlt) return false;
-
-    if (q.includes('@')) return false;
-
-    const usernameCandidates = [];
-    if (!/\s/.test(q)) {
-      usernameCandidates.push(`${q}@darkpurpleof.github.io`);
-      usernameCandidates.push(`${q}@users.darkpurpleof.github.io`);
-    }
-
-    if (usernameCandidates.includes(email)) return true;
-
-    if (displayName.startsWith('https://')) return false;
-    if (displayName === '[content deleted]' || displayName === '[contenido eliminado]') return false;
-    if (this._looksLikeEmail(displayNameRaw)) return false;
-
-    return displayName.includes(q);
-  }
-
-  _looksLikeEmail(value) {
-    if (!value || typeof value !== 'string') return false;
-    const normalized = value.trim();
-    if (!normalized.includes('@') || !normalized.includes('.')) return false;
-    if (/\\s/.test(normalized)) return false;
-    const parts = normalized.split('@');
-    if (parts.length !== 2) return false;
-    return parts[0].length > 0 && parts[1].includes('.') && parts[1].split('.').every(Boolean);
-  }
-
-  _renderSearchResults(users, query) {
-    if (!this.$searchResults) return;
-    this.$searchResults.innerHTML = '';
-
-    if (!query.trim()) {
-      this._setSearchState(this._getStrings().searchUsers);
-      this._hideSearchDropdown();
       return;
     }
 
-    const safeQuery = String(query || '').trim();
+    const matcher = new SearchMatcher(query);
+    const me = this._currentUserEmail.toLowerCase();
+    const state = { friends: null, users: null, error: false, blocked: new Set() };
+    const paint = () => {
+      if (token !== this._searchRequestId) return;
+      this._renderSearchResults(state, query);
+    };
+
+    this._showSearchDropdown();
+    this._setSearchState(this._getStrings().searchSearching);
+
+    const social = this._getSocial();
+    social.blocked.then(set => { state.blocked = set; paint(); });
+
+    // Friends: local, fuzzy-ranked against the friend list (blank matches nothing here)
+    social.profiles.then(profiles => {
+      const entries = matcher.isEmpty ? [] : Array.from(profiles.values());
+      state.friends = searchRank(
+        entries, matcher,
+        u => matcher.scoreN(u.nName, searchNorm(u.email)),
+        u => u.displayName
+      ).slice(0, SEARCH_MAX_FRIENDS);
+      paint();
+    });
+
+    // Users: server prefix query on "display name" (rules only allow bounded listing)
+    const usersP = matcher.isEmpty ? Promise.resolve([]) : this._searchUsersRemote(query);
+    Promise.all([usersP, social.ids]).then(([found, friendIds]) => {
+      const friendSet = new Set(friendIds.map(e => e.toLowerCase()));
+      state.users = searchRank(
+        found.filter(u => {
+          const em = u.email.toLowerCase();
+          if (em === me || friendSet.has(em)) return false;
+          if (u.isPrivate) return false;
+          if (u.blockedList && u.blockedList.includes(me)) return false;
+          return true;
+        }),
+        matcher,
+        u => (u.email.toLowerCase() === query.toLowerCase() ? 1000 : matcher.scoreN(u.nName)),
+        u => u.displayName
+      ).slice(0, SEARCH_MAX_USERS);
+      paint();
+    }).catch(err => {
+      console.warn('User search failed:', err);
+      state.users = [];
+      state.error = true;
+      paint();
+    });
+  }
+
+  /** Friend ids, their resolved profiles and the viewer's block list. Cached for a minute per signed-in user. */
+  _getSocial() {
+    const email = this._currentUserEmail;
+    const now = Date.now();
+    const cached = this._social;
+    if (cached && cached.email === email && now - cached.ts < 60000) return cached;
+
+    const db = firebase.firestore();
+    const ids = db.collection('friends').doc(email).collection('friendlist').get()
+      .then(snap => snap.docs.map(d => d.id))
+      .catch(err => { console.warn('Could not load friends', err); return []; });
+    const profiles = ids.then(list => this._resolveProfiles(list)).catch(() => new Map());
+    const blocked = db.collection('user_data').doc(email).get()
+      .then(doc => {
+        const data = (doc.exists && doc.data()) || {};
+        const list = [].concat(data.blockedUsers || [], data.blocked_users || []);
+        return new Set(list.filter(e => typeof e === 'string').map(e => e.toLowerCase()));
+      })
+      .catch(() => new Set());
+
+    this._social = { email, ts: now, ids, profiles, blocked };
+    return this._social;
+  }
+
+  /**
+   * Direct doc reads. Rules deny `get` when that user blocked you (permission-denied) -> they are skipped.
+   * Other failures fall back to an email-prefix placeholder.
+   */
+  async _resolveProfiles(emails) {
+    const db = firebase.firestore();
+    const unique = Array.from(new Set(emails)).slice(0, 150);
+    await Promise.all(unique.map(async e => {
+      const key = e.toLowerCase();
+      if (this._profileCache.has(key)) return;
+      try {
+        const doc = await db.collection('user_data').doc(e).get();
+        this._profileCache.set(key, doc.exists ? searchParseUser(doc) : null);
+      } catch (err) {
+        if (err && err.code === 'permission-denied') {
+          this._profileCache.set(key, null);
+        } else {
+          const base = e.split('@')[0];
+          this._profileCache.set(key, {
+            email: e, displayName: base, photoUrl: SEARCH_DEFAULT_PFP, verified: false,
+            frame: null, nName: searchNorm(base), isPrivate: false
+          });
+        }
+      }
+    }));
+    const out = new Map();
+    unique.forEach(e => {
+      const entry = this._profileCache.get(e.toLowerCase());
+      if (entry) out.set(e.toLowerCase(), entry);
+    });
+    return out;
+  }
+
+  /**
+   * Firestore prefix queries are case sensitive, so the same prefix is queried in a few casings
+   * (as typed, lower, UPPER, Capitalised, Title Case) and merged. Matches are prefix-of-display-name only;
+   * an exact full email is fetched by document id.
+   */
+  async _searchUsersRemote(q) {
+    const db = firebase.firestore();
+    const cap = w => (w ? w.charAt(0).toUpperCase() + w.slice(1) : w);
+    const variants = Array.from(new Set([q, q.toLowerCase(), q.toUpperCase(), cap(q), q.split(' ').map(cap).join(' ')]));
+
+    const prefix = variants.map(v =>
+      db.collection('user_data').orderBy('display name').startAt(v).endAt(v + '\uf8ff').limit(40).get()
+        .then(snap => ({ ok: true, docs: snap.docs }))
+        .catch(error => ({ ok: false, error }))
+    );
+    const exact = SEARCH_EMAIL_RX.test(q)
+      ? Array.from(new Set([q, q.toLowerCase()])).map(e =>
+          db.collection('user_data').doc(e).get().then(d => (d.exists ? d : null)).catch(() => null))
+      : [];
+
+    const [prefixRes, exactRes] = await Promise.all([Promise.all(prefix), Promise.all(exact)]);
+    if (prefixRes.every(r => !r.ok)) throw prefixRes[0].error;
+
+    const docs = prefixRes.flatMap(r => (r.ok ? r.docs : [])).concat(exactRes.filter(Boolean));
+    const seen = new Set();
+    const users = [];
+    for (const doc of docs) {
+      if (seen.has(doc.id)) continue;
+      seen.add(doc.id);
+      const user = searchParseUser(doc);
+      if (user) {
+        users.push(user);
+        this._profileCache.set(doc.id.toLowerCase(), user);
+      }
+    }
+    return users;
+  }
+
+  _highlightInto(el, text, query) {
+    const tokens = String(query || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const lower = text.toLowerCase();
+    if (!tokens.length || lower.length !== text.length) {
+      el.textContent = text;
+      return;
+    }
+    const marked = new Array(text.length).fill(false);
+    tokens.forEach(tok => {
+      let i = lower.indexOf(tok);
+      while (i >= 0) {
+        for (let k = i; k < i + tok.length; k++) marked[k] = true;
+        i = lower.indexOf(tok, i + tok.length);
+      }
+    });
+    let i = 0;
+    while (i < text.length) {
+      let j = i;
+      while (j < text.length && marked[j] === marked[i]) j++;
+      const chunk = text.slice(i, j);
+      if (marked[i]) {
+        const strong = document.createElement('strong');
+        strong.className = 'hl';
+        strong.textContent = chunk;
+        el.appendChild(strong);
+      } else {
+        el.appendChild(document.createTextNode(chunk));
+      }
+      i = j;
+    }
+  }
+
+  _buildUserRow(user, query, blockedSet) {
     const strings = this._getStrings();
+    const item = document.createElement('button');
+    item.className = 'search-item';
+    item.type = 'button';
+    item.dataset.email = user.email;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'search-avatar-wrap';
+
+    const img = document.createElement('img');
+    img.className = 'search-avatar';
+    img.alt = '';
+    img.loading = 'lazy';
+    img.src = user.photoUrl || SEARCH_DEFAULT_PFP;
+    img.onerror = () => { img.onerror = null; img.src = SEARCH_DEFAULT_PFP; };
+
+    const frame = document.createElement('div');
+    frame.className = 'search-avatar-frame';
+    if (user.frame) {
+      frame.style.backgroundImage = `url("${String(user.frame).replace(/"/g, '%22')}")`;
+      frame.style.display = 'block';
+    }
+    wrap.appendChild(img);
+    wrap.appendChild(frame);
+
+    const text = document.createElement('div');
+    text.className = 'search-text';
+
+    const nameLine = document.createElement('div');
+    nameLine.className = 'search-name';
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'nm';
+    this._highlightInto(nameSpan, user.displayName, query);
+    nameLine.appendChild(nameSpan);
+
+    if (user.verified) {
+      const badge = document.createElement('img');
+      badge.src = '/assets/verified.png';
+      badge.alt = 'Verified';
+      badge.className = 'verified-icon';
+      nameLine.appendChild(badge);
+    }
+    if (blockedSet && blockedSet.has(user.email.toLowerCase())) {
+      const b = document.createElement('span');
+      b.className = 'search-badge';
+      b.textContent = strings.badgeBlocked;
+      nameLine.appendChild(b);
+    }
+
+    const emailLine = document.createElement('div');
+    emailLine.className = 'search-email';
+    emailLine.textContent = user.email;
+
+    text.appendChild(nameLine);
+    text.appendChild(emailLine);
+    item.appendChild(wrap);
+    item.appendChild(text);
+
+    item.addEventListener('click', () => {
+      window.location.href = this._localizePath(`/viewprofile?profile=${encodeURIComponent(user.email)}`);
+    });
+    return item;
+  }
+
+  _buildSectionHeader(label) {
+    const h = document.createElement('div');
+    h.className = 'search-section';
+    h.textContent = label;
+    return h;
+  }
+
+  _buildPresetList(safeQuery) {
     const presets = [
       {
         label: this._formatMessage('searchPresetMarketplace', { query: safeQuery }),
@@ -1729,11 +2165,10 @@ class DPTopbar extends HTMLElement {
       presetList.appendChild(item);
     });
 
-    this.$searchResults.appendChild(presetList);
+    return presetList;
+  }
 
-    if (!users.length) {
-      this._setSearchState(this._formatMessage('noUsersFoundFor', { query }));
-
+  _buildChipRow() {
       const chipRow = document.createElement('div');
       chipRow.className = 'search-chip-row';
 
@@ -1765,73 +2200,75 @@ class DPTopbar extends HTMLElement {
         chipRow.appendChild(chip);
       });
 
-      this.$searchResults.appendChild(chipRow);
-      this._showSearchDropdown();
+      return chipRow;
+  }
+
+  _renderSearchResults(state, query) {
+    if (!this.$searchResults) return;
+    const safeQuery = String(query || '').trim();
+    this.$searchResults.innerHTML = '';
+
+    if (!safeQuery) {
+      this._setSearchState(this._getStrings().searchUsers);
+      this._hideSearchDropdown();
       return;
     }
 
-    this._setSearchState(this._formatMessage('foundResults', { count: users.length }));
+    const strings = this._getStrings();
+    const friends = state.friends || [];
+    const users = state.users || [];
+    const pending = state.friends === null || state.users === null;
+    const total = friends.length + users.length;
 
-    users.forEach(user => {
-      const item = document.createElement('button');
-      item.className = 'search-item';
-      item.type = 'button';
+    if (friends.length) {
+      this.$searchResults.appendChild(this._buildSectionHeader(strings.sectionFriends));
+      friends.forEach(u => this.$searchResults.appendChild(this._buildUserRow(u, safeQuery, state.blocked)));
+    }
+    if (users.length) {
+      this.$searchResults.appendChild(this._buildSectionHeader(strings.sectionUsers));
+      users.forEach(u => this.$searchResults.appendChild(this._buildUserRow(u, safeQuery, state.blocked)));
+    }
 
-      const wrap = document.createElement('div');
-      wrap.className = 'search-avatar-wrap';
-
-      const img = document.createElement('img');
-      img.className = 'search-avatar';
-      img.alt = 'Profile picture';
-      img.src = user.profile_picture || '/org-owner.jpg';
-      img.onerror = () => { img.src = '/org-owner.jpg'; };
-
-      const frame = document.createElement('div');
-      frame.className = 'search-avatar-frame';
-      if (String(user.profile_picture_frame || '').trim()) {
-        frame.style.backgroundImage = `url('${user.profile_picture_frame}')`;
-        frame.style.display = 'block';
+    if (!total) {
+      if (pending) {
+        this._setSearchState(strings.searchSearching);
+      } else if (state.error) {
+        this._setSearchState(strings.searchUnavailable);
+        this.$searchResults.appendChild(this._buildPresetList(safeQuery));
+      } else {
+        this._setSearchState(this._formatMessage('noUsersFoundFor', { query: safeQuery }));
+        this.$searchResults.appendChild(this._buildChipRow());
+        this.$searchResults.appendChild(this._buildPresetList(safeQuery));
       }
-
-      wrap.appendChild(img);
-      wrap.appendChild(frame);
-
-      const text = document.createElement('div');
-      text.className = 'search-text';
-
-      const nameLine = document.createElement('div');
-      nameLine.className = 'search-name';
-
-      const nameSpan = document.createElement('span');
-      nameSpan.textContent = user['display name'] || user.display_name || user.email;
-      nameLine.appendChild(nameSpan);
-
-      if (user.is_verified) {
-        const badge = document.createElement('img');
-        badge.src = '/assets/verified.png';
-        badge.alt = 'Verified';
-        badge.className = 'verified-icon';
-        nameLine.appendChild(badge);
-      }
-
-      const emailLine = document.createElement('div');
-      emailLine.className = 'search-email';
-      emailLine.textContent = user.email;
-
-      text.appendChild(nameLine);
-      text.appendChild(emailLine);
-
-      item.appendChild(wrap);
-      item.appendChild(text);
-
-      item.addEventListener('click', () => {
-        window.location.href = this._localizePath(`/viewprofile?profile=${encodeURIComponent(user.email)}`);
-      });
-
-      this.$searchResults.appendChild(item);
-    });
+    } else {
+      this._setSearchState(pending ? strings.searchSearching : this._formatMessage('foundResults', { count: total }));
+      if (!pending) this.$searchResults.appendChild(this._buildPresetList(safeQuery));
+    }
 
     this._showSearchDropdown();
+    if (total) this._checkBanned();
+  }
+
+  /** Android shows a "banned" tag on search rows; same lookup here, applied once it resolves. */
+  async _checkBanned() {
+    const rows = Array.from(this.$searchResults.querySelectorAll('.search-item[data-email]'));
+    const db = firebase.firestore();
+    const todo = rows.map(r => r.dataset.email).filter(e => !this._bannedCache.has(e.toLowerCase()));
+    await Promise.all(Array.from(new Set(todo)).map(async e => {
+      try {
+        const doc = await db.collection('banned_users').doc(e).get();
+        this._bannedCache.set(e.toLowerCase(), doc.exists);
+      } catch (_) { /* rules may deny; just no tag */ }
+    }));
+    this.$searchResults.querySelectorAll('.search-item[data-email]').forEach(row => {
+      if (this._bannedCache.get(row.dataset.email.toLowerCase()) !== true) return;
+      const line = row.querySelector('.search-name');
+      if (!line || line.querySelector('.search-badge.banned')) return;
+      const b = document.createElement('span');
+      b.className = 'search-badge banned';
+      b.textContent = this._getStrings().badgeBanned;
+      line.appendChild(b);
+    });
   }
 
   _setSearchState(text) {
@@ -1886,7 +2323,34 @@ class DPTopbar extends HTMLElement {
     }
   }
 
+  _focusSearch() {
+    if (this._pageLocked || this._legacy || !this.$searchInput) return;
+    this._hideDropdown();
+    this._hideCoinDropdown();
+    this._closeMobileMenu();
+    if (window.innerWidth <= 900) {
+      this._showMobileSearchPanel();
+      return;
+    }
+    this.$searchInput.focus();
+    this.$searchInput.select();
+    if (this.$searchInput.value.trim() && this._currentUserEmail) {
+      this._showSearchDropdown();
+      this._scheduleSearch(this.$searchInput.value);
+    }
+  }
+
   _onWindowKeydown(e) {
+    // "/" jumps to search (like GitHub / YouTube), unless the user is already typing somewhere (or search is hidden on legacy pages)
+    if (e.key === '/' && !this._legacy && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing && !e.defaultPrevented && !this._pageLocked) {
+      const target = (typeof e.composedPath === 'function' ? e.composedPath()[0] : e.target) || {};
+      const typing = target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName || '');
+      if (!typing) {
+        e.preventDefault();
+        this._focusSearch();
+        return;
+      }
+    }
     if (e.key === 'Escape') {
       this._hideDropdown();
       this._hideCoinDropdown();
@@ -1896,11 +2360,33 @@ class DPTopbar extends HTMLElement {
   }
 
   _onResize() {
+    const isMobile = window.innerWidth <= 900;
+    if (isMobile === this._wasMobile) return;
+    this._wasMobile = isMobile;
     this._hideDropdown();
     this._hideCoinDropdown();
     this._closeMobileMenu();
     this._hideSearchDropdown();
     this._hideMobileSearchPanel();
+  }
+
+  _syncScrollLock() {
+    const lock = Boolean(this._mobileMenuOpen || this._mobileSearchOpen);
+    document.documentElement.style.overflow = lock ? 'hidden' : '';
+    if (this.$drawerScrim) this.$drawerScrim.classList.toggle('show', Boolean(this._mobileMenuOpen));
+  }
+
+  _markActiveNav() {
+    const path = (window.location.pathname || '/')
+      .replace(/^\/(en|es|ru|de|ja)(?=\/|$)/, '')
+      .replace(/\.html$/, '')
+      .replace(/\/+$/, '') || '/';
+    this._shadow.querySelectorAll('.nav a, .mobile-menu a').forEach(a => {
+      const target = a.getAttribute('data-target') || '';
+      const on = target === '/home' ? (path === '/home' || path === '/') : (path === target || path.startsWith(target + '/'));
+      a.classList.toggle('active', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
   }
 
   _toggleMobileMenu() {
@@ -1910,6 +2396,7 @@ class DPTopbar extends HTMLElement {
       this.$mobileMenu.classList.add('show');
       this.$mobileMenu.setAttribute('aria-hidden', 'false');
       this.$hamburger.setAttribute('aria-expanded', 'true');
+      this._syncScrollLock();
     } else {
       this._closeMobileMenu();
     }
@@ -1920,6 +2407,7 @@ class DPTopbar extends HTMLElement {
     this._mobileSearchOpen = true;
     this._mobileSearchJustOpened = true;
     if (this.$center) this.$center.classList.add('mobile-visible');
+    this._syncScrollLock();
     if (this.$searchInput) {
       // Defer focus to the next animation frame so that the current tap/click
       // event cycle fully completes first. On Chrome Android, calling .focus()
@@ -1936,6 +2424,7 @@ class DPTopbar extends HTMLElement {
   _hideMobileSearchPanel() {
     this._mobileSearchOpen = false;
     if (this.$center) this.$center.classList.remove('mobile-visible');
+    this._syncScrollLock();
   }
 
   _toggleMobileSearch() {
@@ -1952,6 +2441,28 @@ class DPTopbar extends HTMLElement {
     this.$mobileMenu.classList.remove('show');
     this.$mobileMenu.setAttribute('aria-hidden', 'true');
     this.$hamburger.setAttribute('aria-expanded', 'false');
+    this._syncScrollLock();
+  }
+
+  /** Phone-only header of the profile menu: avatar (+frame), name, verified badge and full email. */
+  _syncProfilePreview() {
+    if (!this.$ppPreview) return;
+    const signedIn = Boolean(this._currentUserEmail);
+    this.$ppPreview.hidden = !signedIn;
+    if (!signedIn) return;
+
+    this.$ppPfp.style.backgroundImage = this.$pfp.style.backgroundImage;
+    const frame = String(this._profileFrame || '').trim();
+    this.$ppFrame.style.backgroundImage = frame ? `url("${frame.replace(/"/g, '%22')}")` : '';
+
+    this.$ppName.replaceChildren();
+    const label = document.createElement('span');
+    label.className = 'pp-name-text';
+    label.textContent = (this.$name.firstChild && this.$name.firstChild.nodeType === Node.TEXT_NODE
+      ? this.$name.firstChild.textContent : this.$name.textContent) || this._currentUserEmail;
+    this.$ppName.appendChild(label);
+    if (this._verifiedIcon) this.$ppName.appendChild(this._verifiedIcon.cloneNode(true));
+    this.$ppEmail.textContent = this._currentUserEmail;
   }
 
   _toggleDropdown() {
@@ -1961,6 +2472,7 @@ class DPTopbar extends HTMLElement {
       this.$dropdown.classList.add('show');
       this.$profileArea.setAttribute('aria-expanded', 'true');
       this.$dropdown.setAttribute('aria-hidden', 'false');
+      this._syncProfilePreview();
       this._hideCoinDropdown();
     } else {
       this._hideDropdown();
@@ -1993,9 +2505,78 @@ class DPTopbar extends HTMLElement {
     this.$coinDropdown.setAttribute('aria-hidden', 'true');
   }
 
+  /** Seasonal chip + profile-menu toggle; the page-wide accent comes from DPSeasonal, this sets the topbar's own. */
+  _renderSeason() {
+    if (!this.$season) return;
+    const S = DPSeasonal.state(), on = !!S.id && !this._legacy;
+    this.$season.hidden = !on;
+    if (this.$fxToggle) this.$fxToggle.hidden = !on;
+    if (!on) { this.style.removeProperty('--tb-accent'); this.style.removeProperty('--tb-focus'); return; }
+    this.$seasonEmoji.textContent = S.emoji;
+    this.$seasonText.textContent = S.title;
+    this.$season.setAttribute('aria-pressed', String(S.fxOn));
+    this.$season.title = S.fxLabel;
+    this.$season.setAttribute('aria-label', S.title + ' — ' + S.fxLabel);
+    if (this.$fxToggle) this.$fxToggle.textContent = S.emoji + ' ' + S.fxLabel;
+    this.style.setProperty('--tb-accent', S.c.v);
+    this.style.setProperty('--tb-focus', 'color-mix(in srgb, ' + S.c.v + ' 45%, transparent)');
+  }
+
   _setupTheme() {
     const saved = localStorage.getItem('dp-theme') || (document.body.classList.contains('light') ? 'light' : 'dark');
     this._applyTheme(saved);
+  }
+
+  _isReactivatePath() {
+    const path = String(window.location.pathname || '').replace(/\.html$/, '').replace(/\/+/g, '/');
+    return /^(?:\/(?:es|ru|de|ja))?\/reactivate(?:\/|$)/i.test(path);
+  }
+
+  _isDeactivatedAccount(data) {
+    if (!data) return false;
+    const status = String(data.status || data.accountStatus || data.account_status || '').trim().toLowerCase();
+    return data.deactivated === true ||
+      data.isDeactivated === true ||
+      data.is_deactivated === true ||
+      data.disabled === true ||
+      data.accountDisabled === true ||
+      data.account_disabled === true ||
+      status === 'deactivated' || status === 'disabled';
+  }
+
+  _renderDeactivatedState() {
+    DPSeasonal.setUser(null);
+    if (this._verifiedIcon) {
+      this._verifiedIcon.remove();
+      this._verifiedIcon = null;
+    }
+
+    this._profileFrame = '';
+    this.$coin.textContent = 'DF$ ?';
+    if (this.$coinBalanceSummary) this.$coinBalanceSummary.textContent = 'DF$ ?';
+    this.$pfp.style.backgroundImage = "url('/org-owner.jpg')";
+    this.$name.textContent = 'No One!';
+    this.$email.textContent = 'nobody@users.darkpurpleof.github.io';
+    // behave like a logged-in account (coins, search, phone profile card) without a real session
+    this._deactivated = true;
+    this._currentUserEmail = 'nobody@users.darkpurpleof.github.io';
+
+    this._showSignedInDropdownOptions();
+    this._syncProfilePreview();
+  }
+
+  _shouldRedirectToReactivate() {
+    if (this._isReactivatePath()) return false;
+    try {
+      if (sessionStorage.getItem('reactivate_ticket')) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  _redirectToReactivate() {
+    if (this._isReactivatePath()) return;
+    const target = this._localizePath('/reactivate');
+    window.location.replace(target);
   }
 
   _normalizeLocale(value) {
@@ -2006,24 +2587,17 @@ class DPTopbar extends HTMLElement {
 
   _getBrowserLocale() {
     // First, try to get locale from URL path
-    const pathname = window.location.pathname;
-    const pathMatch = pathname.match(/^\/([a-z]{2})(\/|$)/);
-    if (pathMatch) {
-      const urlLocale = this._normalizeLocale(pathMatch[1]);
-      if (urlLocale !== LOCALE_FALLBACK || pathMatch[1] === LOCALE_FALLBACK) {
-        return urlLocale;
-      }
-    }
-    
+    const pathMatch = LOCALE_PATH_RX.exec(window.location.pathname || '/');
+    if (pathMatch) return pathMatch[1];
+
     // Fall back to browser language
     const source = Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages[0] : navigator.language || navigator.userLanguage || LOCALE_FALLBACK;
     return this._normalizeLocale(source);
   }
 
   _getPathLocale() {
-    const pathname = window.location.pathname || '/';
-    const pathMatch = pathname.match(/^\/([a-z]{2})(\/|$)/);
-    return pathMatch ? this._normalizeLocale(pathMatch[1]) : null;
+    const pathMatch = LOCALE_PATH_RX.exec(window.location.pathname || '/');
+    return pathMatch ? pathMatch[1] : null;
   }
 
   _getStrings() {
@@ -2059,6 +2633,7 @@ class DPTopbar extends HTMLElement {
     const splitIndex = queryStart > -1 ? queryStart : hashStart > -1 ? hashStart : path.length;
     const base = path.slice(0, splitIndex);
     const rest = path.slice(splitIndex);
+    if (base === '/home' || base === '/home/' || base === '/') return `${prefix}/${rest}`;
     return `${prefix}${base}${rest}`;
   }
 
@@ -2070,6 +2645,7 @@ class DPTopbar extends HTMLElement {
   _setLocale(locale, { redirect = true } = {}) {
     const normalized = this._normalizeLocale(locale);
     this._locale = normalized;
+    DPSeasonal.setLocale(normalized);
     const strings = this._getStrings();
 
     if (this.$searchInput) {
@@ -2084,7 +2660,13 @@ class DPTopbar extends HTMLElement {
       this.$brand.setAttribute('aria-label', strings.brandAria);
       this.$brand.href = this._localizePath('/home');
     }
+    if (this.$legacyReturn) {
+      this.$legacyReturn.href = this._localizePath('/home');
+      if (this.$legacyReturnText) this.$legacyReturnText.textContent = strings.returnPresent;
+    }
     if (this.$mobileSearchBtn) this.$mobileSearchBtn.setAttribute('aria-label', strings.mobileSearchAria);
+    { const dc = this._shadow.getElementById('drawer-close'); if (dc) dc.setAttribute('aria-label', strings.closeAria); }
+    { const back = this._shadow.getElementById('search-back'); if (back) back.setAttribute('aria-label', strings.backAria); }
     if (this.$mobileCoinBtn) this.$mobileCoinBtn.setAttribute('aria-label', strings.mobileCoinAria);
     if (this.$coinLabel) this.$coinLabel.textContent = strings.balanceLabel;
 
@@ -2163,36 +2745,32 @@ class DPTopbar extends HTMLElement {
       const ignoredPrefixes = ['/assets/', '/org-owner.jpg', '/favicon', '/site.webmanifest', '/manifest', '/robots.txt', '/extras/', '/public/', '/flatpak/', '/release/', '/downloads/', '/legacy/', '/system/'];
       if (ignoredPrefixes.some(p => pathname.startsWith(p))) return;
 
-      const pathMatch = pathname.match(/^\/([a-z]{2})(\/|$)/);
-      const currentPrefixLocale = pathMatch ? this._normalizeLocale(pathMatch[1]) : null;
+      const match = LOCALE_PATH_RX.exec(pathname);
+      const currentLocale = match ? match[1] : LOCALE_FALLBACK;
       const desiredLocale = this._locale || this._getBrowserLocale();
-      if (!desiredLocale) return;
-      if (currentPrefixLocale === desiredLocale) return;
+      if (!desiredLocale || currentLocale === desiredLocale) return;
 
+      // Path without any locale prefix
+      const base = match ? (pathname.slice(match[0].length) || '/') : pathname;
+      const logical = base.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
+
+      // Don't yank the user off the login page: the sign-in flow navigates on by itself, and
+      // bouncing /login -> /es/login right after authentication used to strand them there.
+      if (LOCALE_REDIRECT_SKIP.some(p => logical === p || logical.startsWith(p + '/'))) return;
+
+      // Home is /home in English and the locale root elsewhere (/es/, /ru/, ...)
       const desiredPrefix = LOCALE_ROUTE_PREFIX[desiredLocale] || '';
-
-      // Compute base path without any leading locale prefix
-      let base = pathname;
-      if (currentPrefixLocale) {
-        const prefixStr = `/${pathMatch[1]}`;
-        if (pathname === prefixStr || pathname === `${prefixStr}/`) {
-          base = '/';
-        } else {
-          base = pathname.slice(prefixStr.length);
-        }
+      let newPath;
+      if (logical === '/' || logical === '/home') {
+        newPath = desiredPrefix ? `${desiredPrefix}/` : '/home';
+      } else {
+        newPath = desiredPrefix + base;
       }
-
-      let newPath = desiredPrefix + (base === '/' ? '/' : base);
       if (!newPath.startsWith('/')) newPath = '/' + newPath;
-
-      // Nothing to do if already at same path
       if (newPath === pathname) return;
 
-      const search = window.location.search || '';
-      const hash = window.location.hash || '';
-
       // Use replace to avoid adding back/forward history entries
-      window.location.replace(newPath + search + hash);
+      window.location.replace(newPath + (window.location.search || '') + (window.location.hash || ''));
     } catch (err) {
       console.warn('Locale redirect failed:', err);
     }
@@ -2231,14 +2809,21 @@ class DPTopbar extends HTMLElement {
   }
 
   _waitForFirebaseAndInit() {
-    const triesMax = 30;
+    const triesMax = 100;
     let tries = 0;
 
     const step = async () => {
       if (this._pageLocked) return;
       tries++;
 
-      if (window.firebase && firebase.auth && firebase.firestore) {
+      const sdkReady = Boolean(
+        window.firebase &&
+        typeof firebase.initializeApp === 'function' &&
+        typeof firebase.auth === 'function' &&
+        typeof firebase.firestore === 'function'
+      );
+
+      if (sdkReady) {
         try {
           await this._enableFirestorePersistence(firebase.firestore());
           await this._initFirebase();
@@ -2247,9 +2832,13 @@ class DPTopbar extends HTMLElement {
           this._renderSignedOut();
         }
       } else if (tries < triesMax) {
-        setTimeout(step, 150);
+        setTimeout(step, 100);
       } else {
-        console.warn('Firebase not detected. Topbar will show limited functionality.');
+        console.warn('Firebase SDK did not become ready. Topbar will show limited functionality.', {
+          app: Boolean(window.firebase),
+          auth: Boolean(window.firebase && typeof firebase.auth === 'function'),
+          firestore: Boolean(window.firebase && typeof firebase.firestore === 'function')
+        });
         this._localeRedirectEnabled = true;
         this._renderSignedOut();
       }
@@ -2273,25 +2862,42 @@ class DPTopbar extends HTMLElement {
 
       this._currentUser = user;
       this._currentUserEmail = user?.email || null;
+      this._deactivated = false;
+
+      if (this._shouldRedirectToReactivate()) {
+        this._redirectToReactivate();
+        return;
+      }
 
       if (!user) {
-        this._renderSignedOut();
+        let hasReactivateTicket = false;
+        try { hasReactivateTicket = Boolean(sessionStorage.getItem('reactivate_ticket')); } catch (_) {}
+        if (this._isReactivatePath() && hasReactivateTicket) this._renderDeactivatedState();
+        else this._renderSignedOut();
         return;
       }
 
       try {
+        const deactivatedSnap = await db.collection('user_data').doc(user.email).get();
+        const deactivatedData = deactivatedSnap.exists ? deactivatedSnap.data() || {} : {};
+        if (this._isDeactivatedAccount(deactivatedData)) {
+          this._renderDeactivatedState();
+          this._redirectToReactivate();
+          return;
+        }
+
         const termsAccepted = await this._ensureTermsAccepted(user, db);
         if (!termsAccepted) return;
 
-        let isBanned = false;
+                let isBanned = false;
 
         try {
           const banned = await db.collection('banned_users').doc(user.email).get();
           if (banned.exists) {
             isBanned = true;
-            this.$coin.textContent = 'DF$ - ?';
+            this.$coin.textContent = 'DF$ ?';
 
-            if (!window.location.pathname.includes('/not-approved')) {
+            if (!window.location.pathname.includes('/not-approved') && !this._isBanRedirectExempt()) {
               window.location.replace(this._localizePath('/not-approved.html'));
               return;
             }
@@ -2300,24 +2906,34 @@ class DPTopbar extends HTMLElement {
           console.warn('Failed checking banned_users', err);
         }
 
+        this.$dropdown.classList.toggle('banned-menu', isBanned);
+
+        // Banned users never get the terms dialog
+        if (!isBanned) {
+          const termsAccepted = await this._ensureTermsAccepted(user, db);
+          if (!termsAccepted) return;
+        }
+
         try {
           const snap = await db.collection('user_data').doc(user.email).get();
           const data = snap.exists ? snap.data() : {};
-          const accountLang = this._normalizeLocale(data.lang || '');
+          DPSeasonal.setUser({ birth_date: data.birth_date, region: data.region || data.country, name: data['display name'] || data.display_name || '' });
+          const accountLang = data.lang ? this._normalizeLocale(data.lang) : '';
           const locale = accountLang || this._getPathLocale() || LOCALE_FALLBACK;
           this._setLocale(locale);
           const coins = Number(data.coins || 0);
 
           if (!isBanned) {
-            const compactBalance = `DF$ - ${this._compact(coins)}`;
+            const compactBalance = `DF$ ${this._compact(coins)}`;
             this.$coin.textContent = compactBalance;
             if (this.$coinBalanceSummary) this.$coinBalanceSummary.textContent = compactBalance;
           } else {
-            this.$coin.textContent = 'DF$ - ?';
-            if (this.$coinBalanceSummary) this.$coinBalanceSummary.textContent = 'DF$ - ?';
+            this.$coin.textContent = 'DF$ ?';
+            if (this.$coinBalanceSummary) this.$coinBalanceSummary.textContent = 'DF$ ?';
           }
 
           this.$pfp.style.backgroundImage = `url(${data.profile_picture || '/org-owner.jpg'})`;
+          this._profileFrame = data.profile_picture_frame || '';
           const display = data['display name'] || data.display_name || user.email;
           this.$name.textContent = display;
           this.$email.textContent = data.tagline || user.email.replace(/@.*/, '');
@@ -2440,6 +3056,13 @@ class DPTopbar extends HTMLElement {
 
   async _ensureTermsAccepted(user, db) {
     if (!user || !user.email) return true;
+
+    try {
+      const banned = await db.collection('banned_users').doc(user.email).get();
+      if (banned.exists) return true;
+    } catch (err) {
+      console.warn('Ban check inside terms gate failed:', err);
+    }
 
     try {
       const generalSnap = await db.doc('server_global_data/general').get();
@@ -2605,6 +3228,7 @@ class DPTopbar extends HTMLElement {
   async _takeoverWithHTML(path) {
     if (this._pageLocked) return;
     this._pageLocked = true;
+    try { DPSeasonal.destroy(); } catch (_) {}
 
     try {
       if (this._authUnsub) {
@@ -2700,22 +3324,26 @@ class DPTopbar extends HTMLElement {
 
   _renderSignedOut() {
     if (this._pageLocked) return;
+    this.$dropdown.classList.remove('banned-menu');
+    DPSeasonal.setUser(null);
     this._setLocale(this._getBrowserLocale(), { redirect: this._localeRedirectEnabled });
-    this.$coin.textContent = `DF$ - 0`;
-    if (this.$coinBalanceSummary) this.$coinBalanceSummary.textContent = `DF$ - 0`;
+    this.$coin.textContent = `DF$ 0`;
+    if (this.$coinBalanceSummary) this.$coinBalanceSummary.textContent = `DF$ 0`;
     this.$pfp.style.backgroundImage = `url('/org-owner.jpg')`;
     this.$name.textContent = this._getStrings().signedOutName;
     this.$email.textContent = '';
     this._showSignedOutDropdownOptions();
     this._currentUserEmail = null;
+    this._deactivated = false;
   }
 
   _renderSignedInBasic(user) {
     if (this._pageLocked) return;
+    DPSeasonal.setUser(null);
     const locale = this._getPathLocale() || LOCALE_FALLBACK;
     this._setLocale(locale, { redirect: this._localeRedirectEnabled });
-    this.$coin.textContent = `DF$ - 0`;
-    if (this.$coinBalanceSummary) this.$coinBalanceSummary.textContent = `DF$ - 0`;
+    this.$coin.textContent = `DF$ 0`;
+    if (this.$coinBalanceSummary) this.$coinBalanceSummary.textContent = `DF$ 0`;
     this.$pfp.style.backgroundImage = `url('/org-owner.jpg')`;
     this.$name.textContent = user.email;
     this.$email.textContent = '';
@@ -2764,14 +3392,49 @@ class DPTopbar extends HTMLElement {
   }
 
   _isInWebView() {
-    const ua = String(window.navigator.userAgent || '');
-    const webViewPatterns = [
-      /\bwv\b/i,
-      /Android.*AppleWebKit/i,
-      /FBAN|FBAV|Instagram|Twitter|LinkedIn|Snapchat|Discord|Pinterest|Line/i,
-      /WebView/i
+  // Manual override: open any page with ?webview=1 (remembered for the session) or ?webview=0 to clear it.
+  // Your own app can also set window.DP_WEBVIEW = true before the topbar loads.
+  try {
+    const q = new URLSearchParams(location.search).get('webview');
+    if (q === '1') sessionStorage.setItem('dp-webview', '1');
+    else if (q === '0') sessionStorage.removeItem('dp-webview');
+    if (sessionStorage.getItem('dp-webview') === '1') return true;
+  } catch (_) {}
+  if (window.DP_WEBVIEW === true) return true;
+
+  const ua = String(navigator.userAgent || '');
+  const android = /Android/i.test(ua);
+  const ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  // Android WebView: "; wv)" token, or the old "Version/x Chrome/x" combo that real Chrome never has
+  if (android && (/;\s*wv\)/i.test(ua) ||
+      (/Version\/[\d.]+/.test(ua) && /Chrome\/[\d.]+/.test(ua) && !/SamsungBrowser|OPR\/|EdgA|Firefox/i.test(ua)))) return true;
+  // iOS WKWebView: WebKit without the "Safari/" token (Safari, Chrome and Firefox on iOS all have it)
+  if (ios && /AppleWebKit/i.test(ua) && !/Safari\//i.test(ua)) return true;
+  // in-app browsers
+  return /FBAN|FBAV|FB_IAB|Instagram|Twitter|LinkedInApp|Snapchat|Discord|Pinterest|\bLine\/|TikTok|musical_ly|BytedanceWebview|MicroMessenger|GSA\//i.test(ua);
+}
+
+_applyWebViewMode() {
+  const on = this._isInWebView();
+  this.toggleAttribute('webview', on);
+  this.hidden = on;
+  if (on) this.style.setProperty('display', 'none', 'important');
+  else this.style.removeProperty('display');
+  // lets pages adapt, e.g. html[data-webview] main { min-height: 100dvh }
+  document.documentElement.toggleAttribute('data-webview', on);
+}
+
+  _isBanRedirectExempt() {
+    const path = (window.location.pathname || '/')
+      .replace(/^\/(en|es|ru|de|ja)(?=\/|$)/, '')
+      .replace(/\.html$/, '')
+      .replace(/\/+$/, '') || '/';
+    const exempt = [
+      '/support', '/help', '/my/account',
+      '/terms', '/terms-es', '/terms-de', '/terms-ru', '/terms-ja'
     ];
-    return webViewPatterns.some(pattern => pattern.test(ua));
+    return exempt.some(p => path === p || path.startsWith(p + '/'));
   }
 
   _isTrue(value) {

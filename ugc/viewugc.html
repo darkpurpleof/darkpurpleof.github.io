@@ -31,7 +31,14 @@ h2{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute
 .tools{display:flex;gap:6px}
 .chip{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:4px;background:var(--accent-h);color:#fff;border:0;margin-top:8px}
 .ib{background:none;border:1px solid var(--border);border-radius:6px;padding:6px 10px;cursor:pointer;color:var(--muted);font-size:13px}.ib:hover{color:var(--text);border-color:var(--muted)}
-#shots{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}#shots img{height:220px;width:auto;border-radius:6px;border:1px solid var(--border);cursor:zoom-in;flex:none;background:var(--raised)}
+#shots{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:rgba(128,128,128,.45) transparent}
+#shots img{height:220px;width:auto;border-radius:6px;border:1px solid var(--border);cursor:zoom-in;flex:none;background:var(--raised);scroll-snap-align:start}
+#shots::-webkit-scrollbar{height:6px}
+#shots::-webkit-scrollbar-track{background:transparent}
+#shots::-webkit-scrollbar-thumb{background:rgba(128,128,128,.4);border-radius:3px}
+#shots::-webkit-scrollbar-thumb:hover{background:rgba(128,128,128,.7)}
+.md{scrollbar-width:thin;scrollbar-color:rgba(128,128,128,.45) transparent}
+.md.wide{overflow:hidden}
 .desc{white-space:pre-wrap;color:var(--text);opacity:.9;overflow-wrap:anywhere}.desc.clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .link{background:none;border:0;color:var(--text);text-decoration:underline;cursor:pointer;padding:6px 0 0;font-weight:600;font-size:13px}
 .notice{margin:0 22px 0;padding:10px 12px;border:1px solid rgba(192,57,43,.5);background:rgba(192,57,43,.12);border-radius:6px;font-size:13px}

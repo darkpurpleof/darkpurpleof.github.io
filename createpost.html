@@ -2,267 +2,274 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <title>Create Post</title>
 
-<!-- Firebase (kept as in your original) -->
 <script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore-compat.js"></script>
 
 <script type="module" src="/dp-topbar.js"></script>
-<!-- Rich markdown component, used here so the live "Preview" tab renders
-     posts exactly the same way they'll look in the feed -->
 <script type="module" src="/dp-rich-components.js"></script>
 <script src="/uploader.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
 :root{
-  --bg:#171717; --card:#141417; --text:#e9e6ef; --muted:#9aa0a6;
-  --accent:#7c2bd6; --accent-strong:#5820b0; --border:rgba(255,255,255,0.06);
-  --radius:14px; --max-width:600px; --glass: rgba(255,255,255,0.03);
-  --focus-shadow: 0 8px 30px rgba(88,33,182,0.18);
+  --bg:#171717; --card:#1b1b1b; --text:#e9e6ef; --muted:#9aa0a6;
+  --accent:#7c2bd6; --accent-strong:#5820b0;
+  --border:rgba(255,255,255,0.08); --border-strong:rgba(255,255,255,0.18);
+  --glass:rgba(255,255,255,0.04);
   --danger:#ff6b6b;
+  --r:3px;
 }
 body.light{
-  --bg:#f6f8fb; --card:#ffffff; --text:#0b1220; --muted:#475569; --border:rgba(0,0,0,0.06); --glass: rgba(0,0,0,0.02);
-} 
+  --bg:#f6f8fb; --card:#ffffff; --text:#0b1220; --muted:#475569;
+  --border:rgba(0,0,0,0.10); --border-strong:rgba(0,0,0,0.22); --glass:rgba(0,0,0,0.035);
+}
+/* derived tokens on body so seasonal themes (html[data-season] body) re-resolve them */
+body{
+  --c-surface:var(--md-surface-container-low, var(--card));
+  --c-field:var(--md-surface-container-high, var(--glass));
+  --c-border:var(--md-outline-variant, var(--border));
+  --c-hover:color-mix(in srgb, var(--text) 8%, transparent);
+  --c-accent-soft:color-mix(in srgb, var(--accent) 14%, transparent);
+  --c-line-hover:color-mix(in srgb, var(--text) 30%, transparent);
+}
 
 *{box-sizing:border-box}
-html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden;}
-body{display:flex;flex-direction:column;min-height:100vh;}
-dp-topbar{display:block;position:sticky;top:0;z-index:100;}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;word-break:break-word}
+body{min-height:100vh;min-height:100dvh}
+dp-topbar{display:block;position:sticky;top:0;z-index:100}
+button,select,input,textarea{font:inherit}
+:focus-visible{outline:2px solid color-mix(in srgb, var(--accent) 60%, transparent);outline-offset:2px}
 
-main.container{ width:100%; max-width:none; margin:0 auto; padding:0; box-sizing:border-box; border-left:none; border-right:none; min-height:calc(100vh - 53px); }
+/* ---------- shell: bordered panel on desktop, full-bleed on phones ---------- */
+.shell{max-width:720px;margin:24px auto;padding:0 16px}
+.panel{
+  display:flex;flex-direction:column;
+  background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--r);
+  min-height:calc(100dvh - 57px - 48px);
+}
+body.drag-active .panel{outline:2px dashed var(--accent);outline-offset:4px}
 
-/* ===== top bar inside the compose page (X-style: Cancel · Drafts/Title) ===== */
-.compose-top{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; border-bottom:1px solid var(--border); }
-.compose-top h1{ margin:0; font-size:17px; font-weight:800; }
-.compose-top-actions{ display:flex; align-items:center; gap:8px; }
-.compose-top .btn.small{ padding:8px 12px; font-size:13px; }
-.compose-top .muted{ color:var(--muted); font-size:13px; }
-body.drag-active .compose-pane{ outline:2px dashed var(--accent); outline-offset:6px; border-radius:14px; }
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;border-bottom:1px solid var(--c-border)}
+.head h1{margin:0;font-size:16px;font-weight:700;padding:14px 0}
 
-/* ===== tabs: Write / Preview ===== */
-.tabs{ display:flex; gap:4px; padding:8px 12px 0 12px; }
+.tabs{display:flex;align-self:stretch}
 .tab-btn{
-  flex:1; text-align:center; padding:10px 8px; background:transparent; border:none; color:var(--muted);
-  font-weight:700; font-size:14px; cursor:pointer; border-bottom:2px solid transparent; transition: color .12s ease, border-color .12s ease;
+  padding:0 14px;min-height:48px;background:transparent;border:0;color:var(--muted);
+  font-weight:600;font-size:14px;cursor:pointer;box-shadow:inset 0 -2px 0 transparent;
+  transition:background-color .14s,color .14s,box-shadow .14s
 }
-.tab-btn.active{ color:var(--text); border-bottom-color:var(--accent); }
-.tab-btn:hover{ color:var(--text); }
+.tab-btn:hover{background:var(--c-hover);color:var(--text)}
+.tab-btn.active{color:var(--text);box-shadow:inset 0 -2px 0 var(--accent)}
 
-.wall-card-wrap{ padding:12px 16px 0 16px; }
+.body{flex:1;padding:16px}
 
-/* wall card */
-.wall-card{ display:flex; align-items:center; gap:12px; border:1px solid var(--border); padding:10px; border-radius:10px; margin-bottom:4px; background:rgba(255,255,255,0.01);}
-.wall-card img{ width:40px; height:40px; border-radius:50%; object-fit:cover; border:1px solid var(--border);}
-.wall-card .meta{ display:flex; flex-direction:column; min-width:0; }
-.wall-card .meta .name{ display:flex; align-items:center; gap:6px; font-weight:700; font-size:14px; }
-.wall-card .meta .verified{ width:15px; height:15px; background-image:url(/assets/verified.png); background-size:contain; background-repeat:no-repeat; display:inline-block; margin-left:2px; flex:0 0 auto; }
-.wall-card .meta .desc{ font-size:13px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-
-/* ===== X-style compose row: avatar on the left, borderless growing
-   textarea on the right, no boxed editor ===== */
-.compose-pane{ padding:14px 16px 4px 16px; }
-.compose-row{ display:flex; gap:12px; align-items:flex-start; }
-.compose-avatar{
-  width:44px; height:44px; min-width:44px; aspect-ratio:1 / 1; border-radius:50%; overflow:hidden;
-  background-size:cover; background-position:center; background-repeat:no-repeat; background-color:rgba(255,255,255,0.04);
-  border:2px solid var(--border); flex:0 0 auto; display:block;
-  object-fit:cover;
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 20px;
+  border-radius:var(--r);border:1px solid var(--accent);background:var(--accent);color:#fff;
+  font-weight:700;font-size:14px;cursor:pointer;
+  transition:background-color .14s,border-color .14s,opacity .14s,transform .12s
 }
-.input-wrap{ flex:1 1 auto; min-width:0; }
+.btn:hover{background:color-mix(in srgb, var(--accent) 86%, #fff)}
+.btn:active:not(:disabled){transform:scale(.98)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:var(--c-field);border-color:var(--c-border);color:var(--text)}
+.btn.ghost:hover{background:var(--c-hover);border-color:var(--c-line-hover)}
+.btn.small{min-height:34px;padding:0 12px;font-size:13px}
+.btn .spinner{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .9s linear infinite;display:none}
+.btn.loading .spinner{display:inline-block}
 
-.editor{ position:relative; }
-.editor textarea{
-  width:100%;
-  min-height:80px;
-  max-height:480px;
-  resize:none;
-  overflow:hidden;
-  background:transparent;
-  color:var(--text);
-  border:0;
-  outline:0;
-  font-size:19px;
-  line-height:1.4;
-  font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
-  padding:8px 0;
-}
-.editor textarea::placeholder{ color:var(--muted); }
+/* ---------- wall card ---------- */
+.wall-card-wrap:not(:empty){margin-bottom:14px}
+.wall-card{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--c-field);border:1px solid var(--c-border);border-left:3px solid var(--accent);border-radius:var(--r)}
+.wall-card img{width:36px;height:36px;border-radius:50%;object-fit:cover;border:1px solid var(--c-border)}
+.wall-card .meta{display:flex;flex-direction:column;min-width:0}
+.wall-card .name{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
+.wall-card .verified,.preview-verified{width:15px;height:15px;background:url(/assets/verified.png) center/contain no-repeat;display:inline-block;flex:0 0 auto}
+.wall-card .desc{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* image thumbnails (shared between write + preview) */
-.image-banner{ display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin-top:10px; border-radius:14px; overflow:hidden; }
-.image-banner:empty{ display:none; }
-.image-banner:has(> :only-child){ grid-template-columns:1fr; }
-.img-wrapper{ position:relative; width:100%; height:140px; overflow:hidden; background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent); animation:thumb-in .22s ease; }
-.img-wrapper img{ width:100%; height:100%; object-fit:cover; display:block; }
-.remove-btn{ position:absolute; top:8px; right:8px; background:rgba(0,0,0,0.55); border:none; color:#fff; border-radius:50%; width:26px; height:26px; font-size:15px; cursor:pointer; line-height:1; display:flex; align-items:center; justify-content:center; transition: background .12s ease; }
-.remove-btn:hover{ background:rgba(0,0,0,0.8); }
-
-/* ===== bottom action bar (X-style): format/image icons left, audience +
-   char ring + Post pill on the right ===== */
-.compose-divider{ height:1px; background:var(--border); margin:10px 16px 0 16px; }
-.compose-toolbar{ display:flex; align-items:center; gap:4px; padding:10px 12px 12px 12px; flex-wrap:wrap; }
+/* ---------- compose ---------- */
+.format-bar{display:flex;align-items:center;gap:2px;margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid var(--c-border)}
 .icon-btn{
-  width:36px; height:36px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
-  background:transparent; border:none; color:rgba(255,255,255,0.96); cursor:pointer; font-weight:700; font-size:14px;
-  transition: background .12s ease, transform .08s ease;
+  width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;
+  background:transparent;border:1px solid transparent;border-radius:var(--r);color:var(--muted);cursor:pointer;
+  transition:background-color .14s,color .14s,transform .12s
 }
-.icon-btn:hover{ background:rgba(176, 166, 187, 0.12); }
-.icon-btn:active{ transform:scale(.94); }
-.icon-btn svg{ width:19px; height:19px; fill:none; stroke:rgba(255,255,255,0.96); stroke-width:1.7; }
-.toolbar-spacer{ flex:1 1 auto; }
+.icon-btn:hover{background:var(--c-hover);color:var(--text)}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn svg{width:20px;height:20px;fill:currentColor}
+.format-bar .sep{width:1px;height:20px;background:var(--c-border);margin:0 6px}
+.format-bar .hint{margin-left:auto;font-size:12px;color:var(--muted)}
 
+.compose-row{display:flex;gap:12px;align-items:flex-start}
+.compose-avatar{width:44px;height:44px;min-width:44px;border-radius:50%;object-fit:cover;background:var(--c-field);border:1px solid var(--c-border);display:block;flex:0 0 auto}
+.input-wrap{flex:1 1 auto;min-width:0}
+.editor textarea{
+  display:block;width:100%;min-height:140px;max-height:60vh;resize:none;overflow:auto;
+  background:transparent;color:var(--text);border:0;outline:0;padding:8px 0;font-size:18px;line-height:1.5
+}
+.editor textarea::placeholder{color:var(--muted)}
+
+.image-banner{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-top:12px;border-radius:var(--r);overflow:hidden}
+.image-banner:empty{display:none}
+.image-banner:has(> :only-child){grid-template-columns:1fr}
+.img-wrapper{position:relative;height:150px;overflow:hidden;background:var(--c-field);animation:thumb-in .22s cubic-bezier(.2,.8,.2,1)}
+.image-banner:has(> :only-child) .img-wrapper{height:260px}
+.img-wrapper img{width:100%;height:100%;object-fit:cover;display:block}
+.remove-btn{position:absolute;top:6px;right:6px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:var(--r);font-size:18px;line-height:1;cursor:pointer}
+.remove-btn:hover{background:rgba(0,0,0,.9)}
+
+/* ---------- preview ---------- */
+.preview-card{border:1px solid var(--c-border);border-radius:var(--r);padding:14px;background:var(--bg)}
+.preview-empty{color:var(--muted);font-size:14px;text-align:center;padding:36px 10px}
+.preview-row{display:flex;gap:12px;align-items:flex-start}
+.preview-header{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0}
+.pname{font-weight:700;font-size:15px;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phandle{color:var(--muted);font-size:14px;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdot,.pdate{color:var(--muted);font-size:14px}
+.preview-text{margin-top:2px;font-size:15px;line-height:1.5}
+.preview-towall{margin-top:8px;font-size:13px;color:var(--accent)}
+
+/* ---------- status + footer ---------- */
+.msg{padding:0 16px 10px;font-size:13px;color:var(--muted);min-height:28px}
+.foot{
+  position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:12px;
+  padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));
+  background:var(--c-surface);border-top:1px solid var(--c-border)
+}
+.reply-label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);min-width:0}
 .select{
-  appearance:none; -webkit-appearance:none;
-  padding:6px 10px; border-radius:999px; border:1px solid var(--border); background:transparent; color:var(--accent); font-weight:700; font-size:13px;
-  display:inline-flex; align-items:center; gap:6px; cursor:pointer; max-width:150px;
+  appearance:none;-webkit-appearance:none;min-height:40px;padding:0 30px 0 10px;border-radius:var(--r);
+  border:1px solid var(--c-border);color:var(--text);font-weight:600;font-size:13px;cursor:pointer;
+  background:var(--c-field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%239aa0a6' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center;
+  transition:border-color .14s
 }
+.select:hover{border-color:var(--c-line-hover)}
+.foot .spacer{flex:1}
+.char-ring{--pct:0;width:30px;height:30px;border-radius:50%;position:relative;flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:conic-gradient(var(--accent) calc(var(--pct)*1%),var(--c-border) 0)}
+.char-ring::before{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--c-surface)}
+.char-ring span{position:relative;font-size:10px;font-weight:700;color:var(--muted)}
+.char-ring.danger{background:conic-gradient(var(--danger) calc(var(--pct)*1%),var(--c-border) 0)}
+.char-ring.danger span{color:var(--danger)}
 
-.char-ring{
-  --pct: 0;
-  width:30px; height:30px; border-radius:50%; position:relative; flex:0 0 auto;
-  background: conic-gradient(var(--accent) calc(var(--pct)*1%), var(--border) 0);
-  display:flex; align-items:center; justify-content:center;
-}
-.char-ring.danger{ background: conic-gradient(var(--danger) calc(var(--pct)*1%), var(--border) 0); }
-.char-ring span{ font-size:10px; color:var(--muted); font-weight:700; }
-.char-ring.danger span{ color:var(--danger); }
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:220;pointer-events:none;opacity:0;transition:opacity .18s}
+.modal.visible{pointer-events:auto;opacity:1}
+.modal .overlay{position:absolute;inset:0;background:color-mix(in srgb,#000 60%,transparent)}
+.modal .dialog{position:relative;width:92%;max-width:420px;padding:18px;border-radius:var(--r);background:var(--c-surface);border:1px solid var(--c-border);border-top:2px solid var(--accent);box-shadow:0 8px 24px rgba(0,0,0,.4);transform:translateY(14px);opacity:0;transition:transform .24s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.modal.visible .dialog{transform:none;opacity:1}
+.dialog h3{margin:0 0 12px;font-size:15px;font-weight:700}
+.field{width:100%;min-height:42px;padding:0 12px;border-radius:var(--r);border:1px solid var(--c-border);background:var(--c-field);color:var(--text);font-size:15px;outline:0}
+.field:focus{border-color:var(--accent)}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 
-.v-divider{ width:1px; height:24px; background:var(--border); margin:0 4px; }
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes thumb-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-.btn{ padding:9px 18px; border-radius:999px; border:none; cursor:pointer; font-weight:800; background:var(--accent); color:#fff; display:inline-flex; align-items:center; gap:8px; font-size:14px; transition: background .12s ease, opacity .12s ease, transform .08s ease; }
-.btn:hover{ background:var(--accent-strong); }
-.btn:disabled{ opacity:.5; cursor:not-allowed; }
-.btn:active:not(:disabled){ transform:scale(.97); }
-.btn.ghost{ background:transparent; border:1px solid var(--border); color:var(--text); }
-
-.btn .spinner{
-  width:14px; height:14px; border-radius:50%; border:2px solid rgba(255,255,255,0.35); border-top-color:#fff; animation:spin .9s linear infinite; display:inline-block; visibility:hidden;
-}
-.btn.loading .spinner{ visibility:visible; }
-
-/* ===== Preview tab: a real, faithful render of the future post card,
-   matching the feed's look (avatar/name/handle/time + rich markdown +
-   image grid) so there are no surprises after publishing ===== */
-.preview-pane{ padding:14px 16px 4px 16px; }
-.preview-card{ border:1px solid var(--border); border-radius:14px; padding:12px 14px; }
-.preview-empty{ color:var(--muted); font-size:14px; text-align:center; padding:30px 10px; }
-.preview-row{ display:flex; gap:12px; align-items:flex-start; }
-.preview-header{ display:flex; align-items:center; gap:4px; flex-wrap:wrap; min-width:0; }
-.preview-header .pname{ font-weight:700; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px; }
-.preview-header .phandle{ color:var(--muted); font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px; }
-.preview-header .pdot{ color:var(--muted); }
-.preview-header .pdate{ color:var(--muted); font-size:14px; }
-.preview-verified{ width:15px; height:15px; background-image:url(/assets/verified.png); background-size:contain; background-repeat:no-repeat; flex:0 0 auto; }
-.preview-text{ margin-top:2px; font-size:15px; line-height:1.45; word-wrap:break-word; }
-.preview-towall{ margin-top:8px; font-size:13px; color:var(--accent); }
-
-.msg{ padding:0 16px 14px 16px; font-size:13px; color:var(--muted); min-height:18px; }
-
-/* animations */
-@keyframes spin{ to{ transform:rotate(360deg); } }
-@keyframes thumb-in{ from{ opacity:0; transform:translateY(6px) scale(.98);} to{ opacity:1; transform:none;} }
-
-@media (prefers-reduced-motion: reduce){
-  .btn .spinner{ animation:none }
-  .img-wrapper{ transition:none; animation:none; }
-}
-
-@media (max-width:520px){
-  main.container{ border-left:none; border-right:none; }
-  .compose-avatar{ width:40px; height:40px; min-width:40px; }
-  .img-wrapper{ height:110px; }
+/* ---------- phones: full-bleed, sticky action bar ---------- */
+@media (max-width:640px){
+  .shell{margin:0;padding:0}
+  .panel{border:0;border-radius:0;min-height:calc(100dvh - 57px)}
+  .head{padding:0 12px}
+  .body{padding:14px 12px}
+  .msg{padding:0 12px 8px}
+  .foot{padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));gap:10px}
+  .compose-avatar{width:38px;height:38px;min-width:38px}
+  .editor textarea{font-size:17px;min-height:120px}
+  .format-bar .hint,.reply-label .lbl{display:none}
+  .img-wrapper{height:120px}
+  .image-banner:has(> :only-child) .img-wrapper{height:200px}
+  .pname,.phandle{max-width:110px}
+  .btn{padding:0 18px}
 }
 </style>
 </head>
+<script src="/createpost-i18n.js"></script>
 <body>
 <dp-topbar></dp-topbar>
 
-<main class="container">
-
-  <div class="compose-top">
-    <h1>Create a New Post</h1>
-    <div class="compose-top-actions">
-      <button id="cancelWallBtn" class="btn ghost small" type="button" style="display:none;">Cancel</button>
-    </div>
-  </div>
-
-  <div class="tabs" role="tablist">
-    <button type="button" class="tab-btn active" id="tabWriteBtn" role="tab" aria-selected="true">Write</button>
-    <button type="button" class="tab-btn" id="tabPreviewBtn" role="tab" aria-selected="false">Preview</button>
-  </div>
-
-  <div id="wallCardContainer" class="wall-card-wrap"></div>
-  <input id="imageInput" type="file" accept="image/*" hidden />
-
-  <!-- ===== WRITE PANE ===== -->
-  <section id="writePane" class="compose-pane">
-    <div class="compose-row">
-      <img class="compose-avatar" id="composeAvatar" src="/org-owner.jpg" alt="Your profile picture" onerror="this.src='/org-owner.jpg'">
-      <div class="input-wrap">
-        <div class="editor" id="editorBox">
-          <textarea id="postText" maxlength="700" placeholder="What's happening?" aria-label="Post text"></textarea>
-        </div>
-        <div class="image-banner" id="imageBanner" aria-live="polite"></div>
+<main class="shell">
+  <div class="panel">
+    <header class="head">
+      <h1>New post</h1>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" id="tabWriteBtn" role="tab" aria-selected="true">Write</button>
+        <button type="button" class="tab-btn" id="tabPreviewBtn" role="tab" aria-selected="false">Preview</button>
       </div>
+    </header>
+
+    <div class="body">
+      <div id="wallCardContainer" class="wall-card-wrap"></div>
+      <input id="imageInput" type="file" accept="image/*" hidden />
+
+      <section id="writePane">
+        <div class="format-bar" role="toolbar" aria-label="Formatting">
+          <button class="icon-btn" id="boldBtn" type="button" title="Bold" aria-label="Bold" data-action="bold">
+            <svg viewBox="0 -960 960 960"><path d="M272-200v-560h221q65 0 120 40t55 111q0 51-23 78.5T602-491q25 11 55.5 41t30.5 90q0 89-65 124.5T501-200H272Zm121-112h104q48 0 58.5-24.5T566-372q0-11-10.5-35.5T494-432H393v120Zm0-228h93q33 0 48-17t15-38q0-24-17-39t-44-15h-95v109Z"/></svg>
+          </button>
+          <button class="icon-btn" id="italicBtn" type="button" title="Italic" aria-label="Italic" data-action="italic">
+            <svg viewBox="0 -960 960 960"><path d="M200-200v-100h160l120-360H320v-100h400v100H580L460-300h140v100H200Z"/></svg>
+          </button>
+          <button class="icon-btn" id="headingBtn" type="button" title="Heading" aria-label="Heading" data-action="h1">
+            <svg viewBox="0 -960 960 960"><path d="M200-280v-400h80v160h160v-160h80v400h-80v-160H280v160h-80Zm480 0v-320h-80v-80h160v400h-80Z"/></svg>
+          </button>
+          <span class="sep" aria-hidden="true"></span>
+          <button class="icon-btn" id="addImageBtn" type="button" title="Add image" aria-label="Add image">
+            <svg viewBox="0 -960 960 960"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm40-80h480L570-480 450-320l-90-120-120 160Zm-40 80v-560 560Z"/></svg>
+          </button>
+          <span class="hint">Up to 9 images</span>
+        </div>
+
+        <div class="compose-row">
+          <img class="compose-avatar" id="composeAvatar" src="/org-owner.jpg" alt="Your profile picture" onerror="this.src='/org-owner.jpg'">
+          <div class="input-wrap">
+            <div class="editor" id="editorBox">
+              <textarea id="postText" maxlength="700" placeholder="What's happening?" aria-label="Post text"></textarea>
+            </div>
+            <div class="image-banner" id="imageBanner" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="previewPane" style="display:none;">
+        <div class="preview-card" id="previewCard">
+          <div class="preview-empty" id="previewEmpty">Nothing to preview yet. Write something on the Write tab.</div>
+        </div>
+      </section>
     </div>
-  </section>
 
-  <!-- ===== PREVIEW PANE ===== -->
-  <section id="previewPane" class="preview-pane" style="display:none;">
-    <div class="preview-card" id="previewCard">
-      <div class="preview-empty" id="previewEmpty">Nothing to preview yet — write something on the Write tab.</div>
-    </div>
-  </section>
+    <div id="msg" class="msg" role="status" aria-live="polite"></div>
 
-  <div class="compose-divider"></div>
-
-  <div class="compose-toolbar">
-    <button class="icon-btn" id="boldBtn" type="button" title="Bold" data-action="bold">
-      <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M272-200v-560h221q65 0 120 40t55 111q0 51-23 78.5T602-491q25 11 55.5 41t30.5 90q0 89-65 124.5T501-200H272Zm121-112h104q48 0 58.5-24.5T566-372q0-11-10.5-35.5T494-432H393v120Zm0-228h93q33 0 48-17t15-38q0-24-17-39t-44-15h-95v109Z"/></svg>
-    </button>
-    <button class="icon-btn" id="italicBtn" type="button" title="Italic" data-action="italic">
-      <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M200-200v-100h160l120-360H320v-100h400v100H580L460-300h140v100H200Z"/></svg>
-    </button>
-    <button class="icon-btn" id="headingBtn" type="button" title="Heading" data-action="h1">
-      <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M200-280v-400h80v160h160v-160h80v400h-80v-160H280v160h-80Zm480 0v-320h-80v-80h160v400h-80Z"/></svg>
-    </button>
-    <button class="icon-btn" id="addImageBtn" type="button" title="Add image">
-      <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M440-440ZM120-120q-33 0-56.5-23.5T40-200v-480q0-33 23.5-56.5T120-760h126l74-80h240v80H355l-73 80H120v480h640v-360h80v360q0 33-23.5 56.5T760-120H120Zm640-560v-80h-80v-80h80v-80h80v80h80v80h-80v80h-80ZM440-260q75 0 127.5-52.5T620-440q0-75-52.5-127.5T440-620q-75 0-127.5 52.5T260-440q0 75 52.5 127.5T440-260Zm0-80q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29Z"/></svg>
-    </button>
-
-    <div class="toolbar-spacer"></div>
-
-    <select id="commentSelect" class="select" aria-label="Who can comment" title="Who can comment">
-      <option value="all">Everyone</option>
-      <option value="admins">Admins</option>
-      <option value="verified">Verified</option>
-      <option value="none">None</option>
-    </select>
-
-    <div class="v-divider"></div>
-
-    <div class="char-ring" id="charRing" title="Characters remaining"><span id="charCounter">700</span></div>
-
-    <button id="publishBtn" class="btn" type="button">
-      <span id="publishLabel">Post</span>
-      <span class="spinner" aria-hidden="true"></span>
-    </button>
+    <footer class="foot">
+      <label class="reply-label"><span class="lbl">Who can reply</span>
+        <select id="commentSelect" class="select" aria-label="Who can comment">
+          <option value="all">Everyone</option>
+          <option value="admins">Admins</option>
+          <option value="verified">Verified</option>
+          <option value="none">No one</option>
+        </select>
+      </label>
+      <span class="spacer"></span>
+      <button id="cancelWallBtn" class="btn ghost small" type="button" style="display:none;">Cancel</button>
+      <div class="char-ring" id="charRing" title="Characters remaining"><span id="charCounter">700</span></div>
+      <button id="publishBtn" class="btn" type="button">
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="publishLabel">Post</span>
+      </button>
+    </footer>
   </div>
-
-  <div id="msg" class="msg muted"></div>
 </main>
 
-<!-- Image Modal -->
 <div class="modal" id="imageModal" role="dialog" aria-modal="true" aria-hidden="true">
   <div class="overlay" tabindex="-1"></div>
   <div class="dialog" role="document">
-    <h3>Add Image URL</h3>
-    <input type="url" id="imageURLInput" placeholder="https://example.com/image.jpg" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:transparent; color:var(--text); font-size:14px;">
+    <h3>Add image URL</h3>
+    <input type="url" id="imageURLInput" class="field" placeholder="https://example.com/image.jpg">
     <div class="modal-actions">
       <button id="cancelImage" class="btn ghost" type="button">Cancel</button>
       <button id="confirmImage" class="btn" type="button">Add</button>
@@ -270,163 +277,97 @@ body.drag-active .compose-pane{ outline:2px dashed var(--accent); outline-offset
   </div>
 </div>
 
-<style>
-/* modal (dialog) - kept separate so the styles above stay focused on the compose UI */
-.modal{
-  position:fixed; inset:0; display:flex; align-items:center; justify-content:center; z-index:220;
-  pointer-events:none; opacity:0; transition:opacity .18s ease; backdrop-filter: blur(4px);
-}
-.modal.visible{ pointer-events:auto; opacity:1; }
-.modal .overlay{ position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,0.6), rgba(0,0,0,0.7)); }
-.modal .dialog{
-  position:relative; z-index:10; width:92%; max-width:420px; border-radius:14px; padding:18px; background:linear-gradient(180deg, var(--card), rgba(255,255,255,0.01)); border:1px solid var(--border);
-  transform: translateY(14px) scale(.98); opacity:0; transition: transform .26s cubic-bezier(.2,.9,.2,1), opacity .22s ease;
-  box-shadow:0 12px 40px rgba(2,6,23,0.6);
-}
-.modal.visible .dialog{ transform:translateY(0) scale(1); opacity:1; }
-.dialog h3{ margin:0 0 8px 0; font-size:16px; font-weight:700; }
-.modal .modal-actions{ display:flex; gap:10px; justify-content:flex-end; margin-top:12px; }
-</style>
-
 <script>
-/* Firebase init (unchanged) */
 const firebaseConfig = { apiKey:"AIzaSyCAPZF2zwU6z5rhikrIVZ4TVxf1tS5aTbA", authDomain:"darkpurpleof-s-website.firebaseapp.com", projectId:"darkpurpleof-s-website", storageBucket:"darkpurpleof-s-website.firebasestorage.app", messagingSenderId:"520651082420", appId:"1:520651082420:web:bb05c0c3fd64517952e5e1" };
 if (!window.firebase || !firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 
-/* state */
 let currentUser = null;
 let currentUserProfile = { name:'', pfp:'/org-owner.jpg', verified:false };
 let images = [];
 
-function escapeHtml(unsafe){
-  return String(unsafe || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+function escapeHtml(s){
+  return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 }
 
-/* generic profile fetch, reused for both the wall-card owner and the
-   currently signed-in user's own avatar in the compose row + preview */
 async function fetchUserProfile(email){
   if(!email) return null;
   try{
     const snap = await db.collection('user_data').doc(email).get();
     if(!snap.exists) return null;
-    const data = snap.data();
-    return { name:data['display name']||email, pfp:data.profile_picture||'/org-owner.jpg', verified:!!data.is_verified };
+    const d = snap.data();
+    return { name:d['display name']||email, pfp:d.profile_picture||'/org-owner.jpg', verified:!!d.is_verified };
   } catch(e){ console.warn(e); return { name:email, pfp:'/org-owner.jpg', verified:false }; }
 }
 
 auth.onAuthStateChanged(async u=>{
   currentUser = u || null;
-  if(currentUser){
-    const profile = await fetchUserProfile(currentUser.email);
-    currentUserProfile = profile || { name: currentUser.email, pfp:'/org-owner.jpg', verified:false };
-    const composeAvatar = document.getElementById('composeAvatar');
-    if (composeAvatar) {
-      composeAvatar.src = currentUserProfile.pfp || '/org-owner.jpg';
-      composeAvatar.alt = currentUserProfile.name || 'Your profile picture';
-    }
-    renderPreview();
-  }
+  if(!currentUser) return;
+  const profile = await fetchUserProfile(currentUser.email);
+  currentUserProfile = profile || { name:currentUser.email, pfp:'/org-owner.jpg', verified:false };
+  const av = document.getElementById('composeAvatar');
+  if(av){ av.src = currentUserProfile.pfp || '/org-owner.jpg'; av.alt = currentUserProfile.name || 'Your profile picture'; }
+  renderPreview();
 });
 
-/* wall card logic (kept, using the shared fetchUserProfile helper) */
-const urlParams = new URLSearchParams(window.location.search);
-const wallParam = urlParams.get('wall');
+/* wall card */
+const wallParam = new URLSearchParams(window.location.search).get('wall');
 let wallUser = null;
 
 async function initWallCard(){
   if(!wallParam) return;
-
-  wallUser = await fetchUserProfile(wallParam);
-  if(!wallUser) wallUser = { name: wallParam, pfp:'/org-owner.jpg', verified:false };
+  wallUser = await fetchUserProfile(wallParam) || { name:wallParam, pfp:'/org-owner.jpg', verified:false };
   if(!wallUser.name) wallUser.name = wallParam;
   if(!wallUser.pfp) wallUser.pfp = '/org-owner.jpg';
-
   const card = document.createElement('div');
   card.className = 'wall-card';
   card.innerHTML = `
-    <img src="${wallUser.pfp}" alt="${escapeHtml(wallUser.name)}" onerror="this.src='/org-owner.jpg'">
+    <img src="${escapeHtml(wallUser.pfp)}" alt="${escapeHtml(wallUser.name)}" onerror="this.src='/org-owner.jpg'">
     <div class="meta">
-      <div class="name">
-        ${escapeHtml(wallUser.name)}
-        ${wallUser.verified ? '<span class="verified" title="Verified"></span>' : ''}
-      </div>
+      <div class="name">${escapeHtml(wallUser.name)}${wallUser.verified ? '<span class="verified" title="Verified"></span>' : ''}</div>
       <div class="desc">You're posting to ${escapeHtml(wallUser.name)}'s wall</div>
-    </div>
-  `;
-
-  const container = document.getElementById('wallCardContainer');
-  container.insertBefore(card, container.firstChild);
+    </div>`;
+  document.getElementById('wallCardContainer').prepend(card);
   renderPreview();
 }
 initWallCard();
 
 /* elements */
-const postText = document.getElementById('postText');
-const editorBox = document.getElementById('editorBox');
-const charCounter = document.getElementById('charCounter');
-const charRing = document.getElementById('charRing');
-const commentSelect = document.getElementById('commentSelect');
-const addImageBtn = document.getElementById('addImageBtn');
-const imageInput = document.getElementById('imageInput');
-const imageBanner = document.getElementById('imageBanner');
-const publishBtn = document.getElementById('publishBtn');
-const publishLabel = document.getElementById('publishLabel');
-const msg = document.getElementById('msg');
-const cancelWallBtn = document.getElementById('cancelWallBtn');
+const $ = id => document.getElementById(id);
+const postText = $('postText'), charCounter = $('charCounter'), charRing = $('charRing');
+const commentSelect = $('commentSelect'), addImageBtn = $('addImageBtn'), imageInput = $('imageInput');
+const imageBanner = $('imageBanner'), publishBtn = $('publishBtn'), publishLabel = $('publishLabel');
+const msg = $('msg'), cancelWallBtn = $('cancelWallBtn');
+const tabWriteBtn = $('tabWriteBtn'), tabPreviewBtn = $('tabPreviewBtn');
+const writePane = $('writePane'), previewPane = $('previewPane'), previewCard = $('previewCard');
+const MAX_CHARS = 700;
 
-if (cancelWallBtn) {
+if(cancelWallBtn){
   cancelWallBtn.style.display = wallParam ? 'inline-flex' : 'none';
   cancelWallBtn.addEventListener('click', ()=>{
-    if (window.history.length > 1) window.history.back();
-    else window.location.href = '/posts';
+    if(window.history.length > 1) window.history.back(); else window.location.href = '/posts';
   });
 }
 
-const imageModal = document.getElementById('imageModal');
-const imageURLInput = document.getElementById('imageURLInput');
-const cancelImage = document.getElementById('cancelImage');
-const confirmImage = document.getElementById('confirmImage');
-
-const tabWriteBtn = document.getElementById('tabWriteBtn');
-const tabPreviewBtn = document.getElementById('tabPreviewBtn');
-const writePane = document.getElementById('writePane');
-const previewPane = document.getElementById('previewPane');
-const previewCard = document.getElementById('previewCard');
-
-const MAX_CHARS = 700;
-
-/* utilities */
-function showMsg(txt, color='muted'){ msg.textContent = txt; msg.style.color = (color==='red' ? 'var(--danger)' : 'var(--muted)'); }
+function showMsg(txt, color){ msg.textContent = txt; msg.style.color = color === 'red' ? 'var(--danger)' : 'var(--muted)'; }
 function setLoading(on){
-  if(on){ publishBtn.classList.add('loading'); publishBtn.disabled = true; publishLabel.textContent = 'Posting'; }
-  else { publishBtn.classList.remove('loading'); publishBtn.disabled = false; publishLabel.textContent = 'Post'; }
+  publishBtn.classList.toggle('loading', on);
+  publishBtn.disabled = on;
+  publishLabel.textContent = on ? 'Posting' : 'Post';
 }
 
-/* autosize textarea, X-style (grows with content, no scrollbar) */
-function autosize(el){
-  el.style.height = 'auto';
-  el.style.height = (el.scrollHeight) + 'px';
-}
-
+function autosize(el){ el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
 function updateCharRing(){
-  const len = (postText.value || '').length;
-  const remaining = MAX_CHARS - len;
-  const pct = Math.min(100, (len / MAX_CHARS) * 100);
-  charRing.style.setProperty('--pct', pct.toFixed(2));
+  const len = (postText.value || '').length, remaining = MAX_CHARS - len;
+  charRing.style.setProperty('--pct', Math.min(100, len / MAX_CHARS * 100).toFixed(2));
   charCounter.textContent = remaining;
   charRing.classList.toggle('danger', remaining <= 20);
 }
-
-postText.addEventListener('input', e=>{
-  autosize(e.target);
-  updateCharRing();
-  renderPreview();
-});
+postText.addEventListener('input', e=>{ autosize(e.target); updateCharRing(); renderPreview(); });
 window.addEventListener('load', ()=>{ autosize(postText); updateCharRing(); });
 
-/* ===== Tabs: Write / Preview ===== */
+/* tabs */
 function setTab(tab){
   const writing = tab === 'write';
   tabWriteBtn.classList.toggle('active', writing);
@@ -440,19 +381,13 @@ function setTab(tab){
 tabWriteBtn.addEventListener('click', ()=> setTab('write'));
 tabPreviewBtn.addEventListener('click', ()=> setTab('preview'));
 
-/* ===== Live preview: rebuilds a real post-card render (avatar, name,
-   handle, time, rich markdown body, image grid) so what you see here is
-   exactly what will show up in the feed. The <rich-markdown> element is
-   re-created from scratch on every render instead of having its
-   textContent mutated in place - that guarantees its connectedCallback
-   fires fresh each time and the markdown is actually re-parsed. ===== */
+/* live preview (rich-markdown is recreated each render so it re-parses) */
 function renderPreview(){
   const text = (postText.value || '').trim();
   if(!text && images.length === 0){
-    previewCard.innerHTML = `<div class="preview-empty" id="previewEmpty">Nothing to preview yet — write something on the Write tab.</div>`;
+    previewCard.innerHTML = `<div class="preview-empty" id="previewEmpty">Nothing to preview yet. Write something on the Write tab.</div>`;
     return;
   }
-
   const name = currentUser ? (currentUserProfile.name || currentUser.email) : 'You';
   const handle = currentUser ? currentUser.email : '';
   const verifiedHtml = (currentUser && currentUserProfile.verified) ? '<span class="preview-verified" title="Verified"></span>' : '';
@@ -460,86 +395,69 @@ function renderPreview(){
 
   previewCard.innerHTML = `
     <div class="preview-row">
-      <img class="compose-avatar" style="width:44px;height:44px;min-width:44px;" src="${encodeURI(avatarUrl)}" alt="${escapeHtml(name)}" onerror="this.src='/org-owner.jpg'">
-      <div style="flex:1; min-width:0;">
+      <img class="compose-avatar" src="${encodeURI(avatarUrl)}" alt="${escapeHtml(name)}" onerror="this.src='/org-owner.jpg'">
+      <div style="flex:1;min-width:0;">
         <div class="preview-header">
-          <span class="pname">${escapeHtml(name)}</span>
-          ${verifiedHtml}
+          <span class="pname">${escapeHtml(name)}</span>${verifiedHtml}
           <span class="phandle">${escapeHtml(handle)}</span>
-          <span class="pdot">·</span>
-          <span class="pdate">now</span>
+          <span class="pdot">·</span><span class="pdate">now</span>
         </div>
         <div class="preview-text" id="previewTextWrap"></div>
-        <div class="image-banner" id="previewImages" aria-live="polite"></div>
+        <div class="image-banner" id="previewImages"></div>
         ${wallUser ? `<div class="preview-towall">Posting to ${escapeHtml(wallUser.name)}'s wall</div>` : ''}
       </div>
-    </div>
-  `;
+    </div>`;
 
-  const wrap = document.getElementById('previewTextWrap');
   const rm = document.createElement('rich-markdown');
   rm.setAttribute('mode','markdown');
   rm.setAttribute('chat-components','');
   rm.textContent = text;
-  wrap.appendChild(rm);
+  $('previewTextWrap').appendChild(rm);
 
-  const previewImagesEl = document.getElementById('previewImages');
+  const box = $('previewImages');
   images.forEach((url,i)=>{
     const div = document.createElement('div');
     div.className = 'img-wrapper';
-    div.innerHTML = `<img src="${url}" alt="image-${i}" loading="lazy">`;
-    previewImagesEl.appendChild(div);
+    div.innerHTML = `<img src="${escapeHtml(url)}" alt="image-${i}" loading="lazy">`;
+    box.appendChild(div);
   });
 }
 
-/* toolbar actions (markdown insertion) */
-document.querySelectorAll('.compose-toolbar .icon-btn[data-action]').forEach(btn=>{
+/* markdown insertion */
+document.querySelectorAll('.format-bar .icon-btn[data-action]').forEach(btn=>{
   btn.addEventListener('click', ()=>{
-    const action = btn.dataset.action;
-    const textarea = postText;
-    const start = textarea.selectionStart, end = textarea.selectionEnd;
-    const selected = textarea.value.slice(start, end);
+    const action = btn.dataset.action, ta = postText;
+    const start = ta.selectionStart, end = ta.selectionEnd, sel = ta.value.slice(start, end);
     let insert = '';
-    let newPos = end;
-    if(action === 'bold'){ insert = `*${selected || 'bold text'}*`; newPos = start + insert.length; }
-    if(action === 'italic'){ insert = `_${selected || 'italic text'}_`; newPos = start + insert.length; }
-    if(action === 'h1'){ insert = `# ${selected || 'Heading'}`; newPos = start + insert.length; }
-    textarea.setRangeText(insert, start, end, 'end');
-    textarea.focus();
-    textarea.setSelectionRange(newPos, newPos);
-    textarea.dispatchEvent(new Event('input'));
+    if(action === 'bold') insert = `*${sel || 'bold text'}*`;
+    if(action === 'italic') insert = `_${sel || 'italic text'}_`;
+    if(action === 'h1') insert = `# ${sel || 'Heading'}`;
+    ta.setRangeText(insert, start, end, 'end');
+    ta.focus();
+    ta.setSelectionRange(start + insert.length, start + insert.length);
+    ta.dispatchEvent(new Event('input'));
   });
 });
 
+/* images */
 async function addImageFromFile(file){
   if(!file) return;
   if(images.length >= 9){ showMsg('Maximum 9 images', 'red'); return; }
   if(!window.CatboxUploader || typeof window.CatboxUploader.upload !== 'function'){
-    showMsg('Image upload is unavailable right now.', 'red');
-    return;
+    showMsg('Image upload is unavailable right now.', 'red'); return;
   }
-
   showMsg('Uploading image…');
   try{
     const result = await window.CatboxUploader.upload(file);
     if(result && result.success){
       const url = result.url || result.full_url || result.file_url || result.link || result.downloadUrl || null;
-      if(url){
-        images.push(url);
-        renderImages();
-        showMsg('Image added');
-      } else {
-        showMsg('Upload did not return an image URL', 'red');
-      }
-    } else {
-      showMsg(result?.error || 'Image upload failed', 'red');
-    }
-  } catch(err){
-    showMsg(err?.message || 'Image upload failed', 'red');
-  }
+      if(url){ images.push(url); renderImages(); showMsg('Image added'); }
+      else showMsg('Upload did not return an image URL', 'red');
+    } else showMsg(result?.error || 'Image upload failed', 'red');
+  } catch(err){ showMsg(err?.message || 'Image upload failed', 'red'); }
 }
 
-addImageBtn.addEventListener('click', ()=> {
+addImageBtn.addEventListener('click', ()=>{
   if(images.length >= 9){ showMsg('Maximum 9 images', 'red'); return; }
   imageInput.click();
 });
@@ -549,54 +467,39 @@ imageInput.addEventListener('change', async ()=>{
   if(file) await addImageFromFile(file);
 });
 
-['dragenter','dragover'].forEach((eventName)=>{
-  document.addEventListener(eventName, (event)=>{
-    const hasFiles = event.dataTransfer && Array.from(event.dataTransfer.types || []).includes('Files');
-    if (!hasFiles) return;
-    event.preventDefault();
-    event.stopPropagation();
+['dragenter','dragover'].forEach(n=>{
+  document.addEventListener(n, e=>{
+    if(!(e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files'))) return;
+    e.preventDefault(); e.stopPropagation();
     document.body.classList.add('drag-active');
   });
 });
-
-['dragleave','dragend'].forEach((eventName)=>{
-  document.addEventListener(eventName, (event)=>{
-    if (event.target === document || event.target === document.body) {
-      document.body.classList.remove('drag-active');
-    }
+['dragleave','dragend'].forEach(n=>{
+  document.addEventListener(n, e=>{
+    if(e.target === document || e.target === document.body) document.body.classList.remove('drag-active');
   });
 });
-
-document.addEventListener('drop', async (event)=>{
-  const dt = event.dataTransfer;
-  if (!dt || !dt.files || !dt.files.length) return;
-  event.preventDefault();
-  event.stopPropagation();
+document.addEventListener('drop', async e=>{
+  const dt = e.dataTransfer;
+  if(!dt || !dt.files || !dt.files.length) return;
+  e.preventDefault(); e.stopPropagation();
   document.body.classList.remove('drag-active');
-  const imageFiles = Array.from(dt.files).filter(file => file && file.type && file.type.startsWith('image/'));
-  if (!imageFiles.length) {
-    showMsg('Only image files can be dropped here.', 'red');
-    return;
-  }
-  for (const file of imageFiles) {
-    if (images.length >= 9) break;
-    await addImageFromFile(file);
-  }
+  const files = Array.from(dt.files).filter(f => f && f.type && f.type.startsWith('image/'));
+  if(!files.length){ showMsg('Only image files can be dropped here.', 'red'); return; }
+  for(const f of files){ if(images.length >= 9) break; await addImageFromFile(f); }
 });
 
-/* render images thumbnails with animation (Write tab) */
 function renderImages(){
   imageBanner.innerHTML = '';
   images.forEach((url,i)=>{
     const div = document.createElement('div');
     div.className = 'img-wrapper';
-    div.innerHTML = `<img src="${url}" alt="image-${i}" loading="lazy"><button class="remove-btn" aria-label="Remove image ${i}" data-i="${i}">×</button>`;
+    div.innerHTML = `<img src="${escapeHtml(url)}" alt="image-${i}" loading="lazy"><button class="remove-btn" aria-label="Remove image ${i + 1}" data-i="${i}">×</button>`;
     imageBanner.appendChild(div);
   });
   renderPreview();
 }
-/* delegated listener for remove buttons */
-imageBanner.addEventListener('click', (e)=>{
+imageBanner.addEventListener('click', e=>{
   const btn = e.target.closest('.remove-btn');
   if(!btn) return;
   const i = Number(btn.getAttribute('data-i'));
@@ -605,28 +508,23 @@ imageBanner.addEventListener('click', (e)=>{
 
 /* publish */
 publishBtn.addEventListener('click', async ()=>{
-  if(!currentUser){ showMsg('You must be signed in','red'); return; }
+  if(!currentUser){ showMsg('You must be signed in', 'red'); return; }
   const text = (postText.value || '').trim();
-  if(!text){ showMsg('Post cannot be empty','red'); return; }
+  if(!text){ showMsg('Post cannot be empty', 'red'); return; }
   setLoading(true);
-  showMsg('Publishing...');
+  showMsg('Publishing…');
   try{
     const postRef = db.collection('posts').doc();
     const payload = { comments:commentSelect.value, editor:currentUser.email, images, likedBy:[], text, timestamp:Date.now() };
     if(wallParam) payload.towall = wallParam;
-
     await postRef.set(payload);
-    window.location.href = '/posts?post='+postRef.id;
+    window.location.href = '/posts?post=' + postRef.id;
   }catch(e){
     console.error(e);
-    showMsg('Failed to publish: '+(e.message || e),'red');
+    showMsg('Failed to publish: ' + (e.message || e), 'red');
     setLoading(false);
   }
 });
-
-/* small UX: prevent horizontal scroll from long words/urls */
-document.documentElement.style.wordBreak = 'break-word';
-document.body.style.overflowX = 'hidden';
 </script>
 </body>
 </html>

@@ -15,271 +15,197 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
+    /* Same Material 3 tokens as login.html (seed 0xFF9300FF), flat and square. Dark by default. */
     :root{
-      --bg: #171717;
-      --card: #1f1f1f;
-      --card-2: #262626;
-      --muted: #a8a8a8;
-      --accent: #6b21a8;
-      --accent-strong: #5b21b6;
-      --accent-soft: rgba(107,33,168,0.14);
-      --text: #eaeaea;
-      --border: rgba(255,255,255,0.08);
+      --bg: #151218;
+      --card: #1E1A20;
+      --field: #100D12;
+      --text: #E8E0E8;
+      --muted: #CCC4CF;
+      --line: #4A454E;
+      --line-strong: #968E98;
+      --accent: #8800EC;
+      --accent-deep: #6700B5;
+      --accent-text: #DCB8FF;
+      --error: #FFB4AB;
+      --error-bg: rgba(147,0,10,0.28);
+      --error-line: #93000A;
     }
-    body.light {
-      --bg: #f6f8fb;
-      --card:#fff;
-      --card-2:#f1f3f8;
-      --muted:#475569;
-      --text:#0f172a;
-      --border: rgba(0,0,0,0.08);
-      --accent-soft: rgba(107,33,168,0.08);
+    body.light{
+      --bg: #FFF7FF;
+      --card: #F9F1F9;
+      --field: #FFFFFF;
+      --text: #1E1A20;
+      --muted: #4A454E;
+      --line: #CCC4CF;
+      --line-strong: #7B757E;
+      --accent-text: #8800EC;
+      --error: #BA1A1A;
+      --error-bg: #FFDAD6;
+      --error-line: #BA1A1A;
     }
 
     *{ box-sizing:border-box; }
 
-    html,body { height:100%; margin:0; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial; background-color: var(--bg); color:var(--text); transition: background .25s, color .25s; }
-    body {
-      display:flex; flex-direction:column; min-height:100vh;
-      background-image:
-        radial-gradient(circle at 12% -10%, rgba(107,33,168,0.16), transparent 45%),
-        radial-gradient(circle at 100% 0%, rgba(91,33,182,0.10), transparent 40%);
-      background-attachment: fixed;
+    html,body{
+      height:100%; margin:0;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background:var(--bg); color:var(--text);
+    }
+    body{ display:flex; flex-direction:column; min-height:100vh; }
+    dp-topbar{ display:block; position:sticky; top:0; z-index:100; }
+
+    main.wrapper{
+      flex:1; display:flex; align-items:flex-start; justify-content:center;
+      padding:56px 20px 40px;
     }
 
-    dp-topbar { display:block; position:sticky; top:0; z-index:100; }
-
-    main.wrapper {
-      flex:1;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      padding:32px 20px;
+    .card{
+      width:100%; max-width:460px;
+      background:var(--card);
+      border:1px solid var(--line);
+      border-top:3px solid var(--accent);
+      border-radius:2px;
     }
+    .card-inner{ padding:28px 32px 28px; }
 
-    .card {
-      position:relative;
-      background: linear-gradient(180deg, var(--card), var(--card) 60%, var(--card-2));
-      border-radius:24px;
-      padding:0;
-      border:1px solid var(--border);
-      color:var(--text);
-      box-shadow:0 25px 60px rgba(2,6,23,0.55), 0 2px 0 rgba(255,255,255,0.03) inset;
-      max-width:440px;
+    /* ---------- Header ---------- */
+    .head{ padding-bottom:18px; margin-bottom:22px; border-bottom:1px solid var(--line); }
+    h1{ margin:0 0 6px; font-size:22px; font-weight:700; letter-spacing:-0.005em; }
+    .head p{ margin:0; font-size:13.5px; color:var(--muted); line-height:1.5; }
+    .head a, .foot a{ color:var(--accent-text); font-weight:600; text-decoration:none; }
+    .head a:hover, .foot a:hover{ text-decoration:underline; }
+
+    /* ---------- Stepper ---------- */
+    .stepper{ display:flex; margin:0 0 26px; padding:0; list-style:none; border:1px solid var(--line); border-radius:2px; }
+    .stepper li{
+      flex:1; display:flex; align-items:center; gap:10px;
+      padding:10px 12px; font-size:11px; font-weight:700; letter-spacing:.07em; text-transform:uppercase;
+      color:var(--muted);
+    }
+    .stepper li + li{ border-left:1px solid var(--line); }
+    .stepper .num{
+      width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center;
+      border:1px solid var(--line-strong); border-radius:2px; font-size:11px; flex:0 0 20px;
+    }
+    .stepper li.active{ color:var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+    .stepper li.active .num{ background:var(--accent-deep); border-color:var(--accent-deep); color:#fff; }
+    .stepper li.done .num{ border-color:var(--accent); color:var(--accent-text); }
+
+    /* ---------- Steps ---------- */
+    .step{ display:none; flex-direction:column; gap:18px; }
+    .step.active{ display:flex; }
+
+    .field{ display:flex; flex-direction:column; gap:7px; }
+    label{ font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+    .hint{ font-size:12.5px; color:var(--muted); line-height:1.45; }
+
+    .input, .combo{
       width:100%;
-      overflow:hidden;
-      animation: cardIn .4s ease both;
+      border:1px solid var(--line);
+      border-radius:2px;
+      background:var(--field);
+      color:var(--text);
+      font:400 15px/22px Inter, system-ui, sans-serif;
     }
-    @keyframes cardIn {
-      from { opacity:0; transform: translateY(10px) scale(.99); }
-      to   { opacity:1; transform: translateY(0) scale(1); }
+    .input{ padding:11px 14px; outline:none; }
+    .input::placeholder, .combo input::placeholder{ color:var(--muted); opacity:.6; }
+    .input:hover, .combo:hover{ border-color:var(--line-strong); }
+    .input:focus, .combo:focus-within{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+    input[type="date"].input{ color-scheme: dark; }
+    body.light input[type="date"].input{ color-scheme: light; }
+
+    .combo{ display:flex; align-items:stretch; overflow:hidden; }
+    .combo input{
+      flex:1; min-width:0; padding:11px 4px 11px 14px;
+      border:none; background:transparent; color:inherit; font:inherit; outline:none;
     }
-    /* thin accent rule along the very top of the card */
-    .card::before {
-      content:"";
-      position:absolute; top:0; left:0; right:0; height:3px;
-      background: linear-gradient(90deg, var(--accent), var(--accent-strong), var(--accent));
+    .combo .suffix{
+      display:flex; align-items:center; padding:0 12px;
+      border-left:1px solid var(--line); background:var(--card);
+      font-size:12.5px; color:var(--muted); white-space:nowrap; user-select:none;
     }
+    .combo .reveal{
+      border:none; border-left:1px solid var(--line); background:var(--card); color:var(--muted);
+      padding:0 14px; font:700 11px/1 Inter, sans-serif; letter-spacing:.07em; text-transform:uppercase; cursor:pointer;
+    }
+    .combo .reveal:hover{ color:var(--text); }
+    .combo .reveal:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; }
 
-    .card-inner { padding:30px 32px 28px; }
-
-    /* ---------- Progress ---------- */
-    .step-progress { display:flex; align-items:center; gap:8px; padding:20px 32px 0; }
-    .step-progress .seg { flex:1; height:4px; border-radius:99px; background: var(--border); overflow:hidden; }
-    .step-progress .seg .fill { height:100%; width:0%; background: linear-gradient(90deg, var(--accent), var(--accent-strong)); transition: width .3s ease; }
-    .step-progress .seg.done .fill { width:100%; }
-    .step-progress .seg.active .fill { width:100%; }
-    .step-progress .step-count { font-size:11.5px; font-weight:700; color:var(--muted); white-space:nowrap; letter-spacing:0.02em; }
-
-    /* ---------- Avatar preview ---------- */
-    .avatar-row { display:flex; justify-content:center; margin: 4px 0 18px; }
-    .avatar-preview {
-      width:76px; height:76px; border-radius:50%;
-      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+    /* ---------- Preview row ---------- */
+    .preview{
+      display:flex; align-items:center; gap:12px;
+      padding:10px 12px; border:1px solid var(--line); border-radius:2px; background:var(--field);
+    }
+    .avatar{
+      width:36px; height:36px; flex:0 0 36px; border-radius:2px;
       display:flex; align-items:center; justify-content:center;
-      color:#fff; font-size:27px; font-weight:800;
-      box-shadow: 0 0 0 4px var(--accent-soft), 0 12px 28px rgba(107,33,168,0.35);
-      user-select:none;
-      transition: box-shadow .2s ease;
+      background:var(--accent-deep); color:#fff; font-weight:700; font-size:16px; user-select:none;
     }
+    .preview .who{ min-width:0; }
+    .preview .who b{ display:block; font-size:14px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .preview .who span{ display:block; font-size:12px; color:var(--muted); }
 
-    .badge {
-      display:inline-flex;
-      align-items:center;
-      gap:6px;
-      font-size:11px;
-      font-weight:700;
-      letter-spacing:0.06em;
-      text-transform:uppercase;
-      color:var(--accent);
-      background:var(--accent-soft);
-      border:1px solid rgba(107,33,168,0.25);
-      padding:5px 10px;
-      border-radius:999px;
-      margin-bottom:14px;
-    }
+    /* ---------- Captcha note ---------- */
+    .captcha-note{ display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); }
+    .captcha-note svg{ flex:0 0 14px; width:14px; height:14px; color:var(--accent-text); }
 
-    h1 { margin:0 0 6px 0; font-size:23px; font-weight:800; letter-spacing:-0.01em; text-align:center; }
-    p.lead { margin:0 0 24px 0; color:var(--muted); font-size:13.5px; line-height:1.5; text-align:center; }
-
-    .step { display:none; flex-direction:column; gap:16px; }
-    .step.active { display:flex; animation: stepIn .28s ease both; }
-    @keyframes stepIn {
-      from { opacity:0; transform: translateX(6px); }
-      to   { opacity:1; transform: translateX(0); }
-    }
-
-    .field { display:flex; flex-direction:column; gap:7px; }
-    label { font-size:13px; font-weight:600; color:var(--muted); }
-
-    .username-combo {
-      display:flex;
-      align-items:stretch;
-      border:1px solid var(--border);
-      border-radius:10px;
-      background:rgba(0,0,0,0.18);
-      overflow:hidden;
-      transition: border-color .15s, box-shadow .15s;
-    }
-    body.light .username-combo { background:rgba(0,0,0,0.02); }
-    .username-combo:focus-within {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
-    .username-combo input {
-      flex:1;
-      min-width:0;
-      padding:12px 4px 12px 14px;
-      border:none;
-      background:transparent;
-      color:var(--text);
-      font-size:14px;
-      outline:none;
-    }
-    .username-combo .domain-suffix {
-      display:flex;
-      align-items:center;
-      padding:0 12px;
-      font-size:12.5px;
-      color:var(--muted);
-      background:rgba(255,255,255,0.03);
-      border-left:1px solid var(--border);
-      white-space:nowrap;
-      user-select:none;
-    }
-    body.light .username-combo .domain-suffix { background:rgba(0,0,0,0.03); }
-
-    .input {
-      width:100%;
-      padding:12px 14px;
-      border-radius:10px;
-      border:1px solid var(--border);
-      background:rgba(0,0,0,0.18);
-      color:var(--text);
-      font-size:14px;
-      outline:none;
-      transition: border-color .15s, box-shadow .15s;
-      font-family:inherit;
-    }
-    body.light .input { background:rgba(0,0,0,0.02); }
-    .input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
-    /* native date input icon tint on dark bg */
-    input[type="date"].input::-webkit-calendar-picker-indicator { filter: invert(0.7); cursor:pointer; }
-
-    .hint { font-size:12px; color:var(--muted); }
-
-    .captcha-note {
-      display:flex; align-items:center; gap:8px;
-      font-size:12px; color:var(--muted);
-      padding:8px 2px 0;
-    }
-    .captcha-note svg { flex:0 0 14px; width:14px; height:14px; color:var(--accent); }
-
-    .step-actions { display:flex; gap:10px; padding-top:4px; }
-    .step-actions.single { justify-content:flex-end; }
-
-    .btn {
-      border:none; border-radius:10px; font-weight:700; font-size:14.5px; cursor:pointer;
-      padding:13px; transition: transform .12s ease, filter .15s ease, box-shadow .15s ease;
+    /* ---------- Buttons ---------- */
+    .actions{ display:flex; gap:10px; padding-top:4px; }
+    .actions.end{ justify-content:flex-end; }
+    .btn{
       display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      padding:12px 22px; border-radius:2px; cursor:pointer;
+      font:700 12.5px/16px Inter, sans-serif; letter-spacing:.07em; text-transform:uppercase;
     }
-    .btn.primary {
-      flex:1;
-      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
-      color:#fff;
-      box-shadow: 0 8px 20px rgba(107,33,168,0.35);
+    .btn.primary{ flex:1; background:var(--accent-deep); color:#fff; border:1px solid var(--accent-deep); }
+    .btn.primary:hover{ background:var(--accent); border-color:var(--accent); }
+    .btn.primary:disabled{ opacity:.5; cursor:not-allowed; background:var(--accent-deep); border-color:var(--accent-deep); }
+    .btn.ghost{ background:transparent; color:var(--muted); border:1px solid var(--line-strong); }
+    .btn.ghost:hover{ color:var(--text); border-color:var(--text); }
+    .btn:focus-visible{ outline:2px solid var(--accent-text); outline-offset:2px; }
+    .actions.end .btn.primary{ flex:0 0 auto; min-width:140px; }
+
+    .spinner{
+      display:none; width:14px; height:14px; border-radius:50%;
+      border:2px solid currentColor; border-right-color:transparent; animation:spin .75s linear infinite;
     }
-    .btn.primary:hover { filter:brightness(1.08); transform:translateY(-1px); }
-    .btn.primary:active { transform:translateY(0); }
-    .btn.primary:disabled { opacity:0.55; cursor:not-allowed; transform:none; filter:none; }
-    .btn.ghost {
-      flex:0 0 auto;
-      background:transparent;
-      color:var(--muted);
-      border:1px solid var(--border);
-    }
-    .btn.ghost:hover { color:var(--text); border-color: var(--muted); }
+    .btn.loading .spinner{ display:inline-block; }
+    @keyframes spin{ to{ transform:rotate(360deg); } }
 
-    .spinner {
-      width:14px; height:14px; border-radius:50%;
-      border:2px solid rgba(255,255,255,0.4); border-top-color:#fff;
-      animation: spin .7s linear infinite;
-      display:none;
-    }
-    .btn.loading .spinner { display:inline-block; }
-    .btn.loading .btn-label { opacity:0.85; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .small-note { font-size:12.5px; color:var(--muted); line-height:1.5; text-align:center; margin-top:16px; }
-    .small-note a { color:var(--accent); text-decoration:none; font-weight:600; }
-    .small-note a:hover { text-decoration:underline; }
-
-    .divider { height:1px; background:var(--border); margin:18px 0 0; border:none; }
-
-    .login-link { font-size:13.5px; color:var(--muted); text-align:center; margin-top:14px; }
-    .login-link a { color:var(--accent); text-decoration:none; font-weight:700; }
-    .login-link a:hover { text-decoration:underline; }
-
-    #toast {
-      position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
-      padding: 10px 14px; border-radius: 10px; font-weight: 700;
-      display: none; z-index: 99999; color: #fff; box-sizing: border-box;
-      box-shadow: 0 10px 24px rgba(0,0,0,0.25);
-    }
-    #toast.purple { background: var(--accent-strong); color:#fff; }
-    #toast.yellow { background: #e6b800; color:#222; }
-    #toast.red { background: #c00; color:#fff; }
-
-    .error-banner {
+    /* ---------- Errors ---------- */
+    .error-banner{
       display:none; align-items:flex-start; gap:10px;
-      padding:12px 14px; border-radius:10px;
-      background: rgba(185,28,28,0.1); border:1px solid rgba(185,28,28,0.25);
-      font-size:13px; color:#ef4444; line-height:1.5;
+      padding:11px 14px; border:1px solid var(--error-line); border-left-width:3px; border-radius:2px;
+      background:var(--error-bg); color:var(--error);
+      font-size:13px; line-height:1.5;
     }
-    body.light .error-banner { background:rgba(185,28,28,0.07); }
-    .error-banner.visible { display:flex; animation: shake .3s ease; }
-    .error-banner svg { flex:0 0 16px; width:16px; height:16px; margin-top:1px; }
-    @keyframes shake {
-      10%, 90% { transform: translateX(-1px); }
-      20%, 80% { transform: translateX(2px); }
-      30%, 50%, 70% { transform: translateX(-3px); }
-      40%, 60% { transform: translateX(3px); }
+    .error-banner.visible{ display:flex; }
+    .error-banner svg{ flex:0 0 16px; width:16px; height:16px; margin-top:1px; }
+
+    .foot{ margin-top:22px; padding-top:16px; border-top:1px solid var(--line); font-size:12.5px; color:var(--muted); line-height:1.5; }
+
+    /* ---------- Toast ---------- */
+    #toast{
+      position:fixed; left:50%; bottom:24px; transform:translateX(-50%);
+      display:none; z-index:99999; max-width:min(92vw,420px); box-sizing:border-box;
+      padding:13px 18px; border-radius:2px; border-left:4px solid var(--accent);
+      background:#E8E0E8; color:#332F35; font:600 14px/20px Inter, sans-serif; text-align:center;
+      box-shadow:0 10px 28px rgba(0,0,0,.45);
     }
+    body.light #toast{ background:#332F35; color:#F6EEF6; }
+    #toast.yellow{ border-left-color:#E6B800; }
+    #toast.red{ border-left-color:#BA1A1A; }
 
     @media (max-width:600px){
-      main.wrapper { padding:20px 14px; }
-      .card-inner { padding:24px 20px 22px; }
-      .step-progress { padding:16px 20px 0; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .card, .step.active, .error-banner.visible, .spinner { animation: none; }
+      main.wrapper{ padding:0; }
+      .card{ max-width:100%; border-left:none; border-right:none; border-radius:0; min-height:calc(100vh - 56px); }
+      .card-inner{ padding:24px 20px 28px; }
+      .stepper li{ padding:10px; gap:8px; }
     }
   </style>
 
+<script src="/register-i18n.js"></script>
   <script type="module" src="/dp-topbar.js"></script>
 </head>
 <body>
@@ -287,41 +213,42 @@
 
   <main class="wrapper" role="main" aria-label="Register area">
     <div class="card" role="region" aria-label="Register form">
-
-      <div class="step-progress">
-        <div class="seg active" id="segStep1"><div class="fill"></div></div>
-        <div class="seg" id="segStep2"><div class="fill"></div></div>
-        <span class="step-count" id="stepCount">1 / 2</span>
-      </div>
-
       <div class="card-inner">
-        <div class="avatar-row">
-          <div class="avatar-preview" id="avatarPreview">?</div>
+
+        <div class="head">
+          <h1>Create an account</h1>
+          <p>Already registered? <a href="/login" id="loginLink">Sign in</a></p>
         </div>
+
+        <ol class="stepper" aria-label="Progress">
+          <li class="active" id="stepperItem1"><span class="num">1</span>About you</li>
+          <li id="stepperItem2"><span class="num">2</span>Account</li>
+        </ol>
 
         <form id="registerForm" autocomplete="on" novalidate>
 
           <!-- ---------- Step 1: About you ---------- -->
           <div class="step active" id="step1">
-            <span class="badge" style="align-self:center;">Step 1 of 2</span>
-            <h1>Tell us about you</h1>
-            <p class="lead">This is how people will see you — you can change it later.</p>
+            <div class="preview" aria-hidden="true">
+              <div class="avatar" id="avatarPreview">?</div>
+              <div class="who"><b id="previewName">Your name</b><span>Profile preview</span></div>
+            </div>
 
             <div class="field">
               <label for="displayName">Display name</label>
-              <input id="displayName" class="input" type="text" placeholder="e.g. Alex Rivera" maxlength="50" required autocomplete="name">
-              <span class="hint">Shown on your profile and in tickets.</span>
+              <input id="displayName" class="input" type="text" placeholder="Alex Rivera" maxlength="50" required autocomplete="name">
+              <span class="hint">Shown on your profile. You can change it later.</span>
             </div>
 
             <div class="field">
               <label for="birthDate">Birthday</label>
-              <input id="birthDate" class="input" type="date" required autocomplete="bday">
+              <input id="birthDate" class="input" type="date" min="1900-01-01" required autocomplete="bday">
             </div>
 
             <div class="field">
               <label for="recoveryEmail">Recovery email</label>
               <input id="recoveryEmail" class="input" type="email" placeholder="you@example.com" required autocomplete="email">
-              <span class="hint">Used to recover your account — never shown publicly.</span>
+              <span class="hint">Used only to recover your account. Never shown publicly.</span>
             </div>
 
             <div class="error-banner" id="errorBanner1" role="alert" aria-live="assertive">
@@ -329,35 +256,34 @@
               <span id="errorBannerText1"></span>
             </div>
 
-            <div class="step-actions single">
-              <button type="button" class="btn primary" id="toStep2Btn"><span class="btn-label">Continue</span></button>
+            <div class="actions end">
+              <button type="button" class="btn primary" id="toStep2Btn">Continue</button>
             </div>
           </div>
 
-          <!-- ---------- Step 2: Secure the account ---------- -->
+          <!-- ---------- Step 2: Account ---------- -->
           <div class="step" id="step2">
-            <span class="badge" style="align-self:center;">Step 2 of 2</span>
-            <h1>Secure your account</h1>
-            <p class="lead">Pick a username below — admin and reserved addresses can't be registered here.</p>
-
             <div class="field">
               <label for="username">Username</label>
-              <div class="username-combo">
-                <input id="username" type="text" placeholder="yourname" required autocomplete="username" inputmode="email" spellcheck="false">
-                <span class="domain-suffix">@users.darkpurpleof.github.io</span>
+              <div class="combo">
+                <input id="username" type="text" placeholder="yourname" required autocomplete="username" inputmode="email" spellcheck="false" autocapitalize="none">
+                <span class="suffix">@users.darkpurpleof.github.io</span>
               </div>
-              <span class="hint">Letters, numbers, dots and underscores only.</span>
+              <span class="hint">3–30 characters: letters, numbers, dots and underscores.</span>
             </div>
 
             <div class="field">
               <label for="password">Password</label>
-              <input id="password" class="input" type="password" placeholder="Choose a strong password" required autocomplete="new-password">
+              <div class="combo">
+                <input id="password" type="password" placeholder="At least 6 characters" required autocomplete="new-password">
+                <button type="button" class="reveal" id="revealBtn" aria-controls="password" aria-pressed="false">Show</button>
+              </div>
             </div>
 
             <div id="signupCaptcha"></div>
             <div class="captcha-note">
               <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3l7 3v5c0 4.5-3 8.4-7 10-4-1.6-7-5.5-7-10V6l7-3z" stroke="currentColor" stroke-width="1.6"/></svg>
-              <span>Protected by hCaptcha — you won't see a challenge unless something looks off.</span>
+              <span>Protected by hCaptcha. A challenge appears only if something looks off.</span>
             </div>
 
             <div class="error-banner" id="errorBanner2" role="alert" aria-live="assertive">
@@ -365,7 +291,7 @@
               <span id="errorBannerText2"></span>
             </div>
 
-            <div class="step-actions">
+            <div class="actions">
               <button type="button" class="btn ghost" id="backToStep1Btn">Back</button>
               <button type="submit" class="btn primary" id="submitBtn">
                 <span class="spinner"></span><span class="btn-label">Create account</span>
@@ -373,9 +299,7 @@
             </div>
           </div>
 
-          <hr class="divider">
-          <div class="small-note">By registering you agree to our <a href="/terms.md">Terms of Service</a>.</div>
-          <div class="login-link">Already have an account? <a href="/login.html">Log in</a></div>
+          <div class="foot">By registering you agree to our <a href="/terms.md">Terms of Service</a>.</div>
         </form>
       </div>
     </div>
@@ -397,342 +321,205 @@
     const auth = firebase.auth();
     const db = firebase.firestore();
 
-    const ALLOWED_DOMAIN = "@users.darkpurpleof.github.io";
-    const ADMIN_DOMAIN   = "@darkpurpleof.github.io";
+    // Registration is verified and created server-side (Netlify function), like login.
+    const REGISTER_URL = "http://localhost:8888/auth/register"
     const USERNAME_REGEX = /^[a-zA-Z0-9._]{3,30}$/;
     const SUPPORTED_LANGS = ["es", "en", "ru", "ja", "de"];
     const HCAPTCHA_SITEKEY = "2712615e-1a18-4aae-a516-05160402d4ac";
 
+    const $ = (id) => document.getElementById(id);
+
+    // Keep returnto on the "Sign in" link
+    const qs = window.location.search;
+    if (qs) $("loginLink").href = "/login" + qs;
+
     // ---------- Step navigation ----------
-    const step1 = document.getElementById("step1");
-    const step2 = document.getElementById("step2");
-    const segStep1 = document.getElementById("segStep1");
-    const segStep2 = document.getElementById("segStep2");
-    const stepCount = document.getElementById("stepCount");
-
-    function goToStep2() {
-      if (!validateStep1()) return;
-      step1.classList.remove("active");
-      step2.classList.add("active");
-      segStep1.classList.add("done");
-      segStep2.classList.add("active");
-      stepCount.textContent = "2 / 2";
+    function showStep(n) {
+      $("step1").classList.toggle("active", n === 1);
+      $("step2").classList.toggle("active", n === 2);
+      $("stepperItem1").classList.toggle("active", n === 1);
+      $("stepperItem1").classList.toggle("done", n === 2);
+      $("stepperItem2").classList.toggle("active", n === 2);
+      (n === 1 ? $("displayName") : $("username")).focus({ preventScroll: true });
     }
-    function goToStep1() {
-      step2.classList.remove("active");
-      step1.classList.add("active");
-      segStep2.classList.remove("active");
-      segStep1.classList.remove("done");
-      stepCount.textContent = "1 / 2";
-    }
-    document.getElementById("toStep2Btn").addEventListener("click", goToStep2);
-    document.getElementById("backToStep1Btn").addEventListener("click", goToStep1);
+    $("toStep2Btn").addEventListener("click", () => { if (validateStep1()) showStep(2); });
+    $("backToStep1Btn").addEventListener("click", () => showStep(1));
 
-    // ---------- Avatar preview ----------
-    const avatarPreview = document.getElementById("avatarPreview");
-    document.getElementById("displayName").addEventListener("input", (e) => {
+    // ---------- Live preview ----------
+    $("displayName").addEventListener("input", (e) => {
       const v = (e.target.value || "").trim();
-      avatarPreview.textContent = v ? v[0].toUpperCase() : "?";
+      $("avatarPreview").textContent = v ? [...v][0].toUpperCase() : "?";
+      $("previewName").textContent = v || "Your name";
     });
 
-    // ---------- Toast / error helpers ----------
+    // ---------- Password reveal ----------
+    $("revealBtn").addEventListener("click", () => {
+      const pw = $("password");
+      const show = pw.type === "password";
+      pw.type = show ? "text" : "password";
+      $("revealBtn").textContent = show ? "Hide" : "Show";
+      $("revealBtn").setAttribute("aria-pressed", String(show));
+    });
+
+    // ---------- Toast / errors ----------
     function showToast(message, color = "purple", duration = 3500) {
-      const toast = document.getElementById("toast");
+      const toast = $("toast");
       toast.textContent = message;
       toast.className = color;
       toast.style.display = "block";
-      setTimeout(() => { toast.style.display = "none"; toast.className = ""; }, duration);
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { toast.style.display = "none"; toast.className = ""; }, duration);
     }
     function showError(step, msg) {
-      const banner = document.getElementById("errorBanner" + step);
-      document.getElementById("errorBannerText" + step).textContent = msg;
-      banner.classList.remove("visible");
-      // restart the shake animation even if already visible
-      void banner.offsetWidth;
-      banner.classList.add("visible");
-      banner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      $("errorBannerText" + step).textContent = msg;
+      $("errorBanner" + step).classList.add("visible");
+      $("errorBanner" + step).scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
-    function clearError(step) {
-      document.getElementById("errorBanner" + step).classList.remove("visible");
-    }
+    function clearError(step) { $("errorBanner" + step).classList.remove("visible"); }
 
     function setSubmitLoading(loading) {
-      const submitBtn = document.getElementById("submitBtn");
-      submitBtn.disabled = loading;
-      submitBtn.classList.toggle("loading", loading);
-      submitBtn.querySelector(".btn-label").textContent = loading ? "Creating account..." : "Create account";
+      const btn = $("submitBtn");
+      btn.disabled = loading;
+      btn.classList.toggle("loading", loading);
+      btn.querySelector(".btn-label").textContent = loading ? "Creating account…" : "Create account";
     }
 
-    function friendlyAuthError(err) {
-      const code = (err && err.code) || "";
-      const map = {
-        "auth/email-already-in-use":    "That username is already taken. Try a different one.",
-        "auth/weak-password":           "Your password is too short. Use at least 6 characters.",
-        "auth/invalid-email":           "The generated email address is invalid. Please contact support.",
-        "auth/operation-not-allowed":   "New registrations are temporarily disabled. Try again later.",
-        "auth/network-request-failed":  "Network error. Check your connection and try again.",
-        "auth/too-many-requests":       "Too many attempts. Please wait a moment and try again.",
-        "auth/internal-error":          "An internal error occurred. Please try again.",
-      };
-      return map[code] || "Registration failed. Please try again or contact support if this persists.";
-    }
+    // Error codes returned by /auth/register
+    const REGISTER_ERRORS = {
+      "register/invalid-name":            [1, "Enter a display name (up to 50 characters)."],
+      "register/invalid-birthdate":       [1, "Enter a valid birthday."],
+      "register/invalid-recovery-email":  [1, "Enter a valid recovery email."],
+      "register/invalid-username":        [2, "Username must be 3–30 characters and contain only letters, numbers, dots, or underscores."],
+      "auth/weak-password":               [2, "Your password is too short. Use at least 6 characters."],
+      "auth/email-already-in-use":        [2, "That username is already taken. Try a different one."],
+      "register/region":                  [2, "Registration from your region is not currently available."],
+      "register/vpn":                     [2, "VPN detected. Please disable your VPN and try again."],
+      "register/banned":                  [2, "Your account or network has been restricted."],
+      "register/network":                 [2, "Could not verify your network. Please try again."],
+      "auth/internal-error":              [2, "Something went wrong on our side. Please try again."]
+    };
 
     // ---------- hCaptcha (invisible) ----------
     let signupCaptchaWidget = null;
-    let hcaptchaReady = false;
 
     function initSignupCaptcha() {
-      if (typeof hcaptcha === "undefined") { console.warn("hCaptcha API has not loaded yet."); return; }
-      if (signupCaptchaWidget !== null) return; // already rendered
-
+      if (typeof hcaptcha === "undefined" || signupCaptchaWidget !== null) return;
       signupCaptchaWidget = hcaptcha.render("signupCaptcha", {
         sitekey: HCAPTCHA_SITEKEY,
         size: "invisible",
-        callback: (token) => {
-          completeRegistration(token);
-        },
-        "error-callback": () => {
-          console.error("hCaptcha error");
-          setSubmitLoading(false);
-          showError(2, "hCaptcha failed. Please try again.");
-        },
-        "expired-callback": () => {
-          console.warn("hCaptcha token expired");
-          setSubmitLoading(false);
-          showError(2, "Verification expired. Please try again.");
-        }
+        callback: (token) => completeRegistration(token),
+        "error-callback": () => { setSubmitLoading(false); showError(2, "hCaptcha failed. Please try again."); },
+        "expired-callback": () => { setSubmitLoading(false); showError(2, "Verification expired. Please try again."); },
+        "close-callback": () => setSubmitLoading(false)
       });
-      hcaptchaReady = true;
     }
-
-    // Load hCaptcha as soon as its script is ready, whether that happens
-    // before or after this script runs.
     (function waitForHcaptcha() {
       if (typeof hcaptcha !== "undefined") { initSignupCaptcha(); return; }
       const poll = setInterval(() => {
-        if (typeof hcaptcha !== "undefined") {
-          clearInterval(poll);
-          initSignupCaptcha();
-        }
+        if (typeof hcaptcha !== "undefined") { clearInterval(poll); initSignupCaptcha(); }
       }, 100);
     })();
+
+    function resetCaptcha() {
+      try { if (signupCaptchaWidget !== null) hcaptcha.reset(signupCaptchaWidget); } catch (e) { console.warn(e); }
+    }
 
     // ---------- Step 1 validation ----------
     function validateStep1() {
       clearError(1);
-      const name = (document.getElementById("displayName").value || "").trim();
-      const birth = document.getElementById("birthDate").value;
-      const recovery = (document.getElementById("recoveryEmail").value || "").trim();
+      const name = ($("displayName").value || "").trim();
+      const birth = $("birthDate").value;
+      const recovery = ($("recoveryEmail").value || "").trim();
 
       if (!name) { showError(1, "Enter a display name."); return false; }
       if (!birth) { showError(1, "Enter your birthday."); return false; }
-      if (!recovery || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recovery)) {
-        showError(1, "Enter a valid recovery email."); return false;
-      }
+      if (new Date(birth) > new Date()) { showError(1, "Your birthday can't be in the future."); return false; }
+      if (!recovery || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recovery)) { showError(1, "Enter a valid recovery email."); return false; }
       return true;
     }
 
-    // birthDate input value is YYYY-MM-DD -> stored as DD/MM/YYYY
-    function formatBirthDate(isoDate) {
-      const [y, m, d] = isoDate.split("-");
-      return `${d}/${m}/${y}`;
-    }
-
-    // joined_on format: YYYY-DD-MM HH:mm:ss (as specified)
-    function formatJoinedOn(date) {
-      const pad = (n) => String(n).padStart(2, "0");
-      const y = date.getFullYear();
-      const mo = pad(date.getMonth() + 1);
-      const d = pad(date.getDate());
-      const h = pad(date.getHours());
-      const mi = pad(date.getMinutes());
-      const s = pad(date.getSeconds());
-      return `${y}-${d}-${mo} ${h}:${mi}:${s}`;
-    }
-
-    function detectLang() {
-      const raw = (navigator.language || navigator.userLanguage || "en").toLowerCase();
-      const code = raw.split("-")[0];
-      return SUPPORTED_LANGS.includes(code) ? code : "en";
-    }
-
-    async function checkUsernameAvailability(username) {
-      const emails = [username + ALLOWED_DOMAIN, username + ADMIN_DOMAIN];
-      const results = await Promise.all(
-        emails.map(e => auth.fetchSignInMethodsForEmail(e).catch(() => []))
-      );
-      return results.every(methods => methods.length === 0);
-    }
+   function detectLang() {
+  return (window.REG && REG.lang()) || "en";
+}
 
     function getReturnToUrl() {
-      const params = new URLSearchParams(window.location.search);
-      const returnTo = params.get("returnto");
+      const returnTo = new URLSearchParams(window.location.search).get("returnto");
       if (!returnTo) return "/";
       try {
         const url = new URL(returnTo, window.location.origin);
-        if (url.origin === window.location.origin) return url.pathname + url.search + url.hash;
-        return "/";
+        return url.origin === window.location.origin ? url.pathname + url.search + url.hash : "/";
       } catch { return "/"; }
     }
 
+    // Signed-in banned users are sent away (same as before)
     auth.onAuthStateChanged(async (user) => {
       if (!user) return;
-      const email = user.email || "";
       try {
-        const bannedSnap = await db.collection("banned_users").doc(email).get();
-        if (bannedSnap.exists) { window.location.href = "/not-approved"; return; }
-      } catch (e) {
-        console.warn("Failed banned check on auth state:", e);
-      }
+        const banned = await db.collection("banned_users").doc(user.email || "").get();
+        if (banned.exists) window.location.href = "/not-approved";
+      } catch (e) { console.warn("Failed banned check on auth state:", e); }
     });
 
-    async function fetchUserIpInfo() {
-      try {
-        const r = await fetch("https://ipinfo.io/json");
-        if (!r.ok) return null;
-        return await r.json();
-      } catch (e) {
-        console.warn("fetchUserIpInfo failed", e);
-        return null;
-      }
-    }
-
-    async function checkBans(email, userIp) {
-      try {
-        const [emailDoc, ipDoc] = await Promise.all([
-          db.collection("banned_users").doc(email).get(),
-          db.collection("banned_ips").doc(userIp).get()
-        ]);
-        return (emailDoc.exists || ipDoc.exists);
-      } catch (e) {
-        console.warn("checkBans error", e);
-        return false;
-      }
-    }
-
-    const bannedRegions = ["United Kingdom","Australia","Turkiye","Turkey","Argentina","Brazil","China"];
-
-    // Holds the values collected at submit time, used once the invisible
-    // hCaptcha challenge resolves and calls back with a token.
+    // ---------- Submit ----------
     let pendingSignup = null;
 
-    document.getElementById("registerForm").addEventListener("submit", (ev) => {
+    $("registerForm").addEventListener("submit", (ev) => {
       ev.preventDefault();
       clearError(2);
 
-      // Step 1 fields (re-validated in case of back/forward edits)
-      if (!validateStep1()) { goToStep1(); return; }
-      const displayName = (document.getElementById("displayName").value || "").trim();
-      const birthDateIso = document.getElementById("birthDate").value;
-      const recoveryEmail = (document.getElementById("recoveryEmail").value || "").trim();
+      if (!validateStep1()) { showStep(1); return; }
 
-      const rawUsername = (document.getElementById("username").value || "").trim();
-      const password = document.getElementById("password").value || "";
+      const username = ($("username").value || "").trim().split("@")[0].toLowerCase();
+      const password = $("password").value || "";
+      if (!username || !password) { showError(2, "Username and password are required."); return; }
+      if (!USERNAME_REGEX.test(username)) { showError(2, REGISTER_ERRORS["register/invalid-username"][1]); return; }
+      if (password.length < 6) { showError(2, REGISTER_ERRORS["auth/weak-password"][1]); return; }
+      if (signupCaptchaWidget === null) { showError(2, "hCaptcha is unavailable. Please refresh and try again."); return; }
 
-      if (!rawUsername || !password) { showError(2, "Username and password are required."); return; }
-
-      const username = rawUsername.split("@")[0].toLowerCase();
-      if (!USERNAME_REGEX.test(username)) {
-        showError(2, "Username must be 3–30 characters and contain only letters, numbers, dots, or underscores.");
-        return;
-      }
-
-      if (signupCaptchaWidget === null) {
-        showError(2, "hCaptcha is unavailable. Please refresh and try again.");
-        return;
-      }
-
-      pendingSignup = { displayName, birthDateIso, recoveryEmail, username, password };
+      pendingSignup = {
+        displayName: ($("displayName").value || "").trim(),
+        birthDate: $("birthDate").value,                 // YYYY-MM-DD
+        recoveryEmail: ($("recoveryEmail").value || "").trim(),
+        username, password,
+        lang: detectLang()
+      };
       setSubmitLoading(true);
       hcaptcha.execute(signupCaptchaWidget);
     });
 
-    // Runs once the invisible hCaptcha widget has produced a token.
-    async function completeRegistration(captchaToken) {
+    // Runs once the (client-side) hCaptcha has passed: the server validates the data and creates the account.
+    async function completeRegistration() {
       if (!pendingSignup) { setSubmitLoading(false); return; }
-      const { displayName, birthDateIso, recoveryEmail, username, password } = pendingSignup;
-      const email = username + ALLOWED_DOMAIN;
-
-      const ipInfo = await fetchUserIpInfo();
-      if (!ipInfo) {
-        showError(2, "Could not verify your network. Please try again.");
-        setSubmitLoading(false);
-        resetCaptcha();
-        return;
-      }
-
-      if (bannedRegions.includes(ipInfo.region)) {
-        showError(2, "Registration from your region is not currently available.");
-        setSubmitLoading(false);
-        resetCaptcha();
-        return;
-      }
-      if (ipInfo.privacy && ipInfo.privacy.vpn) {
-        showError(2, "VPN detected. Please disable your VPN and try again.");
-        setSubmitLoading(false);
-        resetCaptcha();
-        return;
-      }
-
-      const isBanned = await checkBans(email, ipInfo.ip);
-      if (isBanned) {
-        showError(2, "Your account or network has been restricted.");
-        setSubmitLoading(false);
-        resetCaptcha();
-        return;
-      }
-
-      showToast("Checking username availability...", "purple", 2000);
-      let available;
-      try {
-        available = await checkUsernameAvailability(username);
-      } catch (e) {
-        showError(2, "Could not verify username availability. Please try again.");
-        setSubmitLoading(false);
-        resetCaptcha();
-        return;
-      }
-      if (!available) {
-        showError(2, "That username is already taken. Please choose a different one.");
-        setSubmitLoading(false);
-        resetCaptcha();
-        return;
-      }
+      const payload = pendingSignup;
+      pendingSignup = null;
 
       try {
-        const cred = await auth.createUserWithEmailAndPassword(email, password);
-
-        const countryCode = ipInfo.country || "";
-
-        await db.collection("user_data").doc(email).set({
-          "display name": displayName,
-          birth_date: formatBirthDate(birthDateIso),
-          "recovery-email": recoveryEmail,
-          region: countryCode,
-          locked_region: countryCode,
-          roles: ["Member"],
-          joined_on: formatJoinedOn(new Date()),
-          lang: detectLang()
+        const res = await fetch(REGISTER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
         });
+        const data = await res.json().catch(() => ({}));
 
-        showToast("Registration successful — redirecting...", "purple", 1800);
-        const redirectUrl = getReturnToUrl();
-        setTimeout(() => { window.location.href = redirectUrl; }, 1400);
+        if (!res.ok || !data.customToken) {
+          const [step, msg] = REGISTER_ERRORS[data.error] || [2, "Registration failed. Please try again or contact support if this persists."];
+          showError(step, msg);
+          if (step === 1) showStep(1);
+          setSubmitLoading(false);
+          resetCaptcha();
+          return;
+        }
+
+        await auth.signInWithCustomToken(data.customToken);
+        showToast("Registration successful. Redirecting…", "purple", 1800);
+        setTimeout(() => { window.location.href = getReturnToUrl(); }, 1200);
       } catch (err) {
         console.warn("registration failed", err);
-        showError(2, friendlyAuthError(err));
+        showError(2, err instanceof TypeError
+          ? "Couldn't connect to the server. Check your connection and try again."
+          : "Registration failed. Please try again.");
         setSubmitLoading(false);
         resetCaptcha();
-      } finally {
-        pendingSignup = null;
-      }
-    }
-
-    function resetCaptcha() {
-      try {
-        if (signupCaptchaWidget !== null) hcaptcha.reset(signupCaptchaWidget);
-      } catch (e) {
-        console.warn("Failed to reset hCaptcha:", e);
       }
     }
   </script>

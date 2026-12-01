@@ -14,385 +14,274 @@
 
 <style>
   :root{
-    --bg:#171717;
-    --card:#1f1f1f;
-    --card-2:#242424;
-    --muted:#9ca3af;
+    --bg:#141414;
+    --card:#1c1c1c;
+    --card-2:#262626;
+    --muted:#a3a3ad;
     --accent:#6b21a8;
     --accent-strong:#5b21b6;
-    --accent-soft:rgba(107,33,168,0.16);
-    --text:#eaeaea;
-    --border:rgba(255,255,255,0.07);
-    --hover:rgba(255,255,255,0.035);
-    --shadow:0 8px 24px rgba(0,0,0,0.35);
+    --accent-text:#c9a8ff;
+    --accent-soft:rgba(147,51,234,0.2);
+    --text:#ececec;
+    --line:rgba(255,255,255,0.16);
+    --line-strong:rgba(255,255,255,0.36);
+    --danger:#ef4444;
+    --err-bg:#3a1517;
+    --err-text:#ffb4ab;
+    --mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   body.light{
-    --bg:#f6f8fb;
-    --card:#fff;
-    --card-2:#fbfbfe;
+    --bg:#f3f4f8;
+    --card:#ffffff;
+    --card-2:#eceef4;
     --muted:#475569;
+    --accent-text:#5b21b6;
+    --accent-soft:rgba(107,33,168,0.1);
     --text:#0f172a;
-    --border:rgba(0,0,0,0.07);
-    --hover:rgba(0,0,0,0.02);
-    --accent-soft:rgba(107,33,168,0.08);
-    --shadow:0 8px 24px rgba(15,23,42,0.08);
+    --line:rgba(0,0,0,0.18);
+    --line-strong:rgba(0,0,0,0.42);
+    --err-bg:#fde8e8;
+    --err-text:#8a1c1c;
   }
 
-  *{box-sizing:border-box;}
-  html,body{margin:0;height:100%;overflow-x:hidden;}
+  *{box-sizing:border-box;border-radius:0;}
+  html{overflow-x:hidden;}
+html,body{margin:0;min-height:100%;}
   body{
-    font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+    font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     background:var(--bg);
     color:var(--text);
     display:flex;
     flex-direction:column;
     min-height:100vh;
   }
-
-  dp-topbar{display:block;position:sticky;top:0;z-index:100;}
+  dp-topbar{display:block;position:sticky !important;top:0 !important;z-index:120;}
+  button{font:inherit;color:inherit;}
+  a{color:inherit;text-decoration:none;}
+  :focus-visible{outline:3px solid var(--accent-text);outline-offset:2px;}
 
   main.page{
     flex:1;
     width:100%;
-    max-width:800px;
+    max-width:1000px;
     margin:0 auto;
-    padding:40px 22px 72px;
+    padding:24px 20px 120px;
   }
 
-  /* header */
-  .page-head{ margin-bottom:38px; }
-  .eyebrow{
-    margin:0 0 8px;
-    font-size:11.5px;
-    font-weight:700;
-    letter-spacing:0.14em;
-    text-transform:uppercase;
-    color:var(--accent);
+  /* ---------- search bar ---------- */
+  .searchbar{display:flex;gap:8px;margin-bottom:14px;}
+  .iconbtn{
+    width:50px;height:50px;flex:none;
+    border:2px solid var(--line-strong);
+    background:var(--card);
+    display:grid;place-items:center;
+    cursor:pointer;
   }
-  .page-head h1{
-    margin:0;
-    font-size:23px;
-    font-weight:700;
-    letter-spacing:-0.015em;
-    line-height:1.4;
+  .iconbtn:hover{border-color:var(--accent);background:var(--accent-soft);}
+  .iconbtn.small{width:36px;height:36px;border-color:transparent;background:transparent;}
+  .iconbtn.small:hover{border-color:var(--line-strong);}
+  .field{
+    flex:1;min-width:0;height:50px;
+    display:flex;align-items:center;gap:10px;
+    padding:0 6px 0 14px;
+    border:2px solid var(--line-strong);
+    background:var(--card);
+    color:var(--muted);
+  }
+  .field:focus-within{border-color:var(--accent);box-shadow:4px 4px 0 var(--accent);color:var(--accent-text);}
+  .field input{
+    flex:1;min-width:0;
+    background:transparent;border:0;outline:0;
     color:var(--text);
+    font:500 16px/1 Inter, system-ui, sans-serif;
   }
-  .page-head h1 .q{
-    color:var(--accent);
-    font-weight:800;
-  }
+  .field input::placeholder{color:var(--muted);}
+  .ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square;stroke-linejoin:miter;flex:none;}
 
-  .empty-state{
-    padding:48px 20px;
-    text-align:center;
-    color:var(--muted);
-    font-size:13.5px;
+  /* ---------- chips ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;}
+  .chip{
+    border:2px solid var(--line-strong);
+    background:var(--card);
+    padding:8px 14px;
+    font-size:13px;font-weight:600;
+    cursor:pointer;
+    display:inline-flex;align-items:center;gap:8px;
   }
-  .empty-state strong{ display:block; color:var(--text); font-size:15px; margin-bottom:6px; font-weight:700; }
-  .empty-state svg{ display:block; margin:0 auto 14px; width:34px; height:34px; color:var(--muted); opacity:0.6; }
+  .chip:hover{border-color:var(--accent);}
+  .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .chip.sel{border-color:var(--accent);background:var(--accent-soft);}
+  .chip .ico{width:14px;height:14px;}
 
-  /* sections */
-  .section{ margin-bottom:44px; }
-  .section-header{
-    display:flex;
-    align-items:baseline;
-    justify-content:space-between;
-    gap:10px;
-    margin-bottom:16px;
-    padding-bottom:12px;
-    border-bottom:1px solid var(--border);
+  /* ---------- callouts ---------- */
+  .callout{
+    display:block;width:100%;text-align:left;
+    border:2px solid var(--line-strong);
+    background:var(--card);
+    padding:12px 14px;margin:0 0 10px;
+    font-size:13px;line-height:1.5;
   }
-  .section-title{
-    font-size:16px;
-    font-weight:700;
-    letter-spacing:-0.01em;
-  }
-  .section-count{
-    font-size:12px;
-    color:var(--muted);
-    font-variant-numeric:tabular-nums;
-    white-space:nowrap;
-  }
-  .section-empty{
-    font-size:13px;
-    color:var(--muted);
-    padding:18px 2px 4px;
-  }
+  .callout.accent{border-color:var(--line-strong);background:var(--card);color:var(--muted);}
+  button.callout{cursor:pointer;}
+  button.callout:hover{border-color:var(--accent);color:var(--text);}
+  .callout.err{display:flex;align-items:center;gap:12px;background:var(--err-bg);color:var(--err-text);border-color:var(--danger);}
+  .callout.err .msg{flex:1;min-width:0;}
+  .callout.err button{border:2px solid currentColor;background:transparent;padding:6px 12px;font-weight:700;cursor:pointer;}
+  .callout.none{text-align:center;padding:32px 16px;}
+  .callout.none strong{display:block;font-size:16px;margin-bottom:8px;}
+  .callout.none span{color:var(--muted);font-size:13px;}
 
-  /* ---- row + custom scrollbar ---- */
-  .row-wrap{ position:relative; }
-  .hscroll{
-    display:flex;
-    gap:16px;
-    overflow-x:auto;
-    scroll-snap-type:x proximity;
-    scrollbar-width:none;
-    -ms-overflow-style:none;
-    padding:2px 2px 4px;
-  }
-  .hscroll::-webkit-scrollbar{ display:none; height:0; width:0; }
+  .progress{height:4px;margin:0 0 12px;background:var(--line);position:relative;overflow:hidden;visibility:hidden;}
+  .progress.on{visibility:visible;}
+  .progress::after{content:"";position:absolute;top:0;bottom:0;left:-30%;width:30%;background:var(--accent);animation:slide 1s linear infinite;}
+  @keyframes slide{to{left:100%;}}
+  @media (prefers-reduced-motion:reduce){ .progress::after{animation:none;left:0;width:100%;opacity:.6;} }
 
-  .fade-edge{
-    position:absolute;
-    top:0; bottom:12px;
-    width:48px;
-    pointer-events:none;
-    z-index:2;
-    opacity:0;
-    transition:opacity .2s ease;
+  /* ---------- sections ---------- */
+  .sec{margin:0 0 30px;}
+  .sec-h{
+    display:flex;align-items:center;gap:10px;
+    padding-bottom:8px;margin-bottom:12px;
+    border-bottom:2px solid var(--line-strong);
   }
-  .fade-left{ left:0; background:linear-gradient(to right, var(--bg), transparent); }
-  .fade-right{ right:0; background:linear-gradient(to left, var(--bg), transparent); }
-  .row-wrap.show-left .fade-left{ opacity:1; }
-  .row-wrap.show-right .fade-right{ opacity:1; }
+  .sec-t{font-size:15px;font-weight:800;letter-spacing:-0.01em;}
+  .sec-n{font-size:12px;font-weight:700;color:var(--muted);border:2px solid var(--line);padding:1px 7px;font-variant-numeric:tabular-nums;}
+  .sec-h .grow{flex:1;}
+  .linkbtn{
+    border:2px solid var(--line-strong);background:transparent;
+    padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;
+  }
+  .linkbtn:hover{border-color:var(--accent);background:var(--accent-soft);}
 
-  .custom-scrollbar{
+  .rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;}
+  .posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;}
+
+  .hit{
+    border:2px solid var(--line);
+    background:var(--card);
+    cursor:pointer;min-width:0;
     position:relative;
-    height:3px;
-    margin-top:8px;
-    background:rgba(255,255,255,0.09);
-    border-radius:999px;
-    overflow:visible;
-    cursor:pointer;
-    display:none;
   }
-  body.light .custom-scrollbar{ background:rgba(0,0,0,0.08); }
-  .custom-scrollbar-thumb{
-    position:absolute;
-    top:-1px;
-    left:0;
-    height:5px;
-    background:rgba(255,255,255,0.24);
-    border-radius:999px;
-    cursor:grab;
-    transition:background .15s ease, height .15s ease, top .15s ease, opacity .15s ease;
-    opacity:0.9;
-  }
-  body.light .custom-scrollbar-thumb{ background:rgba(0,0,0,0.22); }
-  .custom-scrollbar:hover .custom-scrollbar-thumb{ background:rgba(255,255,255,0.34); }
-  body.light .custom-scrollbar:hover .custom-scrollbar-thumb{ background:rgba(0,0,0,0.28); }
-  .custom-scrollbar-thumb.dragging{
-    background:rgba(255,255,255,0.4);
-    cursor:grabbing;
-  }
-  body.light .custom-scrollbar-thumb.dragging{ background:rgba(0,0,0,0.32); }
+  .hit:hover:not(.disabled){border-color:var(--accent);background:var(--card-2);}
+  .hit.dim{opacity:.45;}
+  .hit.disabled{cursor:not-allowed;}
+  .hit.picked{border-color:var(--accent);background:var(--accent-soft);}
 
-  /* ---- shared media rules (never tile) ---- */
-  .media-cover{
-    background-size:cover;
-    background-position:center;
-    background-repeat:no-repeat;
-    background-color:var(--card-2);
-  }
-  .media-contain{
-    background-size:contain;
-    background-position:center;
-    background-repeat:no-repeat;
-  }
+  .row{display:flex;align-items:center;gap:12px;padding:10px 12px;}
+  .row-main{min-width:0;flex:1;}
+  .row-title{display:flex;align-items:center;gap:6px;min-width:0;font-weight:700;font-size:14px;}
+  .row-title .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .row-sub{display:flex;align-items:center;gap:5px;min-width:0;font-size:12px;color:var(--muted);}
+  .row-sub .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .mono{font-family:var(--mono);font-size:11px;}
 
-  /* ---- verified language: stamp = entity itself is verified, inline check = referenced mention ---- */
-  .name-row{ display:flex; align-items:center; gap:4px; min-width:0; }
-  .name-row .verified-badge{ margin-left:0; }
-  .inline-check{ width:13px; height:13px; flex-shrink:0; vertical-align:middle; display:inline-block; }
+  mark{background:var(--accent-soft);color:var(--accent-text);font-weight:800;padding:0 1px;}
+
+  /* verified stamp */
   .verified-badge{
-    width:12px;
-    height:12px;
-    flex-shrink:0;
-    margin-left:4px;
-    display:inline-block;
-    background-image:url('/assets/verified.png');
-    background-size:contain;
-    background-position:center;
-    background-repeat:no-repeat;
-    opacity:0.95;
+    width:15px;height:15px;flex:none;display:inline-block;
+    background:url('/assets/verified.png') center/contain no-repeat;
   }
+  .verified-badge.lg{width:17px;height:17px;}
 
-  /* ---- skeletons ---- */
-  @keyframes shimmer{
-    0%{ background-position:-200px 0; }
-    100%{ background-position:200px 0; }
-  }
-  .skel{
-    background:linear-gradient(90deg, var(--card) 0%, var(--card-2) 50%, var(--card) 100%);
-    background-size:300px 100%;
-    animation:shimmer 1.4s ease-in-out infinite;
-    border-radius:10px;
-  }
-  @media (prefers-reduced-motion:reduce){
-    .skel{ animation:none; background:var(--card-2); }
-  }
-
-  /* ---- card entrance ---- */
-  @keyframes cardIn{
-    from{ opacity:0; transform:translateY(6px); }
-    to{ opacity:1; transform:translateY(0); }
-  }
-  .card-anim{ animation:cardIn .32s ease both; }
-  @media (prefers-reduced-motion:reduce){
-    .card-anim{ animation:none; }
-  }
-
-  /* ---- marketplace card ---- */
-  .mkt-card{
-    flex:0 0 156px;
-    scroll-snap-align:start;
-    background:var(--card);
-    border:1px solid var(--border);
-    border-radius:14px;
-    padding:12px;
-    cursor:pointer;
-    display:flex;
-    flex-direction:column;
-    gap:8px;
-    box-shadow:var(--shadow);
-    transition:transform .15s ease, border-color .15s ease;
-  }
-  .mkt-card:hover{ transform:translateY(-3px); border-color:var(--accent); }
-  .mkt-card:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
-  .mkt-icon-wrap{ position:relative; }
-  .mkt-icon{
-    width:100%;
-    aspect-ratio:1/1;
-    border-radius:11px;
-    border:1px solid var(--border);
-  }
-  .mkt-name{
-    font-weight:700; font-size:13px;
-    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-  }
-  .mkt-author{
-    font-size:11.5px; color:var(--muted);
-    display:flex; align-items:center; gap:4px;
-    overflow:hidden;
-  }
-  .mkt-author span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .mkt-price{
-    align-self:flex-start;
-    font-size:11.5px; font-weight:700;
-    color:var(--accent);
+  /* avatars */
+  .av{position:relative;width:var(--s,44px);height:var(--s,44px);flex:none;}
+  .av-in{
+    position:absolute;inset:0;overflow:hidden;
+    display:grid;place-items:center;
     background:var(--accent-soft);
-    padding:3px 8px;
-    border-radius:6px;
-    font-variant-numeric:tabular-nums;
-    letter-spacing:0.01em;
+    border:2px solid var(--line);
+    font-weight:800;color:var(--accent-text);
+  }
+  .av.round .av-in{border-radius:50%;}
+  .av-in .ico{width:55%;height:55%;}
+  .av-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
+  .av .frame{position:absolute;inset:-10%;width:120%;height:120%;object-fit:contain;pointer-events:none;}
+  .av.blocked .av-in{opacity:.45;}
+  .av .ban{position:absolute;inset:0;width:100%;height:100%;color:var(--danger);pointer-events:none;}
+  .ban svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:3;}
+
+  .badge{
+    width:44px;height:44px;flex:none;
+    display:grid;place-items:center;
+    background:var(--accent-soft);color:var(--accent-text);
+    border:2px solid var(--line);
+    font-weight:800;font-size:17px;
   }
 
-  /* ---- people card ---- */
-  .person-card{
-    flex:0 0 86px;
-    scroll-snap-align:start;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    gap:8px;
-    cursor:pointer;
-    text-align:center;
-    background:transparent;
-    border:none;
-    padding:2px;
+  /* checkbox */
+  .cb{width:24px;height:24px;flex:none;border:2px solid var(--line-strong);display:grid;place-items:center;background:var(--card);}
+  .cb .ico{width:16px;height:16px;stroke-width:3;opacity:0;}
+  .cb.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .cb.on .ico{opacity:1;}
+
+  /* item tiles */
+  .tile{padding:10px;display:flex;flex-direction:column;gap:7px;}
+  .tile .art{
+    position:relative;aspect-ratio:1/1;width:100%;
+    border:2px solid var(--line);background:var(--card-2);
+    display:grid;place-items:center;color:var(--muted);font-weight:800;font-size:28px;overflow:hidden;
   }
-  .person-card:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; border-radius:50%; }
-  .person-pfp-wrap{ position:relative; width:80px; height:80px; transition:transform .15s ease; overflow:hidden; border-radius:50%; }
-  .person-card:hover .person-pfp-wrap{ transform:translateY(-3px); }
-  .person-pfp{
-    width:80px; height:80px; border-radius:50%;
-    border:1px solid var(--border);
-    overflow:hidden;
-    aspect-ratio:1/1;
-    object-fit:cover;
-    object-position:center;
-    background-size:cover;
-    background-position:center;
-    background-repeat:no-repeat;
+  .tile .art .ico{width:42%;height:42%;}
+  .tile-name{display:flex;align-items:center;gap:5px;font-weight:700;font-size:13px;min-width:0;}
+  .tile-name .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .tile-by{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);min-width:0;}
+  .tile-by .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .tile-label{font-size:11.5px;color:var(--muted);}
+  .price{
+    align-self:flex-start;font-size:12px;font-weight:800;
+    color:var(--accent-text);background:var(--accent-soft);
+    border:2px solid var(--accent);padding:2px 7px;font-variant-numeric:tabular-nums;
   }
-  .person-frame{
-    position:absolute; inset:-8px;
-    width:96px; height:96px;
-    pointer-events:none;
-    border-radius:50%;
-    overflow:hidden;
+  .tile .cb{position:absolute;top:16px;right:16px;}
+
+  /* posts */
+  .post{border-left:6px solid var(--accent);padding:12px;display:flex;flex-direction:column;gap:10px;}
+  .post-head{display:flex;align-items:center;gap:10px;min-width:0;}
+  .post-text{font-size:13.5px;line-height:1.5;overflow-wrap:anywhere;}
+  .post-img{position:relative;height:150px;border:2px solid var(--line);background:var(--card-2);overflow:hidden;}
+  .post-img video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#000;}
+  .post-img .play{
+    position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;
+    display:grid;place-items:center;background:rgba(0,0,0,.65);border:2px solid #fff;color:#fff;pointer-events:none;
   }
-  .person-name{
-    font-size:12px; font-weight:600;
-    max-width:86px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-    display:flex; align-items:center; gap:3px; justify-content:center;
+  .post-img .play svg{width:20px;height:20px;fill:currentColor;}
+  .post-img .more{
+    position:absolute;inset:0;background:rgba(0,0,0,.55);color:#fff;
+    display:grid;place-items:center;font-size:24px;font-weight:800;
   }
 
-  /* ---- post card ---- */
-  .post-card{
-    flex:0 0 260px;
-    scroll-snap-align:start;
-    background:var(--card);
-    border:1px solid var(--border);
-    border-left:3px solid var(--accent);
-    border-radius:14px;
-    padding:14px;
-    cursor:pointer;
-    display:flex;
-    flex-direction:column;
-    gap:10px;
-    box-shadow:var(--shadow);
-    transition:transform .15s ease, border-color .15s ease;
+  .cloud{width:18px;height:18px;flex:none;fill:currentColor;color:var(--muted);}
+  .cloudmark{display:inline-flex;align-items:center;gap:2px;color:var(--muted);font-weight:700;flex:none;}
+  .footnote{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12.5px;color:var(--muted);}
+
+  /* picker */
+  .fab{
+    position:fixed;right:20px;bottom:20px;z-index:200;
+    display:none;align-items:center;gap:10px;
+    background:var(--accent);color:#fff;
+    border:2px solid #fff;
+    padding:14px 20px;font-weight:800;font-size:14px;cursor:pointer;
+    box-shadow:5px 5px 0 rgba(0,0,0,.6);
   }
-  .post-card:hover{ transform:translateY(-3px); }
-  .post-card:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
-  .post-author-row{ display:flex; align-items:center; gap:9px; }
-  .post-author-pfp{
-    width:30px; height:30px; border-radius:50%; flex-shrink:0;
-    border:1px solid var(--border);
-    overflow:hidden;
-    aspect-ratio:1/1;
-    object-fit:cover;
-    object-position:center;
-    background-size:cover;
-    background-position:center;
-    background-repeat:no-repeat;
-  }
-  .post-author-info{ min-width:0; flex:1; }
-  .post-author-name{
-    font-size:12.5px; font-weight:700;
-    display:flex; align-items:center; gap:4px;
-    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-  }
-  .post-author-email{
-    font-size:11px; color:var(--muted);
-    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-  }
-  .post-text{
-    font-size:13px; line-height:1.5;
-    max-height:78px; overflow:hidden;
-    color:var(--text);
-  }
-  .post-text mark{
-    background:var(--accent-soft); color:var(--accent);
-    padding:0 3px; border-radius:4px; font-weight:700;
-  }
-  body.light .post-text mark{ color:var(--accent-strong); }
-  .post-image-wrap{
-    position:relative; border-radius:10px; overflow:hidden; height:130px;
-    background:var(--card-2);
-  }
-  .post-image{ width:100%; height:100%; object-fit:cover; display:block; }
-  .post-image-dim{
-    position:absolute; inset:0;
-    background:rgba(0,0,0,0.55);
-    display:flex; align-items:center; justify-content:center;
-    color:#fff; font-size:23px; font-weight:800;
-  }
+  .fab.on{display:inline-flex;}
+  .fab:hover{background:var(--accent-strong);}
 
   /* toast */
   #toast{
-    position:fixed; top:18px; left:50%; transform:translateX(-50%);
-    padding:10px 14px; border-radius:10px; font-weight:700; font-size:13.5px;
-    display:none; z-index:99999; color:#fff;
+    position:fixed;top:18px;left:50%;transform:translateX(-50%);
+    padding:10px 16px;font-weight:700;font-size:13.5px;
+    display:none;z-index:99999;color:#fff;border:2px solid #fff;max-width:90vw;
   }
-  #toast.purple{ background:var(--accent-strong); }
-  #toast.yellow{ background:#e6b800; color:#222; }
-  #toast.red{ background:#c00; }
+  #toast.purple{background:var(--accent-strong);}
+  #toast.yellow{background:#e6b800;color:#222;border-color:#222;}
+  #toast.red{background:#c00;}
 
-  @media (max-width:480px){
-    main.page{ padding:28px 16px 56px; }
-    .page-head h1{ font-size:20px; }
+  @media (max-width:520px){
+    main.page{padding:18px 14px 110px;}
+    .iconbtn,.field{height:46px;}
+    .iconbtn{width:46px;}
   }
 </style>
 </head>
@@ -401,85 +290,37 @@
 <dp-topbar></dp-topbar>
 
 <main class="page">
-
-  <div class="page-head" id="pageHead" style="display:none;">
-    <p class="eyebrow" id="searchEyebrow">Search results</p>
-    <h1 id="headline"></h1>
-  </div>
-
-  <div id="noQueryMsg" class="empty-state" style="display:none;">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3" stroke-linecap="round"/></svg>
-    <strong id="noQueryTitle">Nothing to discover yet</strong>
-    <span id="noQueryBody">Search for something to see marketplace items, developer items, posts and people.</span>
-  </div>
-
-  <div id="sections" style="display:none;">
-
-    <section class="section">
-      <div class="section-header">
-        <span class="section-title" id="marketplaceTitle">Marketplace</span>
-        <span class="section-count" id="marketplaceCount"></span>
-      </div>
-      <div class="row-wrap" id="marketplaceWrap">
-        <div class="fade-edge fade-left"></div>
-        <div class="fade-edge fade-right"></div>
-        <div class="hscroll" id="marketplaceRow"></div>
-      </div>
-      <div class="custom-scrollbar" id="marketplaceBar"><div class="custom-scrollbar-thumb"></div></div>
-      <div class="section-empty" id="marketplaceEmpty" style="display:none;"></div>
-    </section>
-
-    <section class="section">
-      <div class="section-header">
-        <span class="section-title" id="devMarketplaceTitle">Developer Marketplace</span>
-        <span class="section-count" id="devMarketplaceCount"></span>
-      </div>
-      <div class="row-wrap" id="devMarketplaceWrap">
-        <div class="fade-edge fade-left"></div>
-        <div class="fade-edge fade-right"></div>
-        <div class="hscroll" id="devMarketplaceRow"></div>
-      </div>
-      <div class="custom-scrollbar" id="devMarketplaceBar"><div class="custom-scrollbar-thumb"></div></div>
-      <div class="section-empty" id="devMarketplaceEmpty" style="display:none;"></div>
-    </section>
-
-    <section class="section">
-      <div class="section-header">
-        <span class="section-title" id="peopleTitle">People</span>
-        <span class="section-count" id="peopleCount"></span>
-      </div>
-      <div class="row-wrap" id="peopleWrap">
-        <div class="fade-edge fade-left"></div>
-        <div class="fade-edge fade-right"></div>
-        <div class="hscroll" id="peopleRow"></div>
-      </div>
-      <div class="custom-scrollbar" id="peopleBar"><div class="custom-scrollbar-thumb"></div></div>
-      <div class="section-empty" id="peopleEmpty" style="display:none;"></div>
-    </section>
-
-    <section class="section">
-      <div class="section-header">
-        <span class="section-title" id="postsTitle">Posts</span>
-        <span class="section-count" id="postsCount"></span>
-      </div>
-      <div class="row-wrap" id="postsWrap">
-        <div class="fade-edge fade-left"></div>
-        <div class="fade-edge fade-right"></div>
-        <div class="hscroll" id="postsRow"></div>
-      </div>
-      <div class="custom-scrollbar" id="postsBar"><div class="custom-scrollbar-thumb"></div></div>
-      <div class="section-empty" id="postsEmpty" style="display:none;"></div>
-    </section>
-
-  </div>
+  <div id="counter"></div>
+  <div class="chips" id="selChips"></div>
+  <div class="chips" id="filters"></div>
+  <div class="progress" id="progress"></div>
+  <div id="tipbox"></div>
+  <div id="errors"></div>
+  <div id="results" aria-live="polite"></div>
 </main>
 
+<button type="button" class="fab" id="fab"></button>
 <div id="toast"></div>
 
 <script>
 (function(){
+  'use strict';
 
-  const firebaseConfig = {
+  /* ───────────── Site routes (change here if a URL differs) ───────────── */
+  var CONFIG = {
+    profileUrl: function(email){ return '/viewprofile?profile=' + encodeURIComponent(email); },
+    ugcUrl: function(author, id, type){
+      return '/ugc/viewugc?author=' + encodeURIComponent(author || '') + '&id=' + encodeURIComponent(id || '') + '&type=' + encodeURIComponent(type);
+    },
+    postUrl: function(id){ return '/posts?post=' + encodeURIComponent(id); },
+    chatUrl: function(chat){
+      return '/chat?chatId=' + encodeURIComponent(chat.id) + (chat.others.length === 1 ? '&email=' + encodeURIComponent(chat.others[0]) : '');
+    },
+    defaultPfp: '/org-owner.jpg',
+    marketJson: '/market/approveddev.json'
+  };
+
+  var firebaseConfig = {
     apiKey: "AIzaSyCAPZF2zwU6z5rhikrIVZ4TVxf1tS5aTbA",
     authDomain: "darkpurpleof-s-website.firebaseapp.com",
     projectId: "darkpurpleof-s-website",
@@ -487,646 +328,1218 @@
     messagingSenderId: "520651082420",
     appId: "1:520651082420:web:bb05c0c3fd64517952e5e1"
   };
+  if (window.firebase && !firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  var db = null;
+  try { db = firebase.firestore(); } catch (e) { console.error('Firestore not available:', e); }
 
-  if (window.firebase && !firebase.apps.length) {
-    firebase.initializeApp(firebaseConfig);
-  }
+  var SECTION_PREVIEW = 5, SECTION_MAX = 60, POSTS_MAX = 300, TX_MAX = 500;
+  var EMAIL_REGEX = /^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+  var NAME_KEYS = ['name', 'title', 'Name'];
+  var DESC_KEYS = ['description', 'desc', 'Description'];
+  var DISPLAY_NAME_KEYS = ['display name', 'display_name', 'displayName', 'username'];
 
-  let db = null;
-  try{ db = firebase.firestore(); }
-  catch(e){ console.error('Firebase Firestore not available:', e); }
-
-  const params = new URLSearchParams(window.location.search);
-  const query = (params.get('q') || params.get('query') || '').trim();
-
-  const pageHead = document.getElementById('pageHead');
-  const headline = document.getElementById('headline');
-  const noQueryMsg = document.getElementById('noQueryMsg');
-  const sectionsEl = document.getElementById('sections');
-
-
-  const LOCALES = {
+  /* ───────────── Locales ───────────── */
+  var LOCALES = {
     en: {
-      title: 'Discover',
-      eyebrow: 'Search results',
-      emptyTitle: 'Nothing to discover yet',
-      emptyBody: 'Search for something to see marketplace items, developer items, posts and people.',
-      marketplace: 'Marketplace',
-      devMarketplace: 'Developer Marketplace',
-      people: 'People',
-      posts: 'Posts',
-      resultOne: 'result',
-      resultMany: 'results',
-      by: 'By',
-      unknownUser: 'Unknown user',
-      noItems: function(q){ return 'No items match "' + q + '".'; },
-      noPeople: function(q){ return 'No people match "' + q + '".'; },
-      noPosts: function(q){ return 'No posts match "' + q + '".'; },
-      marketplaceLoadError: "Couldn't load marketplace items. Try again later.",
-      devMarketplaceLoadError: "Couldn't load developer marketplace items. Try again later.",
-      usersLoadError: "Couldn't load users.",
-      usersLoadErrorLater: "Couldn't load users. Try again later.",
-      postsLoadError: "Couldn't load posts.",
-      postsLoadErrorLater: "Couldn't load posts. Try again later.",
-      headline: function(q){ return 'Results for <span class="q">“' + escapeHtml(q) + '”</span> on marketplace, developer marketplace, posts and users'; },
-      resultsCount: function(n){ return n + ' ' + (n === 1 ? 'result' : 'results'); }
+      title:'Discover', plugins:'Plugins', cloudNote:'This plugin is not downloaded to your device',
+      placeholder:'Start typing to search', back:'Back', clear:'Clear',
+      fAll:'All', friends:'Friends', chats:'Chats', users:'Users', items:'Items', posts:'Posts', transactions:'Transactions',
+      quick:'Quick actions', site:'Site pages', tip:'Tip: ', seeAll:'See all', retry:'Retry',
+      loadErr:function(s,m){ return 'Couldn’t load ' + s + ': ' + m; },
+      noResults:function(q){ return 'No results for “' + q + '”'; },
+      friendLbl:'Friend', blockedLbl:'Blocked', unavailable:'Unavailable', chatLbl:'Chat',
+      groupLbl:function(n){ return 'Group · ' + n + ' members'; },
+      inMkt:'In marketplace', inDev:'In developer marketplace', by:function(n){ return 'By ' + n; },
+      addEmail:'Add by email',
+      selCount:function(n,m){ return 'Selected ' + n + ' of ' + m; },
+      limit:function(n,m){ return 'Limit reached: ' + n + ' of ' + m; },
+      cont:'Continue', contN:function(n,m){ return 'Continue (' + n + '/' + m + ')'; },
+      maxToast:function(m){ return 'You can select up to ' + m; },
+      copiedId:function(id){ return 'Copied ID ' + id; }, copyFail:'Couldn’t copy the ID',
+      verified:'Verified', blockedAria:'Blocked',
+      qaProfile:'Open my profile', qaHome:'Website home', qaLogin:'Log in', qaBlocked:'Manage blocked users', qaApply:'Apply to be an admin', qaFeedback:'Send feedback',
+      tips:[
+        'Type “term: someone@email.com” to search only that author’s items.',
+        'Paste a transaction ID to jump straight to that transaction.',
+        'One typo is fine — search forgives a wrong letter.',
+        '“See all” shows up to 60 results for a section.',
+        'Blocked people have a ⊘ over their picture.',
+        'Tap this tip to see another one.'
+      ]
     },
     es: {
-      title: 'Descubrir',
-      eyebrow: 'Resultados de búsqueda',
-      emptyTitle: 'Aún no hay nada que descubrir',
-      emptyBody: 'Busca algo para ver artículos del marketplace, elementos de desarrollo, publicaciones y personas.',
-      marketplace: 'Marketplace',
-      devMarketplace: 'Marketplace de desarrolladores',
-      people: 'Personas',
-      posts: 'Publicaciones',
-      resultOne: 'resultado',
-      resultMany: 'resultados',
-      by: 'Por',
-      unknownUser: 'Usuario desconocido',
-      noItems: function(q){ return 'No hay elementos que coincidan con "' + q + '".'; },
-      noPeople: function(q){ return 'No hay personas que coincidan con "' + q + '".'; },
-      noPosts: function(q){ return 'No hay publicaciones que coincidan con "' + q + '".'; },
-      marketplaceLoadError: 'No se pudieron cargar los elementos del marketplace. Inténtalo de nuevo más tarde.',
-      devMarketplaceLoadError: 'No se pudieron cargar los elementos del marketplace de desarrolladores. Inténtalo de nuevo más tarde.',
-      usersLoadError: 'No se pudieron cargar los usuarios.',
-      usersLoadErrorLater: 'No se pudieron cargar los usuarios. Inténtalo de nuevo más tarde.',
-      postsLoadError: 'No se pudieron cargar las publicaciones.',
-      postsLoadErrorLater: 'No se pudieron cargar las publicaciones. Inténtalo de nuevo más tarde.',
-      headline: function(q){ return 'Resultados para <span class="q">“' + escapeHtml(q) + '”</span> en marketplace, marketplace de desarrolladores, publicaciones y usuarios'; },
-      resultsCount: function(n){ return n + ' ' + (n === 1 ? 'resultado' : 'resultados'); }
+      title:'Descubrir', plugins:'Plugins', cloudNote:'Este plugin no está descargado en tu dispositivo',
+      placeholder:'Empieza a escribir para buscar', back:'Atrás', clear:'Borrar',
+      fAll:'Todo', friends:'Amigos', chats:'Chats', users:'Usuarios', items:'Elementos', posts:'Publicaciones', transactions:'Transacciones',
+      quick:'Acciones rápidas', site:'Páginas del sitio', tip:'Consejo: ', seeAll:'Ver todo', retry:'Reintentar',
+      loadErr:function(s,m){ return 'No se pudo cargar ' + s + ': ' + m; },
+      noResults:function(q){ return 'Sin resultados para “' + q + '”'; },
+      friendLbl:'Amigo', blockedLbl:'Bloqueado', unavailable:'No disponible', chatLbl:'Chat',
+      groupLbl:function(n){ return 'Grupo · ' + n + ' miembros'; },
+      inMkt:'En el marketplace', inDev:'En el marketplace de desarrolladores', by:function(n){ return 'Por ' + n; },
+      addEmail:'Añadir por correo',
+      selCount:function(n,m){ return 'Seleccionados ' + n + ' de ' + m; },
+      limit:function(n,m){ return 'Límite alcanzado: ' + n + ' de ' + m; },
+      cont:'Continuar', contN:function(n,m){ return 'Continuar (' + n + '/' + m + ')'; },
+      maxToast:function(m){ return 'Puedes seleccionar hasta ' + m; },
+      copiedId:function(id){ return 'ID copiado: ' + id; }, copyFail:'No se pudo copiar el ID',
+      verified:'Verificado', blockedAria:'Bloqueado',
+      qaProfile:'Abrir mi perfil', qaHome:'Inicio del sitio', qaLogin:'Iniciar sesión', qaBlocked:'Administrar usuarios bloqueados', qaApply:'Solicitar ser administrador', qaFeedback:'Enviar comentarios',
+      tips:[
+        'Escribe “término: alguien@correo.com” para buscar solo los elementos de ese autor.',
+        'Pega un ID de transacción para ir directo a esa transacción.',
+        'Un error de escritura no importa: la búsqueda perdona una letra.',
+        '“Ver todo” muestra hasta 60 resultados de una sección.',
+        'Las personas bloqueadas tienen un ⊘ sobre su foto.',
+        'Toca este consejo para ver otro.'
+      ]
     },
     de: {
-      title: 'Entdecken',
-      eyebrow: 'Suchergebnisse',
-      emptyTitle: 'Noch nichts zu entdecken',
-      emptyBody: 'Suche nach etwas, um Marketplace-Artikel, Entwickler-Artikel, Beiträge und Personen zu sehen.',
-      marketplace: 'Marketplace',
-      devMarketplace: 'Entwickler-Marketplace',
-      people: 'Personen',
-      posts: 'Beiträge',
-      resultOne: 'Ergebnis',
-      resultMany: 'Ergebnisse',
-      by: 'Von',
-      unknownUser: 'Unbekannter Nutzer',
-      noItems: function(q){ return 'Keine Elemente stimmen mit "' + q + '" überein.'; },
-      noPeople: function(q){ return 'Keine Personen stimmen mit "' + q + '" überein.'; },
-      noPosts: function(q){ return 'Keine Beiträge stimmen mit "' + q + '" überein.'; },
-      marketplaceLoadError: 'Marketplace-Elemente konnten nicht geladen werden. Bitte später erneut versuchen.',
-      devMarketplaceLoadError: 'Entwickler-Marketplace-Elemente konnten nicht geladen werden. Bitte später erneut versuchen.',
-      usersLoadError: 'Nutzer konnten nicht geladen werden.',
-      usersLoadErrorLater: 'Nutzer konnten nicht geladen werden. Bitte später erneut versuchen.',
-      postsLoadError: 'Beiträge konnten nicht geladen werden.',
-      postsLoadErrorLater: 'Beiträge konnten nicht geladen werden. Bitte später erneut versuchen.',
-      headline: function(q){ return 'Ergebnisse für <span class="q">“' + escapeHtml(q) + '”</span> im Marketplace, Entwickler-Marketplace, in Beiträgen und Nutzern'; },
-      resultsCount: function(n){ return n + ' ' + (n === 1 ? 'Ergebnis' : 'Ergebnisse'); }
+      title:'Entdecken', plugins:'Plugins', cloudNote:'Dieses Plugin ist nicht auf deinem Gerät heruntergeladen',
+      placeholder:'Tippe, um zu suchen', back:'Zurück', clear:'Leeren',
+      fAll:'Alle', friends:'Freunde', chats:'Chats', users:'Nutzer', items:'Artikel', posts:'Beiträge', transactions:'Transaktionen',
+      quick:'Schnellaktionen', site:'Seiten der Website', tip:'Tipp: ', seeAll:'Alle anzeigen', retry:'Erneut versuchen',
+      loadErr:function(s,m){ return s + ' konnte nicht geladen werden: ' + m; },
+      noResults:function(q){ return 'Keine Ergebnisse für „' + q + '“'; },
+      friendLbl:'Freund', blockedLbl:'Blockiert', unavailable:'Nicht verfügbar', chatLbl:'Chat',
+      groupLbl:function(n){ return 'Gruppe · ' + n + ' Mitglieder'; },
+      inMkt:'Im Marketplace', inDev:'Im Entwickler-Marketplace', by:function(n){ return 'Von ' + n; },
+      addEmail:'Per E-Mail hinzufügen',
+      selCount:function(n,m){ return n + ' von ' + m + ' ausgewählt'; },
+      limit:function(n,m){ return 'Limit erreicht: ' + n + ' von ' + m; },
+      cont:'Weiter', contN:function(n,m){ return 'Weiter (' + n + '/' + m + ')'; },
+      maxToast:function(m){ return 'Du kannst bis zu ' + m + ' auswählen'; },
+      copiedId:function(id){ return 'ID kopiert: ' + id; }, copyFail:'ID konnte nicht kopiert werden',
+      verified:'Verifiziert', blockedAria:'Blockiert',
+      qaProfile:'Mein Profil öffnen', qaHome:'Startseite', qaLogin:'Anmelden', qaBlocked:'Blockierte Nutzer verwalten', qaApply:'Als Admin bewerben', qaFeedback:'Feedback senden',
+      tips:[
+        'Tippe „Begriff: jemand@mail.com“, um nur die Artikel dieses Autors zu durchsuchen.',
+        'Füge eine Transaktions-ID ein, um direkt zu dieser Transaktion zu springen.',
+        'Ein Tippfehler ist okay — die Suche verzeiht einen falschen Buchstaben.',
+        '„Alle anzeigen“ zeigt bis zu 60 Ergebnisse pro Bereich.',
+        'Blockierte Personen haben ein ⊘ über ihrem Bild.',
+        'Tippe auf diesen Tipp für einen weiteren.'
+      ]
     },
     ru: {
-      title: 'Обзор',
-      eyebrow: 'Результаты поиска',
-      emptyTitle: 'Пока нечего открыть',
-      emptyBody: 'Найдите что-нибудь, чтобы увидеть товары маркетплейса, элементы для разработчиков, публикации и людей.',
-      marketplace: 'Маркетплейс',
-      devMarketplace: 'Маркетплейс разработчиков',
-      people: 'Люди',
-      posts: 'Публикации',
-      resultOne: 'результат',
-      resultMany: 'результатов',
-      by: 'От',
-      unknownUser: 'Неизвестный пользователь',
-      noItems: function(q){ return 'Ничего не найдено по запросу "' + q + '".'; },
-      noPeople: function(q){ return 'Не найдено людей по запросу "' + q + '".'; },
-      noPosts: function(q){ return 'Не найдено публикаций по запросу "' + q + '".'; },
-      marketplaceLoadError: 'Не удалось загрузить элементы маркетплейса. Попробуйте позже.',
-      devMarketplaceLoadError: 'Не удалось загрузить элементы маркетплейса разработчиков. Попробуйте позже.',
-      usersLoadError: 'Не удалось загрузить пользователей.',
-      usersLoadErrorLater: 'Не удалось загрузить пользователей. Попробуйте позже.',
-      postsLoadError: 'Не удалось загрузить публикации.',
-      postsLoadErrorLater: 'Не удалось загрузить публикации. Попробуйте позже.',
-      headline: function(q){ return 'Результаты для <span class="q">“' + escapeHtml(q) + '”</span> в маркетплейсе, маркетплейсе разработчиков, публикациях и пользователях'; },
-      resultsCount: function(n){
-        const mod10 = n % 10;
-        const mod100 = n % 100;
-        const word = (mod10 === 1 && mod100 !== 11) ? 'результат' : ((mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) ? 'результата' : 'результатов');
-        return n + ' ' + word;
-      }
+      title:'Обзор', plugins:'Плагины', cloudNote:'Этот плагин не загружен на ваше устройство',
+      placeholder:'Начните вводить для поиска', back:'Назад', clear:'Очистить',
+      fAll:'Все', friends:'Друзья', chats:'Чаты', users:'Пользователи', items:'Товары', posts:'Публикации', transactions:'Транзакции',
+      quick:'Быстрые действия', site:'Страницы сайта', tip:'Совет: ', seeAll:'Показать все', retry:'Повторить',
+      loadErr:function(s,m){ return 'Не удалось загрузить «' + s + '»: ' + m; },
+      noResults:function(q){ return 'Ничего не найдено по запросу «' + q + '»'; },
+      friendLbl:'Друг', blockedLbl:'Заблокирован', unavailable:'Недоступен', chatLbl:'Чат',
+      groupLbl:function(n){ return 'Группа · участников: ' + n; },
+      inMkt:'В маркетплейсе', inDev:'В маркетплейсе разработчиков', by:function(n){ return 'От ' + n; },
+      addEmail:'Добавить по почте',
+      selCount:function(n,m){ return 'Выбрано ' + n + ' из ' + m; },
+      limit:function(n,m){ return 'Лимит достигнут: ' + n + ' из ' + m; },
+      cont:'Продолжить', contN:function(n,m){ return 'Продолжить (' + n + '/' + m + ')'; },
+      maxToast:function(m){ return 'Можно выбрать не более ' + m; },
+      copiedId:function(id){ return 'ID скопирован: ' + id; }, copyFail:'Не удалось скопировать ID',
+      verified:'Подтверждено', blockedAria:'Заблокирован',
+      qaProfile:'Открыть мой профиль', qaHome:'Главная страница', qaLogin:'Войти', qaBlocked:'Управление заблокированными', qaApply:'Подать заявку на администратора', qaFeedback:'Отправить отзыв',
+      tips:[
+        'Введите «запрос: someone@email.com», чтобы искать только товары этого автора.',
+        'Вставьте ID транзакции, чтобы сразу найти её.',
+        'Одна опечатка — не проблема: поиск прощает неверную букву.',
+        '«Показать все» открывает до 60 результатов раздела.',
+        'У заблокированных людей на фото стоит значок ⊘.',
+        'Нажмите на этот совет, чтобы увидеть другой.'
+      ]
     },
     ja: {
-      title: '探索',
-      eyebrow: '検索結果',
-      emptyTitle: 'まだ発見するものはありません',
-      emptyBody: '検索すると、マーケットプレイス、開発者向けアイテム、投稿、ユーザーが表示されます。',
-      marketplace: 'マーケットプレイス',
-      devMarketplace: '開発者マーケットプレイス',
-      people: 'ユーザー',
-      posts: '投稿',
-      resultOne: '件の結果',
-      resultMany: '件の結果',
-      by: '作成者',
-      unknownUser: '不明なユーザー',
-      noItems: function(q){ return '"' + q + '" に一致する項目はありません。'; },
-      noPeople: function(q){ return '"' + q + '" に一致するユーザーはいません。'; },
-      noPosts: function(q){ return '"' + q + '" に一致する投稿はありません。'; },
-      marketplaceLoadError: 'マーケットプレイスの項目を読み込めませんでした。後でもう一度お試しください。',
-      devMarketplaceLoadError: '開発者マーケットプレイスの項目を読み込めませんでした。後でもう一度お試しください。',
-      usersLoadError: 'ユーザーを読み込めませんでした。',
-      usersLoadErrorLater: 'ユーザーを読み込めませんでした。後でもう一度お試しください。',
-      postsLoadError: '投稿を読み込めませんでした。',
-      postsLoadErrorLater: '投稿を読み込めませんでした。後でもう一度お試しください。',
-      headline: function(q){ return '「' + q + '」の検索結果（マーケットプレイス、開発者マーケットプレイス、投稿、ユーザー）'; },
-      resultsCount: function(n){ return n + '件'; }
+      title:'探索', plugins:'プラグイン', cloudNote:'このプラグインはデバイスにダウンロードされていません',
+      placeholder:'入力して検索', back:'戻る', clear:'クリア',
+      fAll:'すべて', friends:'フレンド', chats:'チャット', users:'ユーザー', items:'アイテム', posts:'投稿', transactions:'取引',
+      quick:'クイックアクション', site:'サイトのページ', tip:'ヒント：', seeAll:'すべて表示', retry:'再試行',
+      loadErr:function(s,m){ return s + 'を読み込めませんでした：' + m; },
+      noResults:function(q){ return '「' + q + '」の結果はありません'; },
+      friendLbl:'フレンド', blockedLbl:'ブロック中', unavailable:'利用不可', chatLbl:'チャット',
+      groupLbl:function(n){ return 'グループ · ' + n + '人'; },
+      inMkt:'マーケットプレイス内', inDev:'開発者マーケットプレイス内', by:function(n){ return '作成者：' + n; },
+      addEmail:'メールで追加',
+      selCount:function(n,m){ return m + '件中' + n + '件を選択'; },
+      limit:function(n,m){ return '上限に達しました：' + n + '/' + m; },
+      cont:'続ける', contN:function(n,m){ return '続ける（' + n + '/' + m + '）'; },
+      maxToast:function(m){ return '最大' + m + '件まで選択できます'; },
+      copiedId:function(id){ return 'IDをコピーしました：' + id; }, copyFail:'IDをコピーできませんでした',
+      verified:'認証済み', blockedAria:'ブロック中',
+      qaProfile:'マイプロフィールを開く', qaHome:'サイトのホーム', qaLogin:'ログイン', qaBlocked:'ブロックしたユーザーを管理', qaApply:'管理者に応募', qaFeedback:'フィードバックを送る',
+      tips:[
+        '「キーワード: someone@email.com」と入力すると、その作成者のアイテムだけを検索できます。',
+        '取引IDを貼り付けると、その取引にすぐ移動できます。',
+        '1文字のタイプミスは大丈夫です。検索は誤字を許容します。',
+        '「すべて表示」で各セクションの結果を最大60件まで表示します。',
+        'ブロックした人の画像には ⊘ が表示されます。',
+        'このヒントをタップすると別のヒントが表示されます。'
+      ]
     }
   };
-
-  const SUPPORTED_LANGS = ['en', 'es', 'de', 'ru', 'ja'];
-  let locale = 'en';
-  let L = LOCALES.en;
-
+  var SUPPORTED_LANGS = ['en','es','de','ru','ja'];
+  var L = LOCALES.en, locale = 'en';
   function normalizeLang(raw){
-    const value = String(raw || '').trim().toLowerCase();
-    if(!value) return 'en';
-    const base = value.split('-')[0].split('_')[0];
+    var v = String(raw || '').trim().toLowerCase();
+    if(!v) return 'en';
+    var base = v.split('-')[0].split('_')[0];
     return SUPPORTED_LANGS.indexOf(base) !== -1 ? base : 'en';
   }
 
-  function setLocale(nextLang){
-    locale = normalizeLang(nextLang);
-    L = LOCALES[locale] || LOCALES.en;
-    document.documentElement.lang = locale;
-    document.title = L.title;
-    const eyebrowEl = document.getElementById('searchEyebrow');
-    const noQueryTitleEl = document.getElementById('noQueryTitle');
-    const noQueryBodyEl = document.getElementById('noQueryBody');
-    const marketplaceTitleEl = document.getElementById('marketplaceTitle');
-    const devMarketplaceTitleEl = document.getElementById('devMarketplaceTitle');
-    const peopleTitleEl = document.getElementById('peopleTitle');
-    const postsTitleEl = document.getElementById('postsTitle');
+  /* ───────────── Text matching (port of Matcher / norm / near) ───────────── */
+  var MARKS = /\p{Mn}+/gu;
+  var NON_WORD = /[^\p{L}\p{N}]+/gu;
 
-    if(eyebrowEl) eyebrowEl.textContent = L.eyebrow;
-    if(noQueryTitleEl) noQueryTitleEl.textContent = L.emptyTitle;
-    if(noQueryBodyEl) noQueryBodyEl.textContent = L.emptyBody;
-    if(marketplaceTitleEl) marketplaceTitleEl.textContent = L.marketplace;
-    if(devMarketplaceTitleEl) devMarketplaceTitleEl.textContent = L.devMarketplace;
-    if(peopleTitleEl) peopleTitleEl.textContent = L.people;
-    if(postsTitleEl) postsTitleEl.textContent = L.posts;
+  function norm(s){
+    if(!s) return '';
+    s = String(s);
+    var ascii = true;
+    for(var i = 0; i < s.length; i++){ if(s.charCodeAt(i) >= 0x80){ ascii = false; break; } }
+    if(ascii) return s.toLowerCase().replace(NON_WORD, ' ').trim();
+    var out = '';
+    for(var ch of s){ out += ch.codePointAt(0) < 0x250 ? ch.normalize('NFD') : ch; }
+    return out.toLowerCase().replace(MARKS, '').replace(NON_WORD, ' ').trim();
   }
 
-  async function getCurrentUserLang(){
-    try{
-      if(!window.firebase || !firebase.auth) return 'en';
-      const auth = firebase.auth();
-      const user = auth.currentUser || await new Promise(function(resolve){
-        let unsub = null;
-        unsub = auth.onAuthStateChanged(function(u){
-          if(unsub) unsub();
-          resolve(u || null);
-        }, function(){
-          resolve(null);
-        });
-      });
-      if(user && user.email){
-        const data = await getUserData(user.email);
-        return normalizeLang(data.lang || data.language || 'en');
+  function near(a, b){
+    if(Math.abs(a.length - b.length) > 1) return false;
+    var i = 0, j = 0, edits = 0;
+    while(i < a.length && j < b.length){
+      if(a[i] === b[j]){ i++; j++; }
+      else {
+        if(++edits > 1) return false;
+        if(a.length > b.length) i++;
+        else if(a.length < b.length) j++;
+        else { i++; j++; }
       }
-    }catch(e){
-      console.error('Failed to resolve user language:', e);
     }
-    return 'en';
+    return edits + (a.length - i) + (b.length - j) <= 1;
   }
 
-  function refreshStaticLabels(){
-    setLocale(locale);
+  function Matcher(raw){
+    this.q = norm(raw);
+    this.tokens = this.q.split(' ').filter(Boolean);
+    this.isEmpty = this.tokens.length === 0;
+  }
+  Matcher.prototype.scoreText = function(t){
+    if(!t) return 0;
+    var q = this.q;
+    if(t === q) return 1000;
+    if(t.indexOf(q) === 0) return 800;
+    if(t.indexOf(' ' + q) !== -1) return 600;
+    if(t.indexOf(q) !== -1) return 400;
+    var fuzzy = false, words = null;
+    for(var k = 0; k < this.tokens.length; k++){
+      var tok = this.tokens[k];
+      if(t.indexOf(tok) !== -1) continue;
+      if(tok.length >= 4){
+        if(!words) words = t.split(' ');
+        if(words.some(function(w){ return near(w, tok) || (w.length > tok.length && near(w.slice(0, tok.length), tok)); })){
+          fuzzy = true; continue;
+        }
+      }
+      return 0;
+    }
+    return fuzzy ? 100 : 300;
+  };
+  Matcher.prototype.scoreN = function(primary){
+    if(this.isEmpty) return 0;
+    var best = this.scoreText(primary);
+    for(var i = 1; i < arguments.length; i++){
+      var s = arguments[i];
+      if(s) best = Math.max(best, Math.floor(this.scoreText(s) / 2));
+    }
+    return best;
+  };
+  Matcher.prototype.score = function(text){ return this.scoreN(norm(text)); };
+
+  function rank(items, m, blankShows, score, name){
+    if(m.isEmpty) return blankShows ? items.slice().sort(function(a,b){ return cmpStr(name(a).toLowerCase(), name(b).toLowerCase()); }) : [];
+    var scored = [];
+    items.forEach(function(it){ var s = score(it); if(s > 0) scored.push([s, it]); });
+    scored.sort(function(a,b){ return b[0] - a[0] || cmpStr(name(a[1]).toLowerCase(), name(b[1]).toLowerCase()); });
+    return scored.map(function(p){ return p[1]; });
+  }
+  function cmpStr(a, b){ return a < b ? -1 : a > b ? 1 : 0; }
+
+  function parseTargeted(q){
+    var i = q.indexOf(':');
+    if(i < 0) return null;
+    var left = q.slice(0, i).trim(), right = q.slice(i + 1).trim();
+    return EMAIL_REGEX.test(right) ? { term: left, author: right } : null;
   }
 
-
-  /* ---------- helpers ---------- */
-
-  function escapeHtml(str){
+  /* ───────────── HTML helpers ───────────── */
+  function esc(str){
     return String(str == null ? '' : str).replace(/[&<>"']/g, function(c){
       return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
     });
   }
-  function escapeRegex(str){
-    return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  }
-  function highlightText(text, q){
-    const escaped = escapeHtml(text);
-    if(!q) return escaped;
-    const escQ = escapeRegex(escapeHtml(q));
-    if(!escQ) return escaped;
-    try{
-      const re = new RegExp(escQ, 'ig');
-      return escaped.replace(re, function(m){ return '<mark>' + m + '</mark>'; });
-    }catch(e){ return escaped; }
-  }
-  function bgUrl(url){
-    return "url('" + escapeHtml(url).replace(/'/g, "\\'") + "')";
-  }
-  function stampSVG(){
-    return '<span class="stamp"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
-  }
-  function verifiedBadgeHTML(){
-    return '<span class="verified-badge" aria-label="Verified"></span>';
-  }
-  function skeletonRow(containerId, count, kind){
-    const container = document.getElementById(containerId);
-    container.innerHTML = '';
-    for(let i=0;i<count;i++){
-      const el = document.createElement('div');
-      if(kind === 'person'){
-        el.style.cssText = 'flex:0 0 86px;display:flex;flex-direction:column;align-items:center;gap:8px;';
-        el.innerHTML = '<div class="skel" style="width:72px;height:72px;border-radius:50%;"></div><div class="skel" style="width:56px;height:10px;border-radius:5px;"></div>';
-      } else if(kind === 'post'){
-        el.className = 'skel';
-        el.style.cssText += 'flex:0 0 260px;height:150px;border-radius:14px;';
-      } else {
-        el.className = 'skel';
-        el.style.cssText += 'flex:0 0 156px;height:190px;border-radius:14px;';
+  function escapeRegex(str){ return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+  function hl(text, query){
+    text = String(text == null ? '' : text);
+    var toks = String(query || '').trim().toLowerCase().split(' ').filter(Boolean);
+    if(!toks.length) return esc(text);
+    var ranges = [];
+    toks.forEach(function(t){
+      var re = new RegExp(escapeRegex(t), 'gi'), m;
+      while((m = re.exec(text))){
+        if(!m[0].length){ re.lastIndex++; continue; }
+        ranges.push([m.index, m.index + m[0].length]);
       }
-      container.appendChild(el);
+    });
+    if(!ranges.length) return esc(text);
+    ranges.sort(function(a,b){ return a[0] - b[0]; });
+    var merged = [ranges[0].slice()];
+    for(var i = 1; i < ranges.length; i++){
+      var last = merged[merged.length - 1];
+      if(ranges[i][0] <= last[1]) last[1] = Math.max(last[1], ranges[i][1]);
+      else merged.push(ranges[i].slice());
     }
+    var out = '', pos = 0;
+    merged.forEach(function(r){
+      out += esc(text.slice(pos, r[0])) + '<mark>' + esc(text.slice(r[0], r[1])) + '</mark>';
+      pos = r[1];
+    });
+    return out + esc(text.slice(pos));
   }
 
-  /* ---------- custom scrollbar + fade edges ---------- */
-
-  function setupRowChrome(rowId, wrapId, barId){
-    const row = document.getElementById(rowId);
-    const wrap = document.getElementById(wrapId);
-    const bar = document.getElementById(barId);
-    const thumb = bar.querySelector('.custom-scrollbar-thumb');
-    let dragging = false, startX = 0, startScroll = 0;
-
-    function update(){
-      const overflow = row.scrollWidth - row.clientWidth;
-      if(overflow <= 2){
-        bar.style.display = 'none';
-        wrap.classList.remove('show-left','show-right');
-        return;
-      }
-      bar.style.display = 'block';
-      const trackWidth = bar.clientWidth;
-      const ratio = row.clientWidth / row.scrollWidth;
-      const thumbWidth = Math.max(ratio * trackWidth, 32);
-      thumb.style.width = thumbWidth + 'px';
-      const maxThumbLeft = trackWidth - thumbWidth;
-      const left = overflow > 0 ? (row.scrollLeft / overflow) * maxThumbLeft : 0;
-      thumb.style.left = left + 'px';
-      wrap.classList.toggle('show-left', row.scrollLeft > 4);
-      wrap.classList.toggle('show-right', row.scrollLeft < overflow - 4);
-    }
-
-    row.addEventListener('scroll', update, { passive:true });
-    window.addEventListener('resize', update);
-
-    thumb.addEventListener('pointerdown', function(e){
-      dragging = true;
-      thumb.classList.add('dragging');
-      thumb.setPointerCapture(e.pointerId);
-      startX = e.clientX;
-      startScroll = row.scrollLeft;
-      e.preventDefault();
-    });
-    thumb.addEventListener('pointermove', function(e){
-      if(!dragging) return;
-      const trackWidth = bar.clientWidth;
-      const thumbWidth = thumb.offsetWidth;
-      const overflow = row.scrollWidth - row.clientWidth;
-      const maxThumbLeft = trackWidth - thumbWidth;
-      const dx = e.clientX - startX;
-      const scrollDelta = maxThumbLeft > 0 ? (dx / maxThumbLeft) * overflow : 0;
-      row.scrollLeft = startScroll + scrollDelta;
-    });
-    thumb.addEventListener('pointerup', function(e){
-      dragging = false;
-      thumb.classList.remove('dragging');
-      try{ thumb.releasePointerCapture(e.pointerId); }catch(err){}
-    });
-
-    bar.addEventListener('click', function(e){
-      if(e.target === thumb) return;
-      const rect = bar.getBoundingClientRect();
-      const clickX = e.clientX - rect.left;
-      const trackWidth = bar.clientWidth;
-      const thumbWidth = thumb.offsetWidth;
-      const overflow = row.scrollWidth - row.clientWidth;
-      const maxThumbLeft = trackWidth - thumbWidth;
-      const targetLeft = Math.min(Math.max(clickX - thumbWidth / 2, 0), maxThumbLeft);
-      row.scrollLeft = maxThumbLeft > 0 ? (targetLeft / maxThumbLeft) * overflow : 0;
-    });
-
-    update();
-    return update;
+  function snippetAround(text, query, max){
+    max = max || 200;
+    var flat = String(text).replace(/\n/g, ' ');
+    if(flat.length <= max) return flat;
+    var lower = flat.toLowerCase();
+    var hits = String(query || '').trim().toLowerCase().split(' ').filter(Boolean)
+      .map(function(t){ return lower.indexOf(t); }).filter(function(i){ return i >= 0; });
+    var hit = hits.length ? Math.min.apply(null, hits) : 0;
+    var start = Math.max(hit - Math.floor(max / 4), 0);
+    var end = Math.min(start + max, flat.length);
+    return (start > 0 ? '…' : '') + flat.slice(start, end) + (end < flat.length ? '…' : '');
   }
 
-  const chrome = {
-    marketplace: setupRowChrome('marketplaceRow', 'marketplaceWrap', 'marketplaceBar'),
-    devMarketplace: setupRowChrome('devMarketplaceRow', 'devMarketplaceWrap', 'devMarketplaceBar'),
-    people: setupRowChrome('peopleRow', 'peopleWrap', 'peopleBar'),
-    posts: setupRowChrome('postsRow', 'postsWrap', 'postsBar')
+  /* Cloud plugins: available on the web, not installed on this device. Add more entries here. */
+  var CLOUD_PLUGINS = [
+    { id:'base', name:'Base', version:'v9.9-w',
+      description:'The web resources required to run DarkPurpleOF’s Website on the web, minimal overhead',
+      icon:'/org-owner.jpg' }
+  ].map(function(p){ p.nName = norm(p.name); p.nExtra = norm(p.id + ' ' + p.description + ' ' + p.version); return p; });
+  var CLOUD_PATH = 'M6.5,20q-2.27,0-3.89-1.57T1,14.58q0-1.95 1.18-3.47T5.25,9.15q0.63-2.3 2.5-3.72T12,4q2.93,0 4.96,2.04T19,11q1.73,0.2 2.86,1.49T23,15.5q0,1.88-1.31,3.19T18.5,20H6.5Zm0-2h12q1.05,0 1.78-0.73T21,15.5t-0.72-1.78T18.5,13H17V11q0-2.08-1.46-3.54T12,6Q9.93,6 8.46,7.46T7,11H6.5q-1.45,0-2.47,1.02T3,14.5t1.03,2.48T6.5,18ZM12,12Z';
+  function cloudSvg(){ return '<svg class="cloud" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="' + CLOUD_PATH + '"/></svg>'; }
+
+  var VIDEO_RE = /\.(mp4|webm|mov|m4v|ogv|ogg|mkv)$/i;
+  function isVideoUrl(u){
+    var base = String(u).split('?')[0].split('#')[0];
+    try{ base = decodeURIComponent(base); }catch(e){}
+    return VIDEO_RE.test(base);
+  }
+  function mediaList(x){
+    var out = [];
+    function push(v, forceVideo){
+      if(!v) return;
+      if(typeof v === 'string'){ out.push({ url:v, video: forceVideo || isVideoUrl(v) }); return; }
+      var u = v.url || v.src || v.href;
+      if(typeof u !== 'string') return;
+      var t = String(v.type || v.kind || v.mime || v.contentType || '').toLowerCase();
+      out.push({ url:u, video: forceVideo || t.indexOf('video') !== -1 || isVideoUrl(u) });
+    }
+    [x.images, x.media, x.attachments].forEach(function(a){ if(Array.isArray(a)) a.forEach(function(v){ push(v, false); }); });
+    [x.videos].forEach(function(a){ if(Array.isArray(a)) a.forEach(function(v){ push(v, true); }); else push(a, true); });
+    [x.video, x.videoUrl, x.video_url].forEach(function(v){ push(v, true); });
+    return out;
+  }
+  function videoTag(url){ return '<video src="' + esc(url) + '#t=0.1" muted playsinline preload="metadata"></video>'; }
+
+  var ICON = {
+    search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+    back:'<path d="M20 12H5M11 5l-7 7 7 7"/>',
+    close:'<path d="M18 6L6 18M6 6l12 12"/>',
+    check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+    warn:'<path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18v.01"/>',
+    person:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+    group:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2.5.6 4 2.3 4 5.5"/>',
+    globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+    login:'<path d="M15 3h5v18h-5M10 17l5-5-5-5M15 12H3"/>',
+    block:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+    mail:'<rect x="3" y="5" width="18" height="14"/><path d="M3 7l9 6 9-6"/>',
+    link:'<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
+    extension:'<path d="M10 4a2 2 0 1 1 4 0v1h5v5h-1a2 2 0 1 0 0 4h1v5h-5v-1a2 2 0 1 0-4 0v1H5v-5h1a2 2 0 1 0 0-4H5V5h5V4z"/>',
+    chat:'<path d="M4 5h16v12H9l-5 4V5z"/>'
   };
+  function svg(name, cls){ return '<svg class="ico ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true">' + ICON[name] + '</svg>'; }
+  var BAN_SVG = '<span class="ban" aria-label="' + '"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18"/><path d="M9.3 9.3l25.4 25.4"/></svg></span>';
 
-  /* ---------- data fetching ---------- */
+  function vb(lg){ return '<span class="verified-badge' + (lg ? ' lg' : '') + '" role="img" aria-label="' + esc(L.verified) + '"></span>'; }
+  function cbHTML(on){ return '<span class="cb' + (on ? ' on' : '') + '">' + svg('check') + '</span>'; }
 
-  const userDataCache = {};
-  async function getUserData(email){
-    if(!email) return {};
-    if(userDataCache[email]) return userDataCache[email];
-    const promise = (async function(){
+  function avatar(o){
+    var url = o.url && String(o.url).trim() ? String(o.url) : '';
+    var round = !!(o.frame && url);
+    var fb = o.fallbackIcon ? 'icon' : (o.text || '?').trim().slice(0, 1).toUpperCase();
+    var inner = url
+      ? '<img class="av-img" src="' + esc(url) + '" alt="" loading="lazy">'
+      : (o.fallbackIcon ? svg(o.fallbackIcon) : esc(fb));
+    return '<span class="av' + (round ? ' round' : '') + (o.blocked ? ' blocked' : '') + '" style="--s:' + (o.size || 44) + 'px">' +
+      '<span class="av-in" data-fb="' + esc(fb) + '">' + inner + '</span>' +
+      (o.frame && url ? '<img class="frame" src="' + esc(o.frame) + '" alt="">' : '') +
+      (o.blocked ? BAN_SVG : '') +
+    '</span>';
+  }
+
+  /* ───────────── State ───────────── */
+  var params = new URLSearchParams(location.search);
+  function flag(name){
+    if(!params.has(name)) return false;
+    var v = (params.get(name) || '').toLowerCase();
+    return !(v === 'false' || v === '0' || v === 'no');
+  }
+  var maxSel = parseInt(params.get('maxselect'), 10);
+  var MODE = {
+    select: flag('selectusers'),
+    friendsOnly: flag('friendsonly'),
+    maxSelect: (isNaN(maxSel) || maxSel <= 0) ? Infinity : maxSel,
+    allowItems: flag('allowitems') || flag('itemsonly'),
+    itemsOnly: flag('itemsonly'),
+    onSaleOnly: flag('onsaleonly')
+  };
+  var pre = [], preSeen = {};
+  (params.get('preselected') || '').split(',').forEach(function(e){
+    e = e.trim();
+    if(e && !preSeen[e.toLowerCase()]){ preSeen[e.toLowerCase()] = 1; pre.push(e); }
+  });
+
+  var FILTERS = ['all','friends','chats','users','items','posts','transactions','plugins'];
+  var S = {
+    query: (params.get('q') || params.get('query') || ''),
+    filter: FILTERS.indexOf(params.get('filter')) !== -1 ? params.get('filter') : 'all',
+    idx: { users:[], profiles:new Map(), friends:[], blocked:new Set(), chats:[], ugc:[], posts:[], transactions:[] },
+    banned: {},
+    loading: new Set(),
+    errors: {},
+    selected: pre.slice(0, MODE.maxSelect),
+    selectedItem: null,
+    tip: ''
+  };
+  var me = '';
+  var bannedAttempted = new Set();
+  var rowReg = new Map();
+
+  var $ = function(id){ return document.getElementById(id); };
+  var elResults = $('results'), elFilters = $('filters'), elSel = $('selChips'),
+      elCounter = $('counter'), elProgress = $('progress'), elTip = $('tipbox'), elErr = $('errors'), elFab = $('fab');
+
+  function randomTip(){ var t = L.tips; return t[Math.floor(Math.random() * t.length)] || ''; }
+
+  function setLocale(lang){
+    locale = normalizeLang(lang);
+    L = LOCALES[locale] || LOCALES.en;
+    document.documentElement.lang = locale;
+    document.title = L.title;
+    S.tip = randomTip();
+  }
+
+  var toastTimer = null;
+  function toast(msg, kind){
+    var t = $('toast');
+    t.className = kind || 'purple';
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.style.display = 'none'; }, 2400);
+  }
+
+  /* ───────────── Models ───────────── */
+  function mkUser(email, name, photo, verified, frame){
+    return { email:email, displayName:name, photoUrl:photo, verified:verified, frame:frame, nName:norm(name) };
+  }
+  function parseUser(doc){
+    var d = doc.data() || {};
+    var name = '';
+    for(var i = 0; i < DISPLAY_NAME_KEYS.length; i++){
+      if(typeof d[DISPLAY_NAME_KEYS[i]] === 'string'){ name = d[DISPLAY_NAME_KEYS[i]].trim(); break; }
+    }
+    if(!name) return null;
+    var lower = name.toLowerCase();
+    if(lower === '[content deleted]' || lower === '[contenido eliminado]') return null;
+    if(lower.indexOf('https://') === 0) return null;
+    var photo = typeof d.profile_picture === 'string' && d.profile_picture.trim() ? d.profile_picture : CONFIG.defaultPfp;
+    var frame = typeof d.profile_picture_frame === 'string' && d.profile_picture_frame.trim() ? d.profile_picture_frame : null;
+    return mkUser(doc.id, name, photo, d.is_verified === true, frame);
+  }
+  function mkUgc(o){
+    o.nName = norm(o.name);
+    o.nExtra = norm(o.id + ' ' + o.description + ' ' + o.extra);
+    return o;
+  }
+  function firstString(d, keys){
+    for(var i = 0; i < keys.length; i++) if(typeof d[keys[i]] === 'string') return d[keys[i]];
+    return '';
+  }
+  function parseUgc(doc, type, authorOverride){
+    var d = doc.data() || {};
+    if(d.hidden === true) return null;
+    var name = firstString(d, NAME_KEYS).trim();
+    if(!name || name.toLowerCase() === '[content deleted]') return null;
+    var author = authorOverride;
+    if(!author){
+      var coll = doc.ref.parent, authorDoc = coll && coll.parent, root = authorDoc && authorDoc.parent;
+      if(!root || root.id !== 'ugc') return null;
+      author = authorDoc.id;
+    }
+    var tags = Array.isArray(d.tags) ? d.tags.join(' ') : (typeof d.tags === 'string' ? d.tags : '');
+    var isPlugin = ['category','kind','type','itemType','item_type'].some(function(k){
+      return typeof d[k] === 'string' && d[k].toLowerCase() === 'plugin';
+    }) || Object.keys(d).some(function(k){
+      return typeof d[k] === 'string' && /\.dpplugin$/i.test(d[k]);
+    });
+    return mkUgc({
+      id: doc.id, name: name, description: firstString(d, DESC_KEYS), image: typeof d.image === 'string' ? d.image : '',
+      author: author, type: type, verified: d.verified === true,
+      extra: tags + ' ' + (typeof d.category === 'string' ? d.category : ''),
+      offSale: d.off_sale === true, isPlugin: isPlugin,
+      price: typeof d.price === 'number' ? d.price : null, authorVerifiedHint: false
+    });
+  }
+  function fromJson(j){
+    return mkUgc({
+      id: String(j.id || ''), name: String(j.name || ''), description: '', image: j.icon || '',
+      author: j.author || '', type: Number(j.type) || 0, verified: !!j.itemverified, extra: '',
+      offSale: false, isPlugin: false, price: j.price != null ? j.price : null, authorVerifiedHint: !!j.authorverified
+    });
+  }
+  function ugcKey(e){ return String(e.author).toLowerCase() + '|' + Number(e.type) + '|' + e.id; }
+
+  function buildByEmail(idx){
+    var m = new Map(idx.profiles);
+    idx.users.forEach(function(u){ m.set(u.email.toLowerCase(), u); });
+    return m;
+  }
+  function nameFor(email){
+    var u = buildByEmail(S.idx).get(String(email).toLowerCase());
+    return u ? u.displayName : String(email).split('@')[0];
+  }
+
+  /* ───────────── Loading ───────────── */
+  function setLoading(src, on){
+    if(on) S.loading.add(src); else S.loading['delete'](src);
+  }
+
+  async function resolveProfiles(emails){
+    if(!db) return;
+    var have = buildByEmail(S.idx);
+    var seen = {}, missing = [];
+    emails.forEach(function(e){
+      if(!e) return;
+      var k = e.toLowerCase();
+      if(seen[k] || have.has(k)) return;
+      seen[k] = 1; missing.push(e);
+    });
+    missing = missing.slice(0, 150);
+    if(!missing.length) return;
+    var res = await Promise.all(missing.map(async function(e){
       try{
-        const doc = await db.collection('user_data').doc(email).get();
-        return doc.exists ? (doc.data() || {}) : {};
-      }catch(e){
-        console.error('Failed to load user_data for', email, e);
-        return {};
+        var d = await db.collection('user_data').doc(e).get();
+        if(!d.exists) return null;
+        var u = parseUser(d);
+        return u ? [e.toLowerCase(), u] : null;
+      }catch(ex){
+        if(ex && ex.code === 'permission-denied') return null;
+        return [e.toLowerCase(), mkUser(e, e.split('@')[0], CONFIG.defaultPfp, false, null)];
       }
-    })();
-    userDataCache[email] = promise;
-    const result = await promise;
-    userDataCache[email] = result;
-    return result;
+    }));
+    res.forEach(function(p){ if(p) S.idx.profiles.set(p[0], p[1]); });
+    scheduleRender(0);
   }
 
-  async function fetchAuthorsFor(entries, authorKey){
-    const uniqueEmails = Array.from(new Set(entries.map(function(e){ return e[authorKey]; }).filter(Boolean)));
-    await Promise.all(uniqueEmails.map(function(email){ return getUserData(email); }));
+  async function loadUgcGroup(collection, type){
+    try{
+      var snap = await db.collectionGroup(collection).get();
+      return snap.docs.map(function(d){ return parseUgc(d, type); }).filter(Boolean);
+    }catch(e){
+      console.warn('collectionGroup(' + collection + ') failed, falling back per author', e);
+      var authors = await db.collection('ugc').get();
+      var lists = await Promise.all(authors.docs.map(function(a){
+        return a.ref.collection(collection).get()
+          .then(function(s){ return s.docs.map(function(d){ return parseUgc(d, type, a.id); }).filter(Boolean); })
+          .catch(function(){ return []; });
+      }));
+      return [].concat.apply([], lists);
+    }
   }
-
-  async function loadMarketplaceJSON(){
-    const res = await fetch('/market/approveddev.json');
+  async function loadMarketJson(){
+    var res = await fetch(CONFIG.marketJson);
     if(!res.ok) throw new Error('Failed to fetch marketplace JSON');
-    return res.json();
+    var data = await res.json();
+    return (data.marketplace && data.marketplace.items) || [];
+  }
+  async function loadUgc(){
+    var r = await Promise.allSettled([
+      db ? Promise.all([loadUgcGroup('store-items', 0), loadUgcGroup('development-items', 1)]) : Promise.reject(new Error('Firestore unavailable')),
+      loadMarketJson()
+    ]);
+    var fs = r[0], js = r[1];
+    var jsonItems = js.status === 'fulfilled' ? js.value : [];
+    var items;
+    if(fs.status === 'fulfilled'){
+      items = fs.value[0].concat(fs.value[1]);
+      var jmap = new Map();
+      jsonItems.forEach(function(j){ jmap.set(String(j.author || '').toLowerCase() + '|' + Number(j.type) + '|' + j.id, j); });
+      var have = new Set();
+      items.forEach(function(e){
+        have.add(ugcKey(e));
+        var j = jmap.get(ugcKey(e));
+        if(!j) return;
+        if(!e.image && j.icon) e.image = j.icon;
+        if(e.price == null && j.price != null) e.price = j.price;
+        e.verified = e.verified || !!j.itemverified;
+        e.authorVerifiedHint = !!j.authorverified;
+      });
+      jsonItems.forEach(function(j){ var e = fromJson(j); if(!have.has(ugcKey(e)) && e.name) items.push(e); });
+    } else if(js.status === 'fulfilled'){
+      items = jsonItems.map(fromJson).filter(function(e){ return e.name; });
+    } else {
+      throw fs.reason;
+    }
+    S.idx.ugc = items;
+    scheduleRender(0);
+    resolveProfiles(items.map(function(e){ return e.author; }));
   }
 
-  async function renderMarketRow(containerId, emptyId, countId, chromeUpdate, items){
-    const container = document.getElementById(containerId);
-    const emptyEl = document.getElementById(emptyId);
-    const countEl = document.getElementById(countId);
-    container.innerHTML = '';
+  async function load(src){
+    setLoading(src, true); delete S.errors[src]; scheduleRender(0);
+    try{
+      if(src === 'friends'){
+        if(!me) return;
+        var snap = await db.collection('friends').doc(me).collection('friendlist').get();
+        var ids = snap.docs.map(function(d){ return d.id; });
+        S.idx.friends = ids;
+        scheduleRender(0);
+        await resolveProfiles(ids);
+      } else if(src === 'posts'){
+        var ps = await db.collection('posts').orderBy('timestamp', 'desc').limit(POSTS_MAX).get();
+        var posts = [];
+        ps.docs.forEach(function(d){
+          var x = d.data() || {};
+          var author = x.editor || x.author;
+          var text = typeof x.text === 'string' ? x.text : '';
+          if(!author || !text.trim()) return;
+          posts.push({ id:d.id, author:author, text:text, media:mediaList(x), nText:norm(text) });
+        });
+        S.idx.posts = posts;
+        scheduleRender(0);
+        await resolveProfiles(posts.map(function(p){ return p.author; }));
+      } else if(src === 'transactions'){
+        if(!me) return;
+        var ts = await db.collection('transactions').doc(me).collection('records').orderBy('date', 'desc').limit(TX_MAX).get();
+        var txs = ts.docs.map(function(d){
+          var x = d.data() || {};
+          var t = {
+            id:d.id, description:x.description || '', source:x.source || '', type:x.type || '',
+            amount: typeof x.amount === 'number' ? Math.trunc(x.amount) : 0,
+            image:x.image || '', date: x.date && x.date.toDate ? x.date.toDate() : null
+          };
+          t.nDesc = norm(t.description); t.nExtra = norm(t.source + ' ' + t.type + ' ' + t.amount);
+          return t;
+        });
+        S.idx.transactions = txs;
+        scheduleRender(0);
+        await resolveProfiles(txs.map(function(t){ return t.source; }).filter(Boolean));
+      } else if(src === 'chats'){
+        if(!me) return;
+        var cs = await db.collection('chats').where('users', 'array-contains', me).get();
+        var chats = [];
+        cs.docs.forEach(function(d){
+          var x = d.data() || {};
+          var users = Array.isArray(x.users) ? x.users.filter(function(u){ return typeof u === 'string'; }) : null;
+          if(!users) return;
+          if(!users.some(function(u){ return u.toLowerCase() === me.toLowerCase(); })) return;
+          var others = users.filter(function(u){ return u.toLowerCase() !== me.toLowerCase(); });
+          if(!others.length) return;
+          chats.push({ id:d.id, others:others, groupName: x.name || x.title || null });
+        });
+        S.idx.chats = chats;
+        scheduleRender(0);
+        var all = []; chats.forEach(function(c){ all = all.concat(c.others); });
+        await resolveProfiles(all);
+      } else if(src === 'items'){
+        await loadUgc();
+      }
+    }catch(e){
+      if(e && e.name === 'AbortError') throw e;
+      console.error('load ' + src + ' failed', e);
+      S.errors[src] = (e && e.message) || String(e);
+    }finally{
+      setLoading(src, false); scheduleRender(0);
+    }
+  }
 
-    countEl.textContent = L.resultsCount(items.length);
+  /* user search: server-side prefix search, bounded by rules (limit <= 100) */
+  var userSeq = 0, lastUserQuery = null, userTimer = null;
+  function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
 
-    if(!items.length){
-      emptyEl.textContent = L.noItems(query);
-      emptyEl.style.display = 'block';
-      chromeUpdate();
+  async function searchUsersRemote(q){
+    var titled = q.split(' ').map(cap).join(' ');
+    var variants = Array.from(new Set([q, q.toLowerCase(), q.toUpperCase(), cap(q), titled]));
+    var field = new firebase.firestore.FieldPath('display name');
+    var prefix = variants.map(function(v){
+      return db.collection('user_data').orderBy(field).startAt(v).endAt(v + '\uf8ff').limit(40).get()
+        .then(function(s){ return s.docs; });
+    });
+    var exact = EMAIL_REGEX.test(q)
+      ? Array.from(new Set([q, q.toLowerCase()])).map(function(e){
+          return db.collection('user_data').doc(e).get().then(function(d){ return d.exists ? d : null; });
+        })
+      : [];
+    var res = await Promise.all([Promise.allSettled(prefix), Promise.allSettled(exact)]);
+    var pr = res[0], ex = res[1];
+    if(pr.every(function(r){ return r.status === 'rejected'; })) throw pr[0].reason;
+    var docs = [];
+    pr.forEach(function(r){ if(r.status === 'fulfilled') docs = docs.concat(r.value); });
+    ex.forEach(function(r){ if(r.status === 'fulfilled' && r.value) docs.push(r.value); });
+    var seen = {}, out = [];
+    docs.forEach(function(d){
+      if(seen[d.id]) return; seen[d.id] = 1;
+      var u = parseUser(d); if(u) out.push(u);
+    });
+    return out;
+  }
+
+  async function runUserSearch(raw){
+    var q = raw.trim(), seq = ++userSeq;
+    if(!db || !q || MODE.friendsOnly || parseTargeted(q)){
+      S.idx.users = []; delete S.errors.users; setLoading('users', false); scheduleRender(0);
       return;
     }
-    emptyEl.style.display = 'none';
+    setLoading('users', true); delete S.errors.users; scheduleRender(0);
+    try{
+      var u = await searchUsersRemote(q);
+      if(seq !== userSeq) return;
+      S.idx.users = u;
+    }catch(e){
+      if(seq !== userSeq) return;
+      console.error('user search failed', e);
+      S.errors.users = (e && e.message) || String(e);
+    }
+    if(seq === userSeq) setLoading('users', false);
+    scheduleRender(0);
+  }
+  function scheduleUserSearch(){
+    clearTimeout(userTimer);
+    userTimer = setTimeout(function(){
+      var q = S.query.trim();
+      if(q === lastUserQuery) return;
+      lastUserQuery = q;
+      runUserSearch(S.query);
+    }, 250);
+  }
 
-    await fetchAuthorsFor(items, 'author');
+  function ensureBanned(emails){
+    if(!db || !me) return;
+    emails.forEach(function(e){
+      if(Object.prototype.hasOwnProperty.call(S.banned, e) || bannedAttempted.has(e)) return;
+      bannedAttempted.add(e);
+      db.collection('banned_users').doc(e).get().then(function(d){
+        S.banned[e] = !!d.exists; scheduleRender(0);
+      })['catch'](function(){});
+    });
+  }
 
-    items.forEach(function(item, i){
-      const authorData = userDataCache[item.author] || {};
-      const authorName = authorData['display name'] || item.author || '';
+  /* ───────────── Compute (port of SearchViewModel.compute) ───────────── */
+  function compute(raw, f, idx, banned){
+    var q = raw.trim();
+    var picker = MODE.select;
+    var itemsOnly = picker && MODE.itemsOnly;
+    var limit = (f === 'all' && !picker) ? SECTION_PREVIEW : SECTION_MAX;
+    var out = [];
+    var byEmail = buildByEmail(idx);
 
-      const card = document.createElement('div');
-      card.className = 'mkt-card card-anim';
-      card.style.animationDelay = (i * 30) + 'ms';
-      card.tabIndex = 0;
-      card.innerHTML =
-        '<div class="mkt-icon-wrap">' +
-          '<div class="mkt-icon media-cover" style="background-image:' + bgUrl(item.icon || '') + '"></div>' +
-        '</div>' +
-        '<div class="mkt-name name-row">' + escapeHtml(item.name || '') + (item.itemverified ? verifiedBadgeHTML() : '') + '</div>' +
-        '<div class="mkt-author"><span>' + L.by + ' ' + escapeHtml(authorName) + '</span>' + (item.authorverified ? verifiedBadgeHTML() : '') + '</div>' +
-        '<div class="mkt-price">' + (item.price != null ? item.price : 0) + ' DF$</div>';
+    function add(kind, titleKey, rows){
+      if(!rows.length || (f !== 'all' && f !== kind)) return;
+      out.push({ filter:kind, titleKey:titleKey || kind, rows:rows.slice(0, limit), total:rows.length });
+    }
+    function userRow(u, friend){
+      return { type:'user', key:'user:' + u.email, user:u, isFriend:friend,
+        banned: banned[u.email] === true, blocked: idx.blocked.has(u.email.toLowerCase()) };
+    }
+    function ugcRow(e){
+      var a = byEmail.get(e.author.toLowerCase());
+      return { type:'ugc', key:'ugc:' + e.author + ':' + e.type + ':' + e.id, item:e,
+        authorName: a ? a.displayName : e.author.split('@')[0],
+        authorVerified: (a && a.verified) || e.authorVerifiedHint === true };
+    }
+    function txRow(t){
+      var src = byEmail.get(t.source.toLowerCase());
+      var name = src ? src.displayName : (EMAIL_REGEX.test(t.source) ? t.source.split('@')[0] : t.source);
+      return { type:'tx', key:'tx:' + t.id, tx:t, sourceName:name, sourceVerified: !!(src && src.verified) };
+    }
+    function scoreUgc(m, e){
+      var a = byEmail.get(e.author.toLowerCase());
+      return m.scoreN(e.nName, e.nExtra, a ? a.nName : '');
+    }
+    function scoreTx(m, t){
+      if(t.id.toLowerCase() === q.toLowerCase()) return 1000;
+      if(q.length >= 3 && t.id.toLowerCase().indexOf(q.toLowerCase()) !== -1) return 700;
+      var src = byEmail.get(t.source.toLowerCase());
+      var srcName = src ? src.nName : norm(EMAIL_REGEX.test(t.source) ? t.source.split('@')[0] : t.source);
+      return m.scoreN(t.nDesc, t.nExtra, srcName, norm(t.source));
+    }
 
-      function go(){
-        window.location.href = '/ugc/viewugc?author=' + encodeURIComponent(item.author || '') +
-          '&id=' + encodeURIComponent(item.id || '') +
-          '&type=' + encodeURIComponent(item.type);
+    var targeted = picker ? null : parseTargeted(q);
+    if(targeted){
+      var tm = new Matcher(targeted.term);
+      var trows = rank(idx.ugc.filter(function(e){ return e.author.toLowerCase() === targeted.author.toLowerCase(); }),
+        tm, true, function(e){ return scoreUgc(tm, e); }, function(e){ return e.name; }).map(ugcRow);
+      if(trows.length) out.push({ filter:'items', titleKey:'items', rows:trows.slice(0, SECTION_MAX), total:trows.length });
+      return out;
+    }
+
+    var m = new Matcher(q);
+    var friendSet = new Set(idx.friends.map(function(e){ return e.toLowerCase(); }));
+
+    if(!itemsOnly){
+      var fEntries = idx.friends.map(function(e){ return byEmail.get(e.toLowerCase()); }).filter(Boolean);
+      add('friends', 'friends', rank(fEntries, m, true,
+        function(u){ return m.scoreN(u.nName, norm(u.email)); }, function(u){ return u.displayName; })
+        .map(function(u){ return userRow(u, true); }));
+    }
+
+    if(!picker){
+      var chatRows = idx.chats.map(function(c){
+        var names = c.others.map(function(e){ var u = byEmail.get(e.toLowerCase()); return u ? u.displayName : e.split('@')[0]; });
+        if(c.others.length === 1 && !(c.groupName && String(c.groupName).trim())){
+          var u = byEmail.get(c.others[0].toLowerCase());
+          return { type:'chat', key:'chat:' + c.id, chat:c, title:names[0], photoUrl: u ? u.photoUrl : CONFIG.defaultPfp,
+            frame: u ? u.frame : null, verified: !!(u && u.verified), blocked: idx.blocked.has(c.others[0].toLowerCase()),
+            members:null, nTitle:norm(names[0]), nExtra:norm(c.others[0]) };
+        }
+        var title = (c.groupName && String(c.groupName).trim()) ? c.groupName : names.join(', ');
+        return { type:'chat', key:'chat:' + c.id, chat:c, title:title, photoUrl:null, frame:null, verified:false, blocked:false,
+          members:c.others.length + 1, nTitle:norm(title), nExtra:norm(names.join(' ')) };
+      });
+      add('chats', 'chats', rank(chatRows, m, true, function(r){ return m.scoreN(r.nTitle, r.nExtra); }, function(r){ return r.title; }));
+    }
+
+    if(!MODE.friendsOnly && !m.isEmpty && !itemsOnly){
+      var excludeFriends = f === 'all';
+      var urows = rank(idx.users, m, false,
+        function(u){ return u.email.toLowerCase() === q.toLowerCase() ? 1000 : m.scoreN(u.nName); },
+        function(u){ return u.displayName; })
+        .filter(function(u){ return !(picker && u.email.toLowerCase() === me.toLowerCase()); })
+        .filter(function(u){ return !(excludeFriends && friendSet.has(u.email.toLowerCase())); })
+        .map(function(u){ return userRow(u, friendSet.has(u.email.toLowerCase())); });
+      add('users', 'users', urows);
+      if(picker && EMAIL_REGEX.test(q) && !byEmail.has(q.toLowerCase()) && q.toLowerCase() !== me.toLowerCase()){
+        add('users', 'addEmail', [{ type:'addEmail', key:'add:' + q, email:q }]);
       }
-      card.addEventListener('click', go);
-      card.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+    }
 
-      container.appendChild(card);
+    if(!picker && !m.isEmpty){
+      add('items', 'items', rank(idx.ugc, m, false, function(e){ return scoreUgc(m, e); }, function(e){ return e.name; }).map(ugcRow));
+      add('transactions', 'transactions', rank(idx.transactions, m, false, function(t){ return scoreTx(m, t); }, function(t){ return t.description; }).map(txRow));
+      add('plugins', 'plugins', rank(CLOUD_PLUGINS, m, false, function(p){ return m.scoreN(p.nName, p.nExtra); }, function(p){ return p.name; })
+        .map(function(p){ return { type:'plugin', key:'plugin:' + p.id, plugin:p }; }));
+      add('posts', 'posts', rank(idx.posts, m, false,
+        function(p){ var a = byEmail.get(p.author.toLowerCase()); return m.scoreN(p.nText, a ? a.nName : ''); },
+        function(p){ return p.text; }).map(function(p){ return { type:'post', key:'post:' + p.id, post:p }; }));
+    }
+    if(picker && MODE.allowItems && (itemsOnly || !m.isEmpty)){
+      add('items', 'items', rank(idx.ugc.filter(function(e){ return !MODE.onSaleOnly || !e.offSale; }),
+        m, itemsOnly, function(e){ return scoreUgc(m, e); }, function(e){ return e.name; }).map(ugcRow));
+    }
+    return out;
+  }
+
+  /* ───────────── Selection (picker) ───────────── */
+  function isSelected(email){ return S.selected.some(function(e){ return e.toLowerCase() === email.toLowerCase(); }); }
+  function atLimit(){ return MODE.maxSelect !== Infinity && S.selected.length >= MODE.maxSelect; }
+  function toggleUser(email){
+    var i = S.selected.findIndex(function(e){ return e.toLowerCase() === email.toLowerCase(); });
+    if(i >= 0){ S.selected.splice(i, 1); return true; }
+    if(S.selected.length >= MODE.maxSelect) return false;
+    S.selected.push(email); return true;
+  }
+  function isItemSelected(e){
+    var s = S.selectedItem;
+    return !!s && s.id === e.id && s.author === e.author && s.type === e.type;
+  }
+  function toggleItem(e){ S.selectedItem = isItemSelected(e) ? null : e; }
+  function finish(){
+    var item = S.selectedItem, emails = S.selected.slice();
+    var payload = { type:'dp-search-result', emails:emails,
+      itemId: item ? item.id : null, itemAuthor: item ? item.author : null, itemType: item ? item.type : null };
+    var ret = params.get('return');
+    if(ret){
+      try{
+        var u = new URL(ret, location.origin);
+        if(u.origin === location.origin){
+          u.searchParams.set('emails', emails.join(','));
+          if(item){ u.searchParams.set('item_id', item.id); u.searchParams.set('item_author', item.author); u.searchParams.set('item_type', String(item.type)); }
+          location.assign(u.toString());
+          return;
+        }
+      }catch(e){}
+    }
+    var target = window.opener || (window.parent !== window ? window.parent : null);
+    if(target){
+      target.postMessage(payload, location.origin);
+      if(window.opener) window.close();
+      return;
+    }
+    history.back();
+  }
+
+  /* ───────────── Rendering ───────────── */
+  var renderTimer = null;
+  function scheduleRender(delay){
+    clearTimeout(renderTimer);
+    renderTimer = setTimeout(renderAll, delay || 0);
+  }
+
+  function filterLabel(f){ return f === 'all' ? L.fAll : L[f]; }
+
+  function quickEntries(){
+    var out = [];
+    if(me) out.push({ title:L.qaProfile, icon:'person', href:CONFIG.profileUrl(me) });
+    return out;
+  }
+  function hitOpen(row, cls, href, extra){
+    var key = esc(row.key);
+    rowReg.set(row.key, row);
+    if(href) return '<a class="hit ' + cls + '" href="' + esc(href) + '" data-rk="' + key + '">';
+    return '<div class="hit ' + cls + '" role="' + (extra && extra.role || 'button') + '" tabindex="' + (extra && extra.disabled ? '-1' : '0') + '" data-rk="' + key + '"' +
+      (extra && extra.checked != null ? ' aria-checked="' + extra.checked + '"' : '') +
+      (extra && extra.disabled ? ' aria-disabled="true"' : '') + '>';
+  }
+  function hitClose(href){ return href ? '</a>' : '</div>'; }
+
+  function renderRow(row, q){
+    var picker = MODE.select;
+    if(row.type === 'user'){
+      var u = row.user, picked = picker && isSelected(u.email);
+      var dim = row.banned || (picker && atLimit() && !picked);
+      var sub = row.banned ? L.unavailable : row.blocked ? L.blockedLbl : row.isFriend ? L.friendLbl : '';
+      var cls = 'row' + (dim ? ' dim' : '') + (row.banned ? ' disabled' : '') + (picked ? ' picked' : '');
+      var href = (!picker && !row.banned) ? CONFIG.profileUrl(u.email) : null;
+      var open = hitOpen(row, cls, href, picker ? { role:'checkbox', checked:picked, disabled:row.banned } : { disabled:row.banned });
+      return open + avatar({ url:u.photoUrl, text:u.displayName, frame:u.frame, blocked:row.blocked }) +
+        '<div class="row-main"><div class="row-title"><span class="t">' + hl(u.displayName, q) + '</span>' + (u.verified ? vb(true) : '') + '</div>' +
+        (sub ? '<div class="row-sub"><span class="t">' + esc(sub) + '</span></div>' : '') + '</div>' +
+        (picker ? cbHTML(picked) : '') + hitClose(href);
+    }
+    if(row.type === 'addEmail'){
+      var pk = isSelected(row.email);
+      return hitOpen(row, 'row' + (picker && atLimit() && !pk ? ' dim' : '') + (pk ? ' picked' : ''), null, { role:'checkbox', checked:pk }) +
+        '<span class="badge">' + svg('person') + '</span>' +
+        '<div class="row-main"><div class="row-title"><span class="t">' + esc(row.email) + '</span></div><div class="row-sub"><span class="t">' + esc(L.addEmail) + '</span></div></div>' +
+        cbHTML(pk) + '</div>';
+    }
+    if(row.type === 'chat'){
+      var c = row.chat;
+      var csub = row.blocked ? L.blockedLbl : (row.members ? L.groupLbl(row.members) : L.chatLbl);
+      var lead = row.photoUrl != null
+        ? avatar({ url:row.photoUrl, text:row.title, frame:row.frame, blocked:row.blocked })
+        : '<span class="badge">' + svg('group') + '</span>';
+      var chref = CONFIG.chatUrl(c);
+      return hitOpen(row, 'row', chref) + lead +
+        '<div class="row-main"><div class="row-title"><span class="t">' + hl(row.title, q) + '</span>' + (row.verified ? vb(true) : '') + '</div>' +
+        '<div class="row-sub"><span class="t">' + esc(csub) + '</span></div></div></a>';
+    }
+    if(row.type === 'plugin'){
+      var pl = row.plugin;
+      return hitOpen(row, 'row', null) + avatar({ url:pl.icon, text:pl.name, fallbackIcon:'extension' }) +
+        '<div class="row-main"><div class="row-title"><span class="t">' + hl(pl.name, q) + '</span></div>' +
+        '<div class="row-sub"><span class="t">' + hl(pl.version + ' · ' + pl.description, q) + '</span></div></div>' +
+        '<span class="cloudmark" title="' + esc(L.cloudNote) + '">' + cloudSvg() + '*</span></div>';
+    }
+    if(row.type === 'tx'){
+      var t = row.tx;
+      var date = t.date ? new Intl.DateTimeFormat(locale, { dateStyle:'medium' }).format(t.date) : '';
+      var line1 = [t.amount.toLocaleString(locale) + ' DF$', t.type, row.sourceName, date].filter(Boolean).join(' · ');
+      var tlead = t.image
+        ? avatar({ url:t.image, text:t.description, size:44 })
+        : '<span class="badge">$</span>';
+      return hitOpen(row, 'row', null) + tlead +
+        '<div class="row-main"><div class="row-title"><span class="t">' + hl(t.description || t.id, q) + '</span>' + (row.sourceVerified ? vb(true) : '') + '</div>' +
+        '<div class="row-sub"><span class="t">' + hl(line1, q) + '</span></div>' +
+        '<div class="row-sub mono"><span class="t">' + hl('ID: ' + t.id, q) + '</span></div></div></div>';
+    }
+    return '';
+  }
+
+  function renderTile(row, q){
+    var e = row.item, picker = MODE.select && MODE.allowItems;
+    var picked = picker && isItemSelected(e);
+    var label = e.type === 1 ? L.inDev : L.inMkt;
+    var href = picker ? null : CONFIG.ugcUrl(e.author, e.id, e.type);
+    var cls = 'tile' + (e.offSale ? ' dim' : '') + (picked ? ' picked' : '');
+    var art;
+    var fb = e.isPlugin ? 'icon' : (e.name.trim().slice(0, 1).toUpperCase() || '?');
+    if(e.image) art = '<span class="art" data-fb="' + esc(fb) + '"><img class="av-img" src="' + esc(e.image) + '" alt="" loading="lazy"></span>';
+    else art = '<span class="art">' + (e.isPlugin ? svg('extension') : esc(fb)) + '</span>';
+    return hitOpen(row, cls, href, picker ? { role:'checkbox', checked:picked } : null) + art +
+      '<span class="tile-name"><span class="t">' + hl(e.name, q) + '</span>' + (e.verified ? vb(false) : '') + '</span>' +
+      '<span class="tile-by"><span class="t">' + esc(L.by(row.authorName)) + '</span>' + (row.authorVerified ? vb(false) : '') + '</span>' +
+      '<span class="tile-label">' + esc(label) + '</span>' +
+      (e.price != null ? '<span class="price">' + esc(String(e.price)) + ' DF$</span>' : '') +
+      (picker ? cbHTML(picked) : '') + hitClose(href);
+  }
+
+  function renderPost(row, q){
+    var p = row.post;
+    var a = buildByEmail(S.idx).get(p.author.toLowerCase());
+    var name = a ? a.displayName : p.author;
+    var img = '';
+    if(p.media.length){
+      var m0 = p.media[0];
+      img = '<div class="post-img">' +
+        (m0.video ? videoTag(m0.url) + '<span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>'
+                  : '<img class="av-img" src="' + esc(m0.url) + '" alt="" loading="lazy">') +
+        (p.media.length > 1 ? '<div class="more">+' + (p.media.length - 1) + '</div>' : '') + '</div>';
+    }
+    return hitOpen(row, 'post', CONFIG.postUrl(p.id)) +
+      '<div class="post-head">' + avatar({ url:a ? a.photoUrl : CONFIG.defaultPfp, text:name, frame:a ? a.frame : null, size:34 }) +
+      '<div class="row-main"><div class="row-title"><span class="t">' + hl(name, q) + '</span>' + (a && a.verified ? vb(false) : '') + '</div>' +
+      '<div class="row-sub"><span class="t">' + esc(p.author) + '</span></div></div></div>' +
+      '<div class="post-text">' + hl(snippetAround(p.text, q, 220), q) + '</div>' + img + '</a>';
+  }
+
+  function simpleRow(entry){
+    return '<a class="hit row" href="' + esc(entry.href) + '"><span class="badge">' + svg(entry.icon) + '</span>' +
+      '<div class="row-main"><div class="row-title"><span class="t">' + esc(entry.title) + '</span></div></div></a>';
+  }
+
+  function sectionHTML(title, count, seeFilter, bodyClass, body, foot){
+    return '<section class="sec"><div class="sec-h"><span class="sec-t">' + esc(title) + '</span>' +
+      (count != null ? '<span class="sec-n">' + count + '</span>' : '') + '<span class="grow"></span>' +
+      (seeFilter ? '<button type="button" class="linkbtn" data-see="' + seeFilter + '">' + esc(L.seeAll) + '</button>' : '') +
+      '</div><div class="' + bodyClass + '">' + body + '</div>' + (foot || '') + '</section>';
+  }
+
+  function renderAll(){
+    var q = S.query, qt = q.trim();
+    var picker = MODE.select;
+    var limited = picker && MODE.maxSelect !== Infinity;
+    var hasSelection = S.selected.length > 0 || !!S.selectedItem;
+    var res = compute(q, S.filter, S.idx, S.banned);
+    rowReg.clear();
+
+    /* counter */
+    elCounter.innerHTML = limited
+      ? '<div class="callout ' + (atLimit() ? 'accent' : '') + '"><strong>' + esc(atLimit() ? L.limit(S.selected.length, MODE.maxSelect) : L.selCount(S.selected.length, MODE.maxSelect)) + '</strong></div>'
+      : '';
+
+    /* selected chips */
+    var chips = '';
+    if(picker && hasSelection){
+      if(S.selectedItem) chips += '<button type="button" class="chip sel" data-unitem="1">' + esc(S.selectedItem.name) + svg('close') + '</button>';
+      S.selected.forEach(function(e){
+        chips += '<button type="button" class="chip sel" data-unsel="' + esc(e) + '">' + esc(nameFor(e)) + svg('close') + '</button>';
+      });
+    }
+    elSel.innerHTML = chips;
+    elSel.style.display = chips ? 'flex' : 'none';
+
+    /* filters */
+    var vf = ['all'];
+    if(S.idx.friends.length) vf.push('friends');
+    if(S.idx.chats.length) vf.push('chats');
+    vf.push('users');
+    if(S.idx.ugc.length) vf.push('items');
+    if(S.idx.posts.length) vf.push('posts');
+    if(!picker && S.idx.transactions.length) vf.push('transactions');
+    if(!picker) vf.push('plugins');
+    if(!picker || MODE.allowItems){
+      elFilters.innerHTML = vf.map(function(f){
+        return '<button type="button" class="chip" data-filter="' + f + '" aria-pressed="' + (S.filter === f) + '">' + esc(filterLabel(f)) + '</button>';
+      }).join('');
+      elFilters.style.display = 'flex';
+    } else { elFilters.innerHTML = ''; elFilters.style.display = 'none'; }
+
+    /* progress */
+    elProgress.classList.toggle('on', S.loading.size > 0 && !!qt);
+
+    /* tip */
+    elTip.innerHTML = (!qt && !picker && S.tip)
+      ? '<button type="button" class="callout accent" data-tip="1">' + esc(L.tip + S.tip) + '</button>' : '';
+
+    /* errors */
+    var errSrc = ['users','friends','chats','items','posts','transactions'];
+    elErr.innerHTML = errSrc.filter(function(s){ return S.errors[s]; }).map(function(s){
+      return '<div class="callout err">' + svg('warn') + '<span class="msg">' + esc(L.loadErr(filterLabel(s), String(S.errors[s]).slice(0, 110))) + '</span>' +
+        '<button type="button" data-retry="' + s + '">' + esc(L.retry) + '</button></div>';
+    }).join('');
+
+    /* results */
+    var html = '';
+    var quick = [];
+    if(!picker && S.filter === 'all'){
+      var qm = new Matcher(q);
+      var ok = function(e){ return !qt || qm.score(e.title) > 0; };
+      quick = quickEntries().filter(ok);
+    }
+    if(quick.length) html += sectionHTML(L.quick, null, null, 'rows', quick.map(simpleRow).join(''));
+
+    var emails = [];
+    res.forEach(function(sec){
+      var kind = sec.filter, body, cls;
+      if(kind === 'items'){ body = sec.rows.map(function(r){ return renderTile(r, q); }).join(''); cls = 'tiles'; }
+      else if(kind === 'posts'){ body = sec.rows.map(function(r){ return renderPost(r, q); }).join(''); cls = 'posts'; }
+      else { body = sec.rows.map(function(r){ return renderRow(r, q); }).join(''); cls = 'rows'; }
+      sec.rows.forEach(function(r){ if(r.type === 'user') emails.push(r.user.email); });
+      var see = (S.filter === 'all' && sec.total > sec.rows.length && !picker) ? sec.filter : null;
+      var foot = kind === 'plugins' ? '<div class="footnote"><span>*</span>' + cloudSvg() + '<span>' + esc(L.cloudNote) + '</span></div>' : '';
+      html += sectionHTML(sec.titleKey === 'addEmail' ? L.addEmail : L[sec.titleKey], sec.total, see, cls, body, foot);
     });
 
-    chromeUpdate();
+    var nothing = !res.length && !quick.length;
+    if(nothing && qt && S.loading.size === 0){
+      html += '<div class="callout none"><strong>' + esc(L.noResults(qt)) + '</strong><span>' + esc(L.tip + S.tip) + '</span></div>';
+    }
+    elResults.innerHTML = html;
+
+    /* FAB */
+    if(picker){
+      elFab.className = 'fab' + (hasSelection ? ' on' : '');
+      elFab.innerHTML = svg('check') + '<span>' + esc(limited ? L.contN(S.selected.length, MODE.maxSelect) : L.cont) + '</span>';
+    }
+
+    ensureBanned(emails);
   }
 
-  async function loadMarketplace(q){
-    const lowerQ = q.toLowerCase();
-    skeletonRow('marketplaceRow', 4, 'item');
-    skeletonRow('devMarketplaceRow', 4, 'item');
-
+  /* ───────────── Events ───────────── */
+  function syncUrl(){
     try{
-      const data = await loadMarketplaceJSON();
-      const items = (data.marketplace && data.marketplace.items) || [];
+      var u = new URL(location.href);
+      var qt = S.query.trim();
+      if(qt) u.searchParams.set('q', qt); else u.searchParams.delete('q');
+      u.searchParams.delete('query');
+      if(S.filter !== 'all') u.searchParams.set('filter', S.filter); else u.searchParams.delete('filter');
+      history.replaceState(null, '', u.toString());
+    }catch(e){}
+  }
 
-      const storeItems = items.filter(function(it){
-        return it.type === 0 && it.name && it.name.toLowerCase().includes(lowerQ);
-      });
-      const devItems = items.filter(function(it){
-        return it.type === 1 && it.name && it.name.toLowerCase().includes(lowerQ);
-      });
+  /* The topbar owns the search box: follow what is typed there (events cross its shadow DOM). */
+  function setQuery(v){
+    if(v === S.query) return;
+    S.query = v; syncUrl(); scheduleRender(100); scheduleUserSearch();
+  }
+  document.addEventListener('input', function(e){
+    var path = e.composedPath ? e.composedPath() : [];
+    var t = path[0];
+    if(!t || t.tagName !== 'INPUT' || t.type === 'checkbox' || t.type === 'radio') return;
+    if(!path.some(function(n){ return n && n.tagName === 'DP-TOPBAR'; })) return;
+    setQuery(t.value);
+  });
+  window.addEventListener('popstate', function(){
+    var p = new URLSearchParams(location.search);
+    setQuery(p.get('q') || p.get('query') || '');
+  });
+  elFab.addEventListener('click', finish);
 
-      await renderMarketRow('marketplaceRow', 'marketplaceEmpty', 'marketplaceCount', chrome.marketplace, storeItems);
-      await renderMarketRow('devMarketplaceRow', 'devMarketplaceEmpty', 'devMarketplaceCount', chrome.devMarketplace, devItems);
-    }catch(e){
-      console.error('Failed to load marketplace:', e);
-      ['marketplaceRow','devMarketplaceRow'].forEach(function(id){ document.getElementById(id).innerHTML = ''; });
-      document.getElementById('marketplaceEmpty').textContent = L.marketplaceLoadError;
-      document.getElementById('marketplaceEmpty').style.display = 'block';
-      document.getElementById('devMarketplaceEmpty').textContent = L.devMarketplaceLoadError;
-      document.getElementById('devMarketplaceEmpty').style.display = 'block';
-      chrome.marketplace(); chrome.devMarketplace();
+  function handleHit(el){
+    var row = rowReg.get(el.getAttribute('data-rk'));
+    if(!row) return;
+    if(row.type === 'user'){
+      if(!MODE.select || row.banned) return;
+      if(!toggleUser(row.user.email)) toast(L.maxToast(MODE.maxSelect), 'yellow');
+      renderAll();
+    } else if(row.type === 'addEmail'){
+      if(!toggleUser(row.email)) toast(L.maxToast(MODE.maxSelect), 'yellow');
+      renderAll();
+    } else if(row.type === 'ugc'){
+      if(MODE.select && MODE.allowItems){ toggleItem(row.item); renderAll(); }
+    } else if(row.type === 'tx'){
+      var id = row.tx.id;
+      var done = function(){ toast(L.copiedId(id)); };
+      var fail = function(){ toast(L.copyFail, 'red'); };
+      if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(id).then(done, fail);
+      else fail();
     }
   }
 
-  async function loadPeople(q){
-    const container = document.getElementById('peopleRow');
-    const emptyEl = document.getElementById('peopleEmpty');
-    const countEl = document.getElementById('peopleCount');
-    const lowerQ = q.toLowerCase();
-
-    skeletonRow('peopleRow', 6, 'person');
-
-    if(!db){
-      container.innerHTML = '';
-      emptyEl.textContent = L.usersLoadError;
-      emptyEl.style.display = 'block';
-      countEl.textContent = '';
-      chrome.people();
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t.closest) return;
+    var see = t.closest('[data-see]');
+    if(see){ S.filter = see.getAttribute('data-see'); syncUrl(); renderAll(); window.scrollTo(0, 0); return; }
+    var fl = t.closest('[data-filter]');
+    if(fl){ S.filter = fl.getAttribute('data-filter'); syncUrl(); renderAll(); return; }
+    var us = t.closest('[data-unsel]');
+    if(us){ toggleUser(us.getAttribute('data-unsel')); renderAll(); return; }
+    if(t.closest('[data-unitem]')){ S.selectedItem = null; renderAll(); return; }
+    if(t.closest('[data-tip]')){ S.tip = randomTip(); renderAll(); return; }
+    var rt = t.closest('[data-retry]');
+    if(rt){
+      var src = rt.getAttribute('data-retry');
+      if(src === 'users'){ lastUserQuery = S.query.trim(); runUserSearch(S.query); } else load(src);
       return;
     }
-
-    try{
-      const snap = await db.collection('user_data').get();
-      const matches = [];
-
-      snap.forEach(function(doc){
-        const d = doc.data() || {};
-        const name = d['display name'];
-        if(name && typeof name === 'string' && name.toLowerCase().includes(lowerQ)){
-          matches.push({ email: doc.id, data: d, name: name });
-        }
-      });
-
-      container.innerHTML = '';
-      countEl.textContent = L.resultsCount(matches.length);
-
-      if(!matches.length){
-        emptyEl.textContent = L.noPeople(q);
-        emptyEl.style.display = 'block';
-        chrome.people();
-        return;
-      }
-      emptyEl.style.display = 'none';
-
-      matches.forEach(function(p, i){
-        const pfp = p.data['profile_picture'] || '/org-owner.jpg';
-        const frame = p.data['profile_picture_frame'] || null;
-        const verified = !!p.data['is_verified'];
-
-        const card = document.createElement('div');
-        card.className = 'person-card card-anim';
-        card.style.animationDelay = (i * 30) + 'ms';
-        card.tabIndex = 0;
-        card.innerHTML =
-          '<div class="person-pfp-wrap">' +
-            '<div class="person-pfp media-cover" style="background-image:' + bgUrl(pfp) + '"></div>' +
-            (frame ? '<div class="person-frame media-contain" style="background-image:' + bgUrl(frame) + '"></div>' : '') +
-          '</div>' +
-          '<div class="person-name name-row">' + escapeHtml(p.name) + (verified ? verifiedBadgeHTML() : '') + '</div>';
-
-        function go(){ window.location.href = '/viewprofile?profile=' + encodeURIComponent(p.email); }
-        card.addEventListener('click', go);
-        card.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
-
-        container.appendChild(card);
-      });
-
-      chrome.people();
-    }catch(e){
-      console.error('Failed to load people:', e);
-      container.innerHTML = '';
-      emptyEl.textContent = L.usersLoadErrorLater;
-      emptyEl.style.display = 'block';
-      countEl.textContent = '';
-      chrome.people();
-    }
-  }
-
-  async function loadPosts(q){
-    const container = document.getElementById('postsRow');
-    const emptyEl = document.getElementById('postsEmpty');
-    const countEl = document.getElementById('postsCount');
-    const lowerQ = q.toLowerCase();
-
-    skeletonRow('postsRow', 3, 'post');
-
-    if(!db){
-      container.innerHTML = '';
-      emptyEl.textContent = L.postsLoadError;
-      emptyEl.style.display = 'block';
-      countEl.textContent = '';
-      chrome.posts();
+    var hit = t.closest('.hit[data-rk]');
+    if(hit && hit.tagName !== 'A') handleHit(hit);
+    else if(hit && MODE.select) e.preventDefault();
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Enter' && e.key !== ' ') return;
+    var t = e.target;
+    if(t && t.matches && t.matches('div.hit[data-rk]')){ e.preventDefault(); handleHit(t); }
+  });
+  /* broken images fall back to the initial letter / icon */
+  document.addEventListener('error', function(e){
+    var t = e.target;
+    if(!t || t.tagName !== 'IMG') return;
+    if(t.classList.contains('frame')){ t.remove(); return; }
+    var p = t.parentElement;
+    if(p && p.classList.contains('post-img') && !t.hasAttribute('data-vtried')){
+      var v = document.createElement('video');
+      v.muted = true; v.setAttribute('playsinline', ''); v.preload = 'metadata';
+      v.src = t.getAttribute('src') + '#t=0.1';
+      t.replaceWith(v);
+      p.insertAdjacentHTML('beforeend', '<span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>');
       return;
     }
+    if(p && p.hasAttribute('data-fb')){
+      var fb = p.getAttribute('data-fb');
+      p.innerHTML = fb === 'icon' ? svg('extension') : esc(fb);
+    } else { t.remove(); }
+  }, true);
 
-    try{
-      const snap = await db.collection('posts').get();
-      const matches = [];
+  /* ───────────── Init ───────────── */
+  function authEmail(){
+    return new Promise(function(resolve){
+      try{
+        var a = firebase.auth();
+        if(a.currentUser) return resolve(a.currentUser.email || '');
+        var unsub = a.onAuthStateChanged(function(u){ unsub(); resolve(u && u.email ? u.email : ''); }, function(){ resolve(''); });
+      }catch(e){ resolve(''); }
+    });
+  }
 
-      snap.forEach(function(doc){
-        const d = doc.data() || {};
-        if(d.text && typeof d.text === 'string' && d.text.toLowerCase().includes(lowerQ)){
-          matches.push(Object.assign({ id: doc.id }, d));
-        }
-      });
+  async function init(){
+    setLocale('en');
+    renderAll();
 
-      container.innerHTML = '';
-      countEl.textContent = L.resultsCount(matches.length);
-
-      if(!matches.length){
-        emptyEl.textContent = L.noPosts(q);
-        emptyEl.style.display = 'block';
-        chrome.posts();
-        return;
-      }
-      emptyEl.style.display = 'none';
-
-      /* fetch all author profiles for matched posts in parallel, once each, before rendering */
-      await fetchAuthorsFor(matches, 'editor');
-
-      matches.forEach(function(post, i){
-        const authorEmail = post.editor || post.author || '';
-        const authorData = userDataCache[authorEmail] || {};
-        const name = authorData['display name'] || authorEmail || L.unknownUser;
-        const pfp = authorData['profile_picture'] || '/org-owner.jpg';
-        const frame = authorData['profile_picture_frame'] || null;
-        const verified = !!authorData['is_verified'];
-        const images = Array.isArray(post.images) ? post.images : [];
-
-        let imageHtml = '';
-        if(images.length > 0){
-          imageHtml =
-            '<div class="post-image-wrap">' +
-              '<img class="post-image" src="' + escapeHtml(images[0]) + '" alt="" loading="lazy">' +
-              (images.length > 1 ? '<div class="post-image-dim">+' + (images.length - 1) + '</div>' : '') +
-            '</div>';
-        }
-
-        const card = document.createElement('div');
-        card.className = 'post-card card-anim';
-        card.style.animationDelay = (i * 30) + 'ms';
-        card.tabIndex = 0;
-        card.innerHTML =
-          '<div class="post-author-row">' +
-            '<div class="post-author-pfp media-cover" style="background-image:' + bgUrl(pfp) + '"></div>' +
-            '<div class="post-author-info">' +
-              '<div class="post-author-name">' + escapeHtml(name) + (verified ? verifiedBadgeHTML() : '') + '</div>' +
-              '<div class="post-author-email">' + escapeHtml(authorEmail) + '</div>' +
-            '</div>' +
-          '</div>' +
-          '<div class="post-text">' + highlightText(post.text, q) + '</div>' +
-          imageHtml;
-
-        function go(){ window.location.href = '/posts?post=' + encodeURIComponent(post.id); }
-        card.addEventListener('click', go);
-        card.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
-
-        container.appendChild(card);
-      });
-
-      chrome.posts();
-    }catch(e){
-      console.error('Failed to load posts:', e);
-      container.innerHTML = '';
-      emptyEl.textContent = L.postsLoadErrorLater;
-      emptyEl.style.display = 'block';
-      countEl.textContent = '';
-      chrome.posts();
+    me = await authEmail();
+    var mine = {};
+    if(me && db){
+      try{ var d = await db.collection('user_data').doc(me).get(); mine = d.exists ? (d.data() || {}) : {}; }
+      catch(e){ console.error('Failed to load own profile', e); }
     }
-  }
+    setLocale(normalizeLang(mine.lang || mine.language || 'en'));
+    var blocked = Array.isArray(mine.blockedUsers) ? mine.blockedUsers.filter(function(x){ return typeof x === 'string'; }) : [];
+    S.idx.blocked = new Set(blocked.map(function(x){ return x.toLowerCase(); }));
+    renderAll();
 
-  async function loadAll(q){
-    await Promise.all([ loadMarketplace(q), loadPeople(q), loadPosts(q) ]);
-  }
-
-  function renderView(){
-    if(query){
-      pageHead.style.display = 'block';
-      headline.innerHTML = L.headline(query);
-      sectionsEl.style.display = 'block';
-      noQueryMsg.style.display = 'none';
-      loadAll(query);
-    } else {
-      pageHead.style.display = 'none';
-      sectionsEl.style.display = 'none';
-      noQueryMsg.style.display = 'block';
+    if(!db) return;
+    lastUserQuery = S.query.trim();
+    runUserSearch(S.query);
+    load('friends');
+    if(!MODE.select){
+      load('chats'); load('items'); load('posts'); load('transactions');
+    } else if(MODE.allowItems){
+      load('items');
     }
+    if(S.selected.length) resolveProfiles(S.selected);
   }
-
-  async function initDiscover(){
-    const lang = await getCurrentUserLang();
-    setLocale(lang);
-    renderView();
-  }
-
-  initDiscover();
-
+  init();
 })();
 </script>
 </body>

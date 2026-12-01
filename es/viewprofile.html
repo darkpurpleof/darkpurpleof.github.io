@@ -1,468 +1,316 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Profile</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Profile</title>
 
-  <script src="/authorUGCList.js"></script>
+<script src="/authorUGCList.js"></script>
+<script src="/sendgift.js"></script>
 
-    <script src="/sendgift.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore-compat.js"></script>
 
-  <script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore-compat.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;width:100%;overflow-x:hidden;overflow-x:clip}
+img{max-width:100%}
+button{font:inherit;color:inherit}
+:root{--bg:#171717;--surface:#1f1f1f;--raised:#242424;--border:rgba(255,255,255,0.04);--line:rgba(255,255,255,0.12);--text:#eaeaea;--muted:#a8a8a8;--accent:#6b21a8;--accent-h:#5b21b6;--danger:#c0392b;--red-text:#e35d5d;--sb:env(safe-area-inset-bottom,0px)}
+body.light{--bg:#f6f8fb;--surface:#fff;--raised:#f3f5f8;--border:rgba(0,0,0,0.06);--line:rgba(15,23,42,0.18);--text:#0f172a;--muted:#475569;--red-text:#b42318}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:14.5px;line-height:1.55;min-height:100vh;-webkit-font-smoothing:antialiased}
+dp-topbar{display:block;position:sticky;top:0;z-index:100}
+.muted{color:var(--muted)}
+.subtle{color:var(--muted);font-size:13px;line-height:1.55;margin:0}
 
-  <style>
-    :root{
-      --bg:#171717;
-      --card:#1f1f1f;
-      --card-2:#232323;
-      --muted:#9ca3af;
-      --accent:#6b21a8;
-      --accent-strong:#5b21b6;
-      --text:#eaeaea;
-      --border:rgba(255,255,255,0.06);
-      --border-strong:rgba(255,255,255,0.10);
-      --danger:#c01b1b;
-      --danger-dark:#6a0f0f;
-      --white-btn-bg:rgba(255,255,255,0.03);
-      --btn-border-muted:rgba(255,255,255,0.05);
-      --soft-shadow:0 10px 28px rgba(2,6,23,0.34);
-    }
-    body.light{
-      --bg:#f6f8fb;
-      --card:#ffffff;
-      --card-2:#ffffff;
-      --muted:#475569;
-      --text:#0f172a;
-      --border:rgba(0,0,0,0.06);
-      --border-strong:rgba(0,0,0,0.10);
-      --white-btn-bg:rgba(0,0,0,0.04);
-      --btn-border-muted:rgba(0,0,0,0.06);
-      --soft-shadow:0 10px 24px rgba(15,23,42,0.08);
-    }
+/* layout: same grid as viewugc */
+.page{max-width:1120px;margin:0 auto;padding:24px 20px 64px;display:flex;flex-direction:column;gap:24px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 316px;grid-template-areas:"tabs side";gap:24px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.hero{position:relative;z-index:6;overflow:visible}
+.tabs-card{grid-area:tabs}
+.side{grid-area:side;position:sticky;top:76px;background:none;border:0;display:flex;flex-direction:column;gap:16px;overflow:visible}
+.sec{padding:18px 20px;border-top:1px solid var(--border)}.sec:first-child{border-top:0}
+.section-label{display:block;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;font-weight:600}
 
-    *{box-sizing:border-box;}
-    html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden;}
-    body{display:flex;flex-direction:column;min-height:100vh;}
+/* hero */
+.banner-wrap{position:relative;border-radius:8px 8px 0 0;overflow:hidden}
+.hero-banner{width:100%;height:200px;background:var(--raised) center/cover no-repeat;cursor:pointer;position:relative}
+.hero-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.35));pointer-events:none}
+.owner-actions{position:absolute;top:12px;right:12px;display:flex;gap:8px;flex-wrap:wrap;z-index:20}
+.owner-actions[hidden]{display:none}
+.owner-action-btn{border:1px solid rgba(255,255,255,.22);background:rgba(15,15,15,.72);color:#fff;border-radius:6px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.owner-action-btn:hover{border-color:rgba(255,255,255,.5)}
+.identity{position:relative;padding:14px 22px 18px 160px;min-height:84px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.id-main{flex:1 1 220px;min-width:0}
+.pfp-wrap{position:absolute;left:22px;top:-56px;width:120px;height:120px}
+.pfp-ring{width:120px;height:120px;border-radius:50%;padding:4px;overflow:hidden}
+.pfp{width:100%;height:100%;border-radius:50%;background:#303030 center/cover no-repeat;border:3px solid var(--surface);cursor:pointer}
+.pfp-frame{position:absolute;inset:4px;border-radius:50%;pointer-events:none;display:none;background-size:cover;background-position:center;background-repeat:no-repeat}
+.display-name{font-size:23px;line-height:1.25;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}
+.verified{width:20px;height:20px;background:url('/assets/verified.png') center/contain no-repeat;display:inline-block;flex:0 0 auto}
+.email{color:var(--muted);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
+.bio-block{padding:18px 20px}
+#bio-text{font-size:14.5px;line-height:1.6;opacity:.92;overflow-wrap:anywhere}
 
-    dp-topbar{display:block;position:sticky;top:0;z-index:100;}
+/* sidebar */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--border)}
+.stat-item{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:14px 22px;border-right:1px solid var(--border)}
+.stat-item:last-child{border-right:0}
+.stat-item .v{font-size:21px;font-weight:700;line-height:1.2}
+.stat-item .k{font-size:12px;color:var(--muted);font-weight:600}
+.act-row{display:flex;gap:8px;align-items:flex-start;flex:0 0 auto}
+.action-buttons{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;min-width:0}
+.action-tools{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.share-btn,.more-btn{width:42px;height:42px;border-radius:6px;border:1px solid rgba(128,128,128,.28);background:transparent;color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.share-btn:hover,.more-btn:hover{border-color:var(--muted)}
+.share-btn svg,.more-btn svg{width:18px;height:18px}
+.more-btn:disabled,.share-btn:disabled{opacity:.5;cursor:not-allowed}
+.action-btn{width:auto;min-height:42px;padding:10px 18px;border-radius:6px;border:1px solid rgba(128,128,128,.28);background:transparent;color:var(--text);cursor:pointer;font-weight:600;font-size:14px;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.action-btn svg{width:17px;height:17px;flex:0 0 auto}
+.action-btn:hover:not(:disabled){border-color:var(--muted)}
+.action-btn:disabled{opacity:.55;cursor:not-allowed}
+.action-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.action-btn.primary:hover:not(:disabled){background:var(--accent-h);border-color:var(--accent-h)}
+.action-btn.red{color:var(--red-text);border-color:rgba(192,57,43,.45)}
+.action-btn.red:hover:not(:disabled){background:rgba(192,57,43,.1);border-color:var(--red-text)}
+.action-btn.friend-remove{background:rgba(192,57,43,.14);color:var(--red-text);border-color:rgba(192,57,43,.45)}
+.action-btn.friend-remove:hover:not(:disabled){background:rgba(192,57,43,.22)}
+.more-wrap{position:relative;z-index:60;flex:0 0 auto}
+.more-menu{position:absolute;top:calc(100% + 6px);right:0;min-width:230px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.4);padding:4px;display:none;flex-direction:column;gap:2px;z-index:100}
+.more-menu.open{display:flex}
+.more-menu .action-btn{width:100%;justify-content:flex-start;border:0;border-radius:4px;min-height:36px;padding:8px 10px;font-size:13.5px}
+.more-menu .action-btn:hover:not(:disabled){background:rgba(128,128,128,.14)}
 
-    main.container{
-      width:min(880px, calc(100% - 28px));
-      margin:28px auto 60px;
-      display:flex;
-      flex-direction:column;
-      gap:20px;
-    }
+/* tabs */
+.tab-nav{display:flex;border-bottom:1px solid var(--border);padding:0 12px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.tab-nav::-webkit-scrollbar{display:none}
+.tab-btn{padding:14px 16px;border:0;background:none;color:var(--muted);font-weight:600;font-size:13.5px;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--text);box-shadow:inset 0 -2px 0 var(--accent)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.panel-card{padding:20px 22px}
+.panel-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.panel-title h3{margin:0;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.panel-title .muted{font-size:12px;font-weight:600}
 
-    /* ---------------- Hero ---------------- */
-    .hero{
-      position:relative;
-      border-radius:22px;
-      overflow:visible;
-      background:linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0));
-      background-color:var(--card);
-      border:1px solid var(--border);
-      box-shadow:var(--soft-shadow);
-    }
-    .hero-banner{
-      width:100%;
-      height:210px;
-      background:#2a2a2a center/cover no-repeat;
-      position:relative;
-      cursor:pointer;
-      border-radius:22px 22px 0 0;
-    }
-    .hero-banner::after{
-      content:"";
-      position:absolute;
-      inset:0;
-      background:
-        linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,0.5) 100%),
-        linear-gradient(120deg, rgba(107,33,168,0.20), rgba(0,0,0,0) 60%);
-    }
+.role-grid{display:flex;flex-direction:column}
+.role-item{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--border)}
+.role-item:first-child{border-top:0;padding-top:0}
+.role-item img{width:36px;height:36px;min-width:36px;max-width:36px;object-fit:contain;border-radius:6px;flex:0 0 36px;background:transparent}
+.role-item strong{font-size:14px;display:block;color:var(--text)}
+.role-item .subtle{margin-top:1px}
 
-    .hero-body{position:relative;padding:0 28px 28px;}
-    .owner-actions{
-      position:absolute;
-      top:12px;
-      right:28px;
-      display:flex;
-      justify-content:flex-end;
-      align-items:center;
-      gap:10px;
-      flex-wrap:wrap;
-      z-index:20;
-      pointer-events:auto;
-    }
-    .owner-action-btn{
-      border:1px solid var(--btn-border-muted);
-      background:var(--card-2);
-      color:var(--text);
-      border-radius:12px;
-      padding:8px 12px;
-      min-height:36px;
-      font-size:13px;
-      font-weight:700;
-      cursor:pointer;
-      display:inline-flex;
-      align-items:center;
-      justify-content:center;
-      transition:transform .14s ease, border-color .14s ease, background .14s ease;
-    }
-    .owner-action-btn:hover{transform:translateY(-1px);border-color:var(--border-strong);}
+.post-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.post-filter{padding:7px 12px;border-radius:6px;border:1px solid rgba(128,128,128,.28);background:transparent;color:var(--muted);font-size:12.5px;font-weight:600;cursor:pointer}
+.post-filter:hover{color:var(--text);border-color:var(--muted)}
+.post-filter.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.profile-posts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.profile-post-card{min-width:0;background:var(--raised);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:6px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:10px}
+.profile-post-card:hover{border-color:var(--accent)}
+.profile-post-card:focus-visible{outline:2px solid var(--accent-h);outline-offset:2px}
+.profile-post-head{display:flex;align-items:center;gap:8px;min-width:0}
+.profile-post-author{min-width:0;flex:1;display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-post-date{flex:0 0 auto;color:var(--muted);font-size:11px;white-space:nowrap}
+.profile-post-text{font-size:14px;line-height:1.55;max-height:110px;overflow:hidden;white-space:pre-wrap;word-break:break-word}
+.profile-post-image-wrap{position:relative;border-radius:4px;overflow:hidden;height:150px;background:var(--bg)}
+.profile-post-image{width:100%;height:100%;object-fit:cover;display:block}
+.profile-post-image-dim{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:700}
+.profile-post-empty{grid-column:1/-1;padding:28px 8px;color:var(--muted);font-size:13px;text-align:center}
+#ugc-list{margin-top:2px}
 
-    .identity-row{
-      display:flex;
-      gap:18px;
-      align-items:flex-end;
-      margin-top:-58px;
-      flex-wrap:wrap;
-    }
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border:1px solid var(--line);border-radius:4px;background:var(--raised);font-size:12.5px;font-weight:600}
+.chip img{width:18px;height:18px;min-width:18px;max-width:18px;object-fit:contain;border-radius:3px;flex:0 0 18px;background:transparent}
+.chip:empty{display:none}
 
-    .pfp-wrap{position:relative;flex:0 0 auto;width:132px;height:132px;}
-    .pfp-ring{
-      width:132px;height:132px;
-      border-radius:50%;
-      padding:4px;
-      background:transparent;
-      overflow:hidden;
-    }
-    .pfp{
-      width:100%;height:100%;
-      border-radius:50%;
-      background-size:cover;background-position:center;background-repeat:no-repeat;
-      background-color:#303030;
-      border:3px solid var(--card);
-      cursor:pointer;
-      overflow:hidden;
-    }
-    .pfp-frame{
-      position:absolute;inset:4px;
-      border-radius:50%;
-      pointer-events:none;
-      display:none;
-      background-size:cover;background-position:center;background-repeat:no-repeat;
-    }
+/* toast + share dialog (generated by script) */
+#toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);padding:10px 16px;border-radius:6px;font-weight:600;font-size:14px;display:none;z-index:99999;color:#fff;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#toast.purple{background:var(--accent-h)}#toast.red{background:#c0392b}#toast.yellow{background:#e6b800;color:#222}
+.share-dialog-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:99999}
+.share-dialog-backdrop.open{display:flex}
+.share-dialog{width:min(440px,100%);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:22px;color:var(--text)}
+.share-dialog h3{margin:0 0 8px;font-size:17px}
+.share-dialog p{margin:0 0 14px;color:var(--muted);line-height:1.5;font-size:14px}
+.share-dialog input{width:100%;padding:10px 12px;border-radius:6px;border:1px solid var(--line);background:var(--raised);color:var(--text);font:inherit;margin-bottom:14px}
+.share-dialog-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.share-dialog-actions button{padding:9px 16px;border-radius:6px;border:1px solid rgba(128,128,128,.28);background:transparent;color:var(--text);font-weight:600;cursor:pointer}
+.share-dialog-actions .primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 
-    .identity-main{flex:1;min-width:220px;padding-bottom:8px;}
-    .display-name{
-      font-size:26px;font-weight:800;line-height:1.15;
-      display:flex;gap:8px;align-items:center;flex-wrap:wrap;letter-spacing:-0.02em;
-      text-shadow:0 2px 12px rgba(0,0,0,0.25);
-    }
-    .verified{width:19px;height:19px;background-image:url('/assets/verified.png');background-size:contain;background-repeat:no-repeat;display:inline-block;transform:translateY(1px);}
-    .email{color:var(--muted);font-size:13px;margin-top:5px;word-break:break-all;}
+@media(max-width:860px){
+.page{padding:0 0 calc(24px + var(--sb));gap:12px}
+.cols{grid-template-columns:1fr;grid-template-areas:"side" "tabs";gap:12px}
+.side{gap:12px}
+.act-row{width:100%}.action-buttons{flex:1 1 auto}.action-buttons .action-btn{flex:1 1 auto}
+.stat-item{padding:12px 16px}
+.hero{border-bottom:1px solid var(--border)}
+.card{border-radius:0;border-left:0;border-right:0}
+.side{position:static}
+.hero-banner{height:140px}
+.identity{padding:62px 16px 16px}
+.pfp-wrap{left:16px;top:-48px;width:104px;height:104px}.pfp-ring{width:104px;height:104px}
+.display-name{font-size:21px}
 
-    .status-line{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
-    .chip{
-      display:inline-flex;align-items:center;gap:7px;
-      padding:6px 11px;border-radius:999px;
-      border:1px solid var(--border);background:var(--white-btn-bg);
-      color:var(--text);font-size:12.5px;font-weight:600;
-    }
-    .chip:empty{display:none;}
-    .chip.dot::before{
-      content:"";width:7px;height:7px;border-radius:999px;
-      background:var(--accent);box-shadow:0 0 0 4px rgba(107,33,168,0.18);flex:0 0 auto;
-    }
+.panel-card{padding:18px 16px}
+.share-btn{display:none}
+.share-dialog-backdrop{align-items:flex-end;padding:0}.share-dialog{width:100%;border-radius:12px 12px 0 0;padding-bottom:calc(22px + var(--sb))}
+.side .bio-block{padding:18px 16px}
+}
+@media(max-width:560px){.profile-posts{grid-template-columns:1fr}}
 
-    .section-label{display:block;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
-    .subtle{color:var(--muted);font-size:13px;line-height:1.55;margin:0;}
-    .muted{color:var(--muted);}
+/* migration notice */
+.migrate-banner{display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--surface);border:1px solid rgba(230,184,0,.4);border-left:4px solid #e6b800;border-radius:8px}
+.migrate-banner[hidden]{display:none}
+.migrate-banner.self{border-color:rgba(192,57,43,.45);border-left-color:var(--danger)}
+.mb-ic{flex:0 0 auto;width:24px;height:24px;color:#e6b800}
+.migrate-banner.self .mb-ic{color:var(--red-text)}
+.mb-ic svg{display:block;width:24px;height:24px}
+.mb-text{flex:1;min-width:0}
+.mb-title{font-weight:700;font-size:14.5px}
+.mb-desc{margin-top:2px;color:var(--muted);font-size:13px;line-height:1.5}
+.mb-btn{flex:0 0 auto;text-decoration:none;white-space:nowrap}
+.mb-btn[hidden]{display:none}
+@media(max-width:860px){.migrate-banner{border-radius:0;border-left-width:4px;border-right:0;flex-wrap:wrap}.mb-btn{width:100%}}
 
-    .stat-strip{display:flex;align-items:center;gap:0;margin-top:20px;flex-wrap:wrap;padding-top:18px;border-top:1px solid var(--border);}
-    .stat-strip .stat-item{display:flex;align-items:baseline;gap:6px;padding-right:16px;margin-right:16px;border-right:1px solid var(--border-strong);}
-    .stat-strip .stat-item:last-child{border-right:none;margin-right:0;padding-right:0;}
-    .stat-strip .stat-item .v{font-size:16px;font-weight:800;letter-spacing:-0.01em;}
-    .stat-strip .stat-item .k{font-size:12.5px;color:var(--muted);font-weight:600;}
+/* ================= motion ================= */
+:root{--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+html{scroll-behavior:smooth}
+@keyframes vpUp{from{opacity:0;transform:translateY(14px)}}
+@keyframes vpPop{from{opacity:0;transform:scale(.7)}}
+@keyframes vpFade{from{opacity:0}}
+@keyframes vpSlide{from{opacity:0;transform:translateX(-10px)}}
+@keyframes vpBanner{from{opacity:0;transform:translateY(-10px) scale(.985)}}
+@keyframes vpItem{from{opacity:0;transform:translateY(-6px)}}
+@keyframes vpSheet{from{transform:translateY(100%)}}
+@keyframes vpToast{from{opacity:0;transform:translate(-50%,-14px) scale(.96)}}
 
-    .bio-block{margin-top:18px;}
-    #bio-text{font-size:14.5px;line-height:1.65;color:var(--text);max-width:640px;}
+/* page entrance (staggered) */
+.hero{animation:vpUp .5s var(--ease) backwards}
+.migrate-banner{animation:vpBanner .45s var(--ease) .12s backwards}
+.tabs-card{animation:vpUp .5s var(--ease) .16s backwards}
+.side>.card{animation:vpUp .5s var(--ease) .22s backwards}
+.side>.card+.card{animation-delay:.3s}
+.pfp-ring{animation:vpPop .55s var(--spring) .12s backwards}
+.display-name{animation:vpSlide .5s var(--ease) .18s backwards}
+.stat-item{animation:vpUp .45s var(--ease) backwards}
+.stat-item:nth-child(1){animation-delay:.22s}.stat-item:nth-child(2){animation-delay:.28s}.stat-item:nth-child(3){animation-delay:.34s}
+.mb-ic{animation:vpPop .5s var(--spring) .35s backwards}
 
-    /* ---------------- Prominent interaction bar ---------------- */
-    .hero-actions-row{
-      display:flex;align-items:center;justify-content:space-between;gap:12px;
-      margin-top:20px;flex-wrap:wrap;
-    }
-    .action-buttons{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
-    .action-tools{display:flex;align-items:center;gap:8px;}
-    .share-btn,
-    .more-btn{
-      width:44px;height:44px;
-      border-radius:999px;
-      border:1px solid var(--btn-border-muted);
-      background:var(--white-btn-bg);
-      color:var(--text);
-      display:inline-flex;
-      align-items:center;justify-content:center;
-      cursor:pointer;
-      transition:background .14s ease, border-color .14s ease, transform .14s ease;
-    }
-    .share-btn:hover,
-    .more-btn:hover{border-color:var(--border-strong);transform:translateY(-1px);}
-    .share-btn svg,
-    .more-btn svg{width:18px;height:18px;}
-    .action-btn{
-      padding:11px 18px;
-      border-radius:999px;
-      border:1px solid var(--btn-border-muted);
-      background:var(--white-btn-bg);
-      color:var(--text);
-      cursor:pointer;
-      font-weight:700;
-      font-size:14px;
-      min-height:44px;
-      display:inline-flex;
-      gap:8px;
-      align-items:center;
-      justify-content:center;
-      white-space:nowrap;
-      transition:transform .14s ease, opacity .14s ease, background .14s ease, border-color .14s ease, box-shadow .14s ease;
-    }
-    .action-btn svg{width:17px;height:17px;flex:0 0 auto;}
-    .action-btn:hover{transform:translateY(-1px);border-color:var(--border-strong);box-shadow:0 6px 16px rgba(0,0,0,0.18);}
-    .action-btn:active{transform:translateY(0);}
-    .action-btn:disabled{cursor:not-allowed;transform:none;box-shadow:none;}
-    .action-btn:disabled,
-    .more-btn:disabled{
-      opacity:0.6;
-      filter:grayscale(0.7);
-      cursor:not-allowed;
-    }
-    .action-btn.primary{
-      background:linear-gradient(135deg, var(--accent), var(--accent-strong));
-      color:#fff;
-      border:1px solid transparent;
-      box-shadow:0 8px 20px rgba(107,33,168,0.34);
-    }
-    .action-btn.primary:hover{filter:brightness(1.08);}
-    .action-btn.secondary{background:var(--card-2);}
-    .action-btn.red{background:rgba(192,27,27,0.08);color:var(--danger-dark);border:1px solid rgba(106,15,15,0.16);}
-    .action-btn.red:hover{background:rgba(192,27,27,0.14);border-color:rgba(106,15,15,0.3);}
-    .action-btn.friend-remove{background:#fca5a5;color:#7f1d1d;border-color:#f87171;}
-    .action-btn.friend-remove:hover{background:#f87171;border-color:#ef4444;}
+/* interactions */
+.action-btn,.share-btn,.more-btn,.post-filter,.tab-btn,.owner-action-btn{transition:background-color .18s var(--ease),border-color .18s var(--ease),color .18s var(--ease),box-shadow .22s var(--ease),transform .14s var(--ease),opacity .18s}
+.action-btn:active:not(:disabled),.share-btn:active:not(:disabled),.more-btn:active:not(:disabled),.post-filter:active,.owner-action-btn:active{transform:scale(.95)}
+.action-btn.primary:hover:not(:disabled){box-shadow:0 6px 18px rgba(107,33,168,.4);transform:translateY(-1px)}
+.more-btn svg,.share-btn svg{transition:transform .25s var(--ease)}
+.more-btn[aria-expanded=true]{border-color:var(--muted);background:rgba(128,128,128,.14)}
+.more-btn[aria-expanded=true] svg{transform:rotate(90deg)}
+.share-btn:hover:not(:disabled) svg{transform:scale(1.12)}
+.pfp-ring{transition:transform .3s var(--spring)}
+.pfp-ring:hover{transform:scale(1.04)}
+.hero-banner{transition:filter .3s var(--ease)}
+.hero-banner:hover{filter:brightness(1.07)}
 
-    body.light .action-btn.friend-remove{background:#fee2e2;color:#991b1b;border-color:#fecaca;}
-    body.light .action-btn.friend-remove:hover{background:#fecaca;border-color:#fca5a5;}
+/* dropdown menu */
+.more-menu{display:flex;visibility:hidden;opacity:0;pointer-events:none;transform:translateY(-8px) scale(.96);transform-origin:top right;transition:opacity .16s var(--ease),transform .22s var(--ease),visibility 0s linear .22s}
+.more-menu.open{visibility:visible;opacity:1;pointer-events:auto;transform:none;transition-delay:0s}
+.more-menu.open .action-btn{animation:vpItem .24s var(--ease) backwards}
+.more-menu.open .action-btn:nth-child(1){animation-delay:.02s}.more-menu.open .action-btn:nth-child(2){animation-delay:.05s}
+.more-menu.open .action-btn:nth-child(3){animation-delay:.08s}.more-menu.open .action-btn:nth-child(4){animation-delay:.11s}
+.more-menu.open .action-btn:nth-child(5){animation-delay:.14s}.more-menu.open .action-btn:nth-child(6){animation-delay:.17s}
+.more-menu .action-btn svg{transition:transform .2s var(--spring)}
+.more-menu .action-btn:hover:not(:disabled) svg{transform:scale(1.15)}
 
-    .more-wrap{position:relative;z-index:60;flex:0 0 auto;}
-    .more-menu{
-      position:absolute;top:calc(100% + 8px);right:0;min-width:210px;
-      background:var(--card);border:1px solid var(--border-strong);border-radius:14px;
-      box-shadow:0 16px 40px rgba(0,0,0,0.38);padding:6px;
-      display:none;flex-direction:column;gap:2px;z-index:100;
-    }
-    .more-menu.open{display:flex;}
-    .more-menu .action-btn{
-      justify-content:flex-start;width:100%;border-radius:9px;border:none;
-      background:transparent;padding:9px 10px;min-height:36px;font-size:13.5px;box-shadow:none;
-    }
-    .more-menu .action-btn:hover{transform:none;background:var(--white-btn-bg);box-shadow:none;}
-    .more-menu .action-btn.red:hover{background:rgba(192,27,27,0.1);}
+/* tabs */
+.tab-btn.active{animation:none}
+.tab-panel.active{animation:vpUp .32s var(--ease)}
+.role-item{animation:vpUp .35s var(--ease) backwards}
+.role-item:nth-child(2){animation-delay:.05s}.role-item:nth-child(3){animation-delay:.1s}.role-item:nth-child(4){animation-delay:.15s}.role-item:nth-child(n+5){animation-delay:.2s}
+.chip{animation:vpPop .35s var(--spring) backwards}
+.chip:nth-child(2){animation-delay:.05s}.chip:nth-child(3){animation-delay:.1s}.chip:nth-child(n+4){animation-delay:.15s}
+.post-filter.active{animation:vpPop .3s var(--spring)}
 
-    @media (max-width: 560px){
-      .hero-actions-row{width:100%;position:static;display:flex;align-items:center;justify-content:space-between;gap:8px;}
-      .action-buttons{width:auto;flex:1 1 auto;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0;}
-      .action-buttons .action-btn{width:auto;flex:0 0 auto;}
-      .hero-actions-row > .action-tools{position:static;margin-left:8px;display:flex;align-items:center;gap:8px;flex:0 0 auto;}
-      .share-btn{display:none;}
-      .more-btn{border-radius:14px;}
-      .action-btn{border-radius:14px;}
-      .action-buttons #friendBtn{
-        flex:1 1 auto;
-        width:auto;
-        min-width:0;
-        padding:11px 14px;
-        height:44px;
-        border-radius:14px;
-      }
-    }
+/* posts */
+.profile-post-card{transition:transform .22s var(--ease),border-color .2s,box-shadow .22s var(--ease);animation:vpUp .4s var(--ease) backwards}
+.profile-post-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.28)}
+.profile-post-card:active{transform:scale(.985)}
+.profile-post-card:nth-child(2){animation-delay:.05s}.profile-post-card:nth-child(3){animation-delay:.1s}.profile-post-card:nth-child(4){animation-delay:.15s}.profile-post-card:nth-child(n+5){animation-delay:.2s}
+.profile-post-image{transition:transform .4s var(--ease)}
+.profile-post-card:hover .profile-post-image{transform:scale(1.04)}
 
-    @media (min-width: 561px){
-      .hero-actions-row{
-        justify-content:flex-start;
-        gap:8px;
-      }
+/* toast + dialog */
+#toast{animation:vpToast .3s var(--spring)}
+.share-dialog-backdrop.open{animation:vpFade .2s}
+.share-dialog-backdrop.open .share-dialog{animation:vpPop .28s var(--spring)}
+@media(max-width:860px){.share-dialog-backdrop.open .share-dialog{animation:vpSheet .3s var(--ease)}}
 
-      .hero-actions-row > .action-buttons{
-        flex:1 1 auto;
-        min-width:0;
-      }
-
-      .hero-actions-row > .action-buttons .action-btn{
-        width:100%;
-        border-radius:14px;
-      }
-
-      .hero-actions-row > .more-wrap .more-btn{
-        border-radius:14px;
-      }
-    }
-
-    /* ---------------- Tabs ---------------- */
-    .tab-nav{
-      display:flex;gap:4px;
-      background:var(--card);border:1px solid var(--border);
-      padding:6px;border-radius:14px;box-shadow:var(--soft-shadow);
-      position:sticky;top:12px;z-index:10;
-    }
-    .tab-btn{
-      flex:1;padding:10px 14px;border-radius:10px;border:none;background:transparent;
-      color:var(--muted);font-weight:700;font-size:13.5px;cursor:pointer;
-      transition:background .15s ease,color .15s ease;
-      font-family:inherit;
-    }
-    .tab-btn.active{background:var(--accent);color:#fff;}
-    .tab-btn:hover:not(.active){background:var(--white-btn-bg);color:var(--text);}
-
-    .tab-panel{display:none;animation:fadeIn .18s ease;}
-    .tab-panel.active{display:block;}
-    @keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
-
-    .panel-card{
-      background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0));
-      background-color:var(--card);
-      border:1px solid var(--border);border-radius:18px;padding:22px;box-shadow:var(--soft-shadow);
-    }
-    .panel-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;}
-    .panel-title h3{margin:0;font-size:16px;letter-spacing:-0.01em;}
-
-    /* Overview */
-    .feature-list{display:flex;flex-direction:column;gap:12px;}
-    .feature-item{display:flex;gap:14px;align-items:flex-start;padding:15px;border:1px solid var(--border);border-radius:14px;background:var(--card-2);}
-    .feature-item .f-icon{
-      width:38px;height:38px;border-radius:11px;flex:0 0 auto;
-      background:rgba(107,33,168,0.14);color:var(--accent);
-      display:flex;align-items:center;justify-content:center;
-    }
-    .feature-item .f-icon svg{width:19px;height:19px;}
-    .feature-item strong{display:block;font-size:14.5px;margin-bottom:4px;}
-
-    /* Roles grid */
-    .role-grid{display:flex;flex-direction:column;gap:12px;}
-    .role-item{
-      display:flex;gap:12px;align-items:center;padding:14px;
-      border:1px solid var(--border);border-radius:14px;background:var(--card-2);
-      transition:transform .15s ease,border-color .15s ease;
-    }
-    .role-item:hover{transform:translateY(-2px);border-color:var(--border-strong);}
-    .role-item img{width:34px;height:34px;object-fit:cover;border-radius:9px;flex:0 0 auto;background:rgba(255,255,255,0.04);}
-    .role-item strong{font-size:14px;display:block;color:var(--text);}
-    .role-item .subtle{margin-top:2px;}
-
-    .post-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
-    .post-filter{
-      padding:8px 12px;border-radius:10px;border:1px solid var(--border);
-      background:var(--white-btn-bg);color:var(--muted);font:inherit;font-size:12.5px;
-      font-weight:700;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease;
-    }
-    .post-filter:hover{background:var(--hover, var(--white-btn-bg));color:var(--text);border-color:var(--border-strong);}
-    .post-filter.active{background:var(--accent);border-color:var(--accent);color:#fff;}
-    .profile-posts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
-    .profile-post-card{
-      min-width:0;background:var(--card-2);border:1px solid var(--border);
-      border-left:3px solid var(--accent);border-radius:14px;padding:16px;
-      cursor:pointer;display:flex;flex-direction:column;gap:11px;box-shadow:var(--soft-shadow);
-      transition:transform .15s ease,border-color .15s ease;
-    }
-    .profile-post-card:hover{transform:translateY(-3px);border-color:var(--accent);}
-    .profile-post-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-    .profile-post-head{display:flex;align-items:center;gap:8px;min-width:0;}
-    .profile-post-author{min-width:0;flex:1;display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-    .profile-post-date{flex:0 0 auto;color:var(--muted);font-size:11px;white-space:nowrap;}
-    .profile-post-text{font-size:14px;line-height:1.55;max-height:110px;overflow:hidden;white-space:pre-wrap;word-break:break-word;}
-    .profile-post-image-wrap{position:relative;border-radius:10px;overflow:hidden;height:160px;background:var(--bg);}
-    .profile-post-image{width:100%;height:100%;object-fit:cover;display:block;}
-    .profile-post-image-dim{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;color:#fff;font-size:23px;font-weight:800;}
-    .profile-post-empty{grid-column:1/-1;padding:28px 8px;color:var(--muted);font-size:13px;text-align:center;}
-
-    @media (max-width:560px){
-      .profile-posts{grid-template-columns:1fr;}
-    }
-
-    #ugc-list{margin-top:2px;}
-
-    #toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);padding:10px 14px;border-radius:10px;font-weight:700;display:none;z-index:99999;color:#fff;box-shadow:var(--soft-shadow);}
-    #toast.purple{background:var(--accent-strong);}
-    #toast.red{background:#c00;}
-    #toast.yellow{background:#e6b800;color:#222;}
-
-    .share-dialog-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.62);display:none;align-items:center;justify-content:center;padding:20px;z-index:99999;}
-    .share-dialog-backdrop.open{display:flex;}
-    .share-dialog{width:min(460px, 100%);background:var(--card);border:1px solid var(--border-strong);border-radius:18px;padding:20px;box-shadow:var(--soft-shadow);color:var(--text);}
-    .share-dialog h3{margin:0 0 8px;font-size:18px;}
-    .share-dialog p{margin:0 0 12px;color:var(--muted);line-height:1.55;font-size:14px;}
-    .share-dialog input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--card-2);color:var(--text);font:inherit;margin-bottom:12px;}
-    .share-dialog-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;}
-    .share-dialog-actions button{padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--white-btn-bg);color:var(--text);font:inherit;font-weight:700;cursor:pointer;}
-    .share-dialog-actions .primary{background:var(--accent);color:#fff;border-color:var(--accent);} 
-  </style>
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
+}
+</style>
 </head>
 <body>
-  <script type="module" src="/dp-topbar.js"></script>
-  <script type="module" src="/dp-rich-components.js"></script>
-  <script src="/dp-diag.js"></script>
-  <script type="module" src="/imageviewer.js"></script>
-  <dp-topbar></dp-topbar>
- 
-  <main class="container" role="main" aria-label="View profile">
+<script type="module" src="/dp-topbar.js"></script>
+<script type="module" src="/dp-rich-components.js"></script>
+<script src="/dp-diag.js"></script>
+<script type="module" src="/imageviewer.js"></script>
+<dp-topbar></dp-topbar>
 
-    <article class="hero">
+<main class="page container" role="main" aria-label="View profile">
+
+  <article class="card hero">
+    <div class="banner-wrap">
       <div id="banner" class="hero-banner" title="Profile banner"></div>
-      <div class="hero-body">
-        <div id="ownerActions" class="owner-actions" hidden></div>
-        <div class="identity-row">
-          <div class="pfp-wrap">
-            <div class="pfp-ring">
-              <div id="profile-pic" class="pfp" title="Profile picture"></div>
-            </div>
-            <div id="pfp-frame" class="pfp-frame"></div>
-          </div>
-
-          <div class="identity-main">
-            <div class="display-name">
-              <div id="display-name">Loading…</div>
-              <div id="verified" class="verified" title="Verified" style="display:none;"></div>
-            </div>
-            <div id="email" class="email"></div>
-          </div>
+      <div id="ownerActions" class="owner-actions" hidden></div>
+    </div>
+    <div class="identity">
+      <div class="pfp-wrap">
+        <div class="pfp-ring"><div id="profile-pic" class="pfp" title="Profile picture"></div></div>
+        <div id="pfp-frame" class="pfp-frame"></div>
+      </div>
+      <div class="id-main">
+        <div class="display-name">
+          <div id="display-name">Loading…</div>
+          <div id="verified" class="verified" title="Verified" style="display:none;"></div>
         </div>
-
-        <div class="stat-strip" id="counters">
-          <div class="stat-item"><span class="v" id="followers-count">0</span><span class="k">Followers</span></div>
-          <div class="stat-item"><span class="v" id="following-count">0</span><span class="k">Following</span></div>
-          <div class="stat-item"><span class="v" id="friends-count">0</span><span class="k">Friends</span></div>
-        </div>
-
-        <div class="bio-block">
-          <span class="section-label">Bio</span>
-          <div id="bio-text">Loading…</div>
-        </div>
-
-        <div class="hero-actions-row" id="interactionArea">
-          <div id="interactionButtons" class="action-buttons">
-            <div style="color:var(--muted)">Loading actions…</div>
-          </div>
-          <div class="action-tools">
-            <button id="shareBtn" class="share-btn" type="button" title="Share profile" aria-label="Share profile">
-              <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#CCCCCC"><path d="M680-80q-50 0-85-35t-35-85q0-6 3-28L282-392q-16 15-37 23.5t-45 8.5q-50 0-85-35t-35-85q0-50 35-85t85-35q24 0 45 8.5t37 23.5l281-164q-2-7-2.5-13.5T560-760q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35q-24 0-45-8.5T598-672L317-508q2 7 2.5 13.5t.5 14.5q0 8-.5 14.5T317-452l281 164q16-15 37-23.5t45-8.5q50 0 85 35t35 85q0 50-35 85t-85 35Zm0-80q17 0 28.5-11.5T720-200q0-17-11.5-28.5T680-240q-17 0-28.5 11.5T640-200q0 17 11.5 28.5T680-160ZM200-440q17 0 28.5-11.5T240-480q0-17-11.5-28.5T200-520q-17 0-28.5 11.5T200-480q0 17 11.5 28.5T200-440Zm508.5-291.5Q720-743 720-760t-11.5-28.5Q697-800 680-800t-28.5 11.5Q640-777 640-760t11.5 28.5Q663-720 680-720t28.5-11.5ZM680-200ZM200-480Zm480-280Z"/></svg>
-            </button>
-            <div class="more-wrap">
-              <button id="moreBtn" class="more-btn" title="More options" aria-haspopup="true" aria-expanded="false">
-                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#CCCCCC"><path d="M480-160q-33 0-56.5-23.5T400-240q0-33 23.5-56.5T480-320q33 0 56.5 23.5T560-240q0 33-23.5 56.5T480-160Zm0-240q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm0-240q-33 0-56.5-23.5T400-720q0-33 23.5-56.5T480-800q33 0 56.5 23.5T560-720q0 33-23.5 56.5T480-640Z"/></svg>
-              </button>
-              <div id="moreMenu" class="more-menu"></div>
-            </div>
-          </div>
+        <div id="email" class="email"></div>
+      </div>
+    <div id="interactionArea" class="act-row">
+      <div id="interactionButtons" class="action-buttons">
+        <div style="color:var(--muted)">Loading actions…</div>
+      </div>
+      <div class="action-tools">
+        <button id="shareBtn" class="share-btn" type="button" title="Share profile" aria-label="Share profile">
+          <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#CCCCCC"><path d="M680-80q-50 0-85-35t-35-85q0-6 3-28L282-392q-16 15-37 23.5t-45 8.5q-50 0-85-35t-35-85q0-50 35-85t85-35q24 0 45 8.5t37 23.5l281-164q-2-7-2.5-13.5T560-760q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35q-24 0-45-8.5T598-672L317-508q2 7 2.5 13.5t.5 14.5q0 8-.5 14.5T317-452l281 164q16-15 37-23.5t45-8.5q50 0 85 35t35 85q0 50-35 85t-85 35Zm0-80q17 0 28.5-11.5T720-200q0-17-11.5-28.5T680-240q-17 0-28.5 11.5T640-200q0 17 11.5 28.5T680-160ZM200-440q17 0 28.5-11.5T240-480q0-17-11.5-28.5T200-520q-17 0-28.5 11.5T200-480q0 17 11.5 28.5T200-440Zm508.5-291.5Q720-743 720-760t-11.5-28.5Q697-800 680-800t-28.5 11.5Q640-777 640-760t11.5 28.5Q663-720 680-720t28.5-11.5ZM680-200ZM200-480Zm480-280Z"/></svg>
+        </button>
+        <div class="more-wrap">
+          <button id="moreBtn" class="more-btn" title="More options" aria-haspopup="true" aria-expanded="false">
+            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#CCCCCC"><path d="M480-160q-33 0-56.5-23.5T400-240q0-33 23.5-56.5T480-320q33 0 56.5 23.5T560-240q0 33-23.5 56.5T480-160Zm0-240q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm0-240q-33 0-56.5-23.5T400-720q0-33 23.5-56.5T480-800q33 0 56.5 23.5T560-720q0 33-23.5 56.5T480-640Z"/></svg>
+          </button>
+          <div id="moreMenu" class="more-menu"></div>
         </div>
       </div>
-    </article>
+    </div>
+    </div>
+    <div class="stats" id="counters">
+      <div class="stat-item"><span class="v" id="followers-count">0</span><span class="k">Followers</span></div>
+      <div class="stat-item"><span class="v" id="following-count">0</span><span class="k">Following</span></div>
+      <div class="stat-item"><span class="v" id="friends-count">0</span><span class="k">Friends</span></div>
+    </div>
+  </article>
 
+  <div id="migrateBanner" class="migrate-banner" role="alert" hidden>
+    <span class="mb-ic" aria-hidden="true"></span>
+    <div class="mb-text"><div class="mb-title" id="mbTitle"></div><div class="mb-desc" id="mbDesc"></div></div>
+    <a id="mbBtn" class="action-btn primary mb-btn" href="/migrate" hidden></a>
+  </div>
+
+  <div class="cols">
+
+  <div class="card tabs-card">
     <nav class="tab-nav" role="tablist">
       <button class="tab-btn active" data-tab="roles" role="tab" aria-selected="true">Roles</button>
       <button class="tab-btn" data-tab="posts" role="tab" aria-selected="false">Posts</button>
@@ -473,7 +321,7 @@
       <div class="panel-card">
         <div class="panel-title">
           <h3>Roles &amp; info</h3>
-          <span class="muted" style="font-size:12px;font-weight:700;">Public badges</span>
+          <span class="muted">Public badges</span>
         </div>
         <div id="rolesList" class="role-grid"></div>
       </div>
@@ -483,7 +331,7 @@
       <div class="panel-card">
         <div class="panel-title">
           <h3>Posts</h3>
-          <span class="muted" id="profile-post-count" style="font-size:12px;font-weight:700;"></span>
+          <span class="muted" id="profile-post-count"></span>
         </div>
         <div class="post-filters" role="group" aria-label="Post filters">
           <button class="post-filter active" type="button" data-post-filter="posts">Posts</button>
@@ -499,18 +347,42 @@
       <div class="panel-card">
         <div class="panel-title">
           <h3>Public creations</h3>
-          <span class="muted" style="font-size:12px;font-weight:700;">Creations</span>
+          <span class="muted">Creations</span>
         </div>
         <div class="subtle" style="margin-bottom:14px;">Recent public creations posted by this user.</div>
         <div id="ugc-list"></div>
       </div>
     </section>
+  </div>
 
-  </main>
+  <aside class="side">
+    <div class="card"><div class="sec bio-block">
+      <span class="section-label">Bio</span>
+      <div id="bio-text">Loading…</div>
+    </div></div>
+    <div class="card"><div class="sec">
+      <span class="section-label" id="badgesTitle">Roles &amp; info</span>
+      <div class="chips" id="badgeChips"></div>
+    </div></div>
+    <div class="card" id="legacyCard" hidden><div class="sec">
+  <span class="section-label" id="legacyLabel">Legacy</span>
+  <button id="legacyBtn" class="action-btn" type="button" style="width:100%"><span id="legacyBtnText">Go to the old UI</span></button>
+</div></div>
+  </aside>
+  </div>
 
-  <div id="toast" role="status" aria-live="polite"></div>
+</main>
 
-  <script>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- ============================================================
+     PASTE YOUR ORIGINAL <script> BLOCK HERE, UNCHANGED
+     (the one starting with "const firebaseConfig = {" and ending
+     with "window.addEventListener('beforeunload', () => clearUnsubscribes());").
+     No edits needed: every ID/class it touches is preserved.
+     ============================================================ -->
+
+<script>
     const firebaseConfig = {
       apiKey: "AIzaSyCAPZF2zwU6z5rhikrIVZ4TVxf1tS5aTbA",
       authDomain: "darkpurpleof-s-website.firebaseapp.com",
@@ -524,7 +396,7 @@
     const db = firebase.firestore();
 
     const SUPPORTED_LANGS = new Set(['en', 'es', 'ja', 'de', 'ru']);
-    const I18N = {"en":{"pageTitle":"Profile","loading":"Loading…","loadingActions":"Loading actions…","followers":"Followers","following":"Following","friends":"Friends","bio":"Bio","rolesTab":"Roles","postsTab":"Posts","creationsTab":"Creations","rolesInfo":"Roles & info","publicBadges":"Public badges","filterPosts":"Posts","filterWall":"Wall","filterPinned":"Pinned posts","filterReposted":"Reposted","publicCreationsTitle":"Public creations","publicCreationsDesc":"Recent public creations posted by this user.","profileBanner":"Profile banner","profilePicture":"Profile picture","verified":"Verified","shareProfile":"Share profile","moreOptions":"More options","editProfile":"Edit Profile","settings":"Settings","sendGift":"Send Gift","chat":"Chat","follow":"Follow","unfollow":"Unfollow","addFriend":"Add Friend","removeFriend":"Remove Friend","acceptFriendRequest":"Accept Friend Request","requestPending":"Request Pending","block":"Block","unblock":"Unblock","report":"Report","loadingPosts":"Loading posts...","loadingPostsLater":"Couldn't load posts. Try again later.","noPostsFound":"No posts found for this filter.","unknownUser":"Unknown user","unknownDate":"Unknown date","userNotFound":"User Not Found","linkCopied":"Link copied","copyFailed":"Copy failed","profileShared":"Profile shared","blockedProfileWarningTitle":"Blocked profile warning","blockedProfileWarningText":"You have blocked {name}. You can still view this profile, but profile actions are disabled until you unblock them.","okay":"Okay","shareDialogTitle":"Share profile","shareDialogText":"Sharing isn't supported by this browser, so copy the link below instead.","copyLink":"Copy link","close":"Close","signInViewMore":"Sign in to view more actions","signInShare":"Sign in to share this profile","signInInteract":"Sign in to interact","signInUseActions":"Sign in to use profile actions","giftUnavailable":"Gift system unavailable","userDoesNotExist":"User does not exist","unavailableBecauseUserNotFound":"Unavailable because user was not found","actionUnavailable":"Action unavailable","blockedPermError":"Blocked: insufficient permissions to change block state","dataLoadingError":"Data loading error","failed":"Failed","unfollowed":"Unfollowed","followed":"Following","friendRemoved":"Friend removed","friendRequestAccepted":"Friend request accepted","friendRequestSent":"Friend request sent","userBlocked":"User blocked","userUnblocked":"User unblocked","alreadySentFriendRequest":"You have already sent a friend request","blockedUnfollow":"You have blocked this user. Unblock to follow.","blockedSendRequest":"You have blocked this user. Unblock to send request.","youAreAlreadyFriends":"You are already friends","requestAlreadyPending":"Request already pending","actionFailed":"Action failed","noBioAvailable":"No bio available","noDisplayName":"No Display Name","shareProfileText":"Check out {name}'s profile, visit it at {url}","role_admin_desc":"Official Administrator of the platform, can manage users","role_member_desc":"Normal member of the platform","role_creator_en_desc":"Helped translate the app into English, creator of the app!","role_german_desc":"User who translated the app into German","role_spanish_desc":"User who translated the app into Spanish","role_japanese_desc":"User who translated the app into Japanese","role_russian_desc":"User who translated the app into Russian","role_owner_desc":"The owner of the DarkPurpleOF's website, official account, it's me DarkPurple!","role_tester_desc":"User who tested the app before its official release","role_legacy_desc":"Users registered on the platform prior to December 2024","role_system_desc":"Official system account!","role_elite_desc":"Users whose actions or contributions have been deeply known in the platform","role_feedback_desc":"Users whose contributions or ideas have been added to the app or website","role_verified_desc":"Users who have verified their identity or email, indicating authenticity","role_furry_desc":"Oohh~ you like kissing boys, don't you?","role_unbannable_desc":"Users who can't be banned by moderation tools or the system"},"es":{"pageTitle":"Perfil","loading":"Cargando…","loadingActions":"Cargando acciones…","followers":"Seguidores","following":"Siguiendo","friends":"Amigos","bio":"Bio","rolesTab":"Roles","postsTab":"Publicaciones","creationsTab":"Creaciones","rolesInfo":"Roles e info","publicBadges":"Insignias públicas","filterPosts":"Publicaciones","filterWall":"Muro","filterPinned":"Publicaciones fijadas","filterReposted":"Reposteadas","publicCreationsTitle":"Creaciones públicas","publicCreationsDesc":"Creaciones públicas recientes publicadas por este usuario.","profileBanner":"Banner del perfil","profilePicture":"Foto de perfil","verified":"Verificado","shareProfile":"Compartir perfil","moreOptions":"Más opciones","editProfile":"Editar perfil","settings":"Ajustes","sendGift":"Enviar regalo","chat":"Chat","follow":"Seguir","unfollow":"Dejar de seguir","addFriend":"Agregar amigo","removeFriend":"Eliminar amigo","acceptFriendRequest":"Aceptar solicitud de amistad","requestPending":"Solicitud pendiente","block":"Bloquear","unblock":"Desbloquear","report":"Reportar","loadingPosts":"Cargando publicaciones...","loadingPostsLater":"No se pudieron cargar las publicaciones. Intenta de nuevo más tarde.","noPostsFound":"No se encontraron publicaciones para este filtro.","unknownUser":"Usuario desconocido","unknownDate":"Fecha desconocida","userNotFound":"Usuario no encontrado","linkCopied":"Enlace copiado","copyFailed":"Error al copiar","profileShared":"Perfil compartido","blockedProfileWarningTitle":"Aviso de perfil bloqueado","blockedProfileWarningText":"Has bloqueado a {name}. Aún puedes ver este perfil, pero las acciones del perfil están desactivadas hasta que lo desbloquees.","okay":"Entendido","shareDialogTitle":"Compartir perfil","shareDialogText":"El navegador no admite compartir, así que copia el enlace de abajo.","copyLink":"Copiar enlace","close":"Cerrar","signInViewMore":"Inicia sesión para ver más acciones","signInShare":"Inicia sesión para compartir este perfil","signInInteract":"Inicia sesión para interactuar","signInUseActions":"Inicia sesión para usar acciones del perfil","giftUnavailable":"Sistema de regalos no disponible","userDoesNotExist":"El usuario no existe","unavailableBecauseUserNotFound":"No disponible porque el usuario no fue encontrado","actionUnavailable":"Acción no disponible","blockedPermError":"Bloqueado: permisos insuficientes para cambiar el estado de bloqueo","dataLoadingError":"Error al cargar datos","failed":"Falló","unfollowed":"Dejado de seguir","followed":"Siguiendo","friendRemoved":"Amigo eliminado","friendRequestAccepted":"Solicitud de amistad aceptada","friendRequestSent":"Solicitud de amistad enviada","userBlocked":"Usuario bloqueado","userUnblocked":"Usuario desbloqueado","alreadySentFriendRequest":"Ya enviaste una solicitud de amistad","blockedUnfollow":"Has bloqueado a este usuario. Desbloquéalo para seguir.","blockedSendRequest":"Has bloqueado a este usuario. Desbloquéalo para enviar la solicitud.","youAreAlreadyFriends":"Ya son amigos","requestAlreadyPending":"La solicitud ya está pendiente","actionFailed":"La acción falló","noBioAvailable":"No hay biografía disponible","noDisplayName":"Sin nombre visible","shareProfileText":"Mira el perfil de {name}, visítalo en {url}","role_admin_desc":"Administrador oficial de la plataforma, puede gestionar usuarios","role_member_desc":"Miembro normal de la plataforma","role_creator_en_desc":"Ayudó a traducir la app al inglés, ¡creador de la app!","role_german_desc":"Usuario que tradujo la app al alemán","role_spanish_desc":"Usuario que tradujo la app al español","role_japanese_desc":"Usuario que tradujo la app al japonés","role_russian_desc":"Usuario que tradujo la app al ruso","role_owner_desc":"El dueño del sitio DarkPurpleOF, cuenta oficial, ¡soy yo, DarkPurple!","role_tester_desc":"Usuario que probó la app antes de su lanzamiento oficial","role_legacy_desc":"Usuarios registrados en la plataforma antes de diciembre de 2024","role_system_desc":"¡Cuenta oficial del sistema!","role_elite_desc":"Usuarios cuyas acciones o aportes han sido muy conocidos en la plataforma","role_feedback_desc":"Usuarios cuyas aportaciones o ideas se añadieron a la app o al sitio web","role_verified_desc":"Usuarios que verificaron su identidad o correo, indicando autenticidad","role_furry_desc":"Oohh~ te gusta besar chicos, ¿verdad?","role_unbannable_desc":"Usuarios que no pueden ser baneados por las herramientas de moderación o el sistema"},"ja":{"pageTitle":"プロフィール","loading":"読み込み中…","loadingActions":"操作を読み込み中…","followers":"フォロワー","following":"フォロー中","friends":"友だち","bio":"自己紹介","rolesTab":"役割","postsTab":"投稿","creationsTab":"制作物","rolesInfo":"役割と情報","publicBadges":"公開バッジ","filterPosts":"投稿","filterWall":"ウォール","filterPinned":"固定投稿","filterReposted":"再投稿","publicCreationsTitle":"公開制作物","publicCreationsDesc":"このユーザーが投稿した最近の公開制作物です。","profileBanner":"プロフィールバナー","profilePicture":"プロフィール画像","verified":"認証済み","shareProfile":"プロフィールを共有","moreOptions":"その他の操作","editProfile":"プロフィールを編集","settings":"設定","sendGift":"ギフトを送る","chat":"チャット","follow":"フォロー","unfollow":"フォロー解除","addFriend":"友だち追加","removeFriend":"友だちを削除","acceptFriendRequest":"友だち申請を承認","requestPending":"申請保留中","block":"ブロック","unblock":"ブロック解除","report":"報告","loadingPosts":"投稿を読み込み中...","loadingPostsLater":"投稿を読み込めませんでした。あとでもう一度お試しください。","noPostsFound":"このフィルターでは投稿が見つかりませんでした。","unknownUser":"不明なユーザー","unknownDate":"不明な日時","userNotFound":"ユーザーが見つかりません","linkCopied":"リンクをコピーしました","copyFailed":"コピーに失敗しました","profileShared":"プロフィールを共有しました","blockedProfileWarningTitle":"ブロック済みプロフィールの警告","blockedProfileWarningText":"{name} をブロックしています。プロフィールは見られますが、解除するまで操作は無効です。","okay":"OK","shareDialogTitle":"プロフィールを共有","shareDialogText":"このブラウザでは共有できないため、下のリンクをコピーしてください。","copyLink":"リンクをコピー","close":"閉じる","signInViewMore":"さらに操作するにはサインインしてください","signInShare":"このプロフィールを共有するにはサインインしてください","signInInteract":"操作するにはサインインしてください","signInUseActions":"プロフィール操作を使うにはサインインしてください","giftUnavailable":"ギフト機能は利用できません","userDoesNotExist":"ユーザーが存在しません","unavailableBecauseUserNotFound":"ユーザーが見つからないため利用できません","actionUnavailable":"操作を利用できません","blockedPermError":"ブロック状態を変更する権限がありません","dataLoadingError":"データ読み込みエラー","failed":"失敗しました","unfollowed":"フォロー解除しました","followed":"フォロー中","friendRemoved":"友だちを削除しました","friendRequestAccepted":"友だち申請を承認しました","friendRequestSent":"友だち申請を送信しました","userBlocked":"ユーザーをブロックしました","userUnblocked":"ユーザーのブロックを解除しました","alreadySentFriendRequest":"すでに友だち申請を送っています","blockedUnfollow":"このユーザーをブロックしています。解除するとフォローできます。","blockedSendRequest":"このユーザーをブロックしています。解除すると申請できます。","youAreAlreadyFriends":"すでに友だちです","requestAlreadyPending":"申請はすでに保留中です","actionFailed":"操作に失敗しました","noBioAvailable":"自己紹介はありません","noDisplayName":"表示名なし","shareProfileText":"{name} のプロフィールはこちらです: {url}","role_admin_desc":"プラットフォームの公式管理者。ユーザーを管理できます。","role_member_desc":"通常のメンバーです。","role_creator_en_desc":"英語への翻訳を手伝った人。アプリの作者でもあります！","role_german_desc":"アプリのドイツ語翻訳を担当したユーザー","role_spanish_desc":"アプリのスペイン語翻訳を担当したユーザー","role_japanese_desc":"アプリの日本語翻訳を担当したユーザー","role_russian_desc":"アプリのロシア語翻訳を担当したユーザー","role_owner_desc":"DarkPurpleOF サイトのオーナー。公式アカウントです。DarkPurple は私です！","role_tester_desc":"正式リリース前にアプリをテストしたユーザー","role_legacy_desc":"2024年12月以前に登録したユーザー","role_system_desc":"公式システムアカウント！","role_elite_desc":"行動や貢献がプラットフォームで高く評価されているユーザー","role_feedback_desc":"アプリやサイトに反映された提案や貢献をしたユーザー","role_verified_desc":"身元またはメールを確認し、真正性が示されているユーザー","role_furry_desc":"おやおや、男の子にキスするのが好きなんだね？","role_unbannable_desc":"モデレーションやシステムでBANできないユーザー"},"de":{"pageTitle":"Profil","loading":"Wird geladen…","loadingActions":"Aktionen werden geladen…","followers":"Follower","following":"Folgend","friends":"Freunde","bio":"Bio","rolesTab":"Rollen","postsTab":"Beiträge","creationsTab":"Erstellungen","rolesInfo":"Rollen & Info","publicBadges":"Öffentliche Abzeichen","filterPosts":"Beiträge","filterWall":"Wand","filterPinned":"Angeheftete Beiträge","filterReposted":"Weitergeleitet","publicCreationsTitle":"Öffentliche Erstellungen","publicCreationsDesc":"Kürzliche öffentliche Erstellungen dieses Nutzers.","profileBanner":"Profilbanner","profilePicture":"Profilbild","verified":"Verifiziert","shareProfile":"Profil teilen","moreOptions":"Weitere Optionen","editProfile":"Profil bearbeiten","settings":"Einstellungen","sendGift":"Geschenk senden","chat":"Chat","follow":"Folgen","unfollow":"Nicht mehr folgen","addFriend":"Freund hinzufügen","removeFriend":"Freund entfernen","acceptFriendRequest":"Freundschaftsanfrage annehmen","requestPending":"Anfrage ausstehend","block":"Blockieren","unblock":"Entsperren","report":"Melden","loadingPosts":"Beiträge werden geladen...","loadingPostsLater":"Beiträge konnten nicht geladen werden. Bitte später erneut versuchen.","noPostsFound":"Für diesen Filter wurden keine Beiträge gefunden.","unknownUser":"Unbekannter Nutzer","unknownDate":"Unbekanntes Datum","userNotFound":"Nutzer nicht gefunden","linkCopied":"Link kopiert","copyFailed":"Kopieren fehlgeschlagen","profileShared":"Profil geteilt","blockedProfileWarningTitle":"Warnung für blockiertes Profil","blockedProfileWarningText":"Du hast {name} blockiert. Du kannst dieses Profil weiterhin ansehen, aber Profilaktionen sind deaktiviert, bis du die Blockierung aufhebst.","okay":"Okay","shareDialogTitle":"Profil teilen","shareDialogText":"Teilen wird von diesem Browser nicht unterstützt. Kopiere stattdessen den Link unten.","copyLink":"Link kopieren","close":"Schließen","signInViewMore":"Zum Anzeigen weiterer Aktionen anmelden","signInShare":"Zum Teilen dieses Profils anmelden","signInInteract":"Zum Interagieren anmelden","signInUseActions":"Zum Verwenden der Profilaktionen anmelden","giftUnavailable":"Geschenk-System nicht verfügbar","userDoesNotExist":"Nutzer existiert nicht","unavailableBecauseUserNotFound":"Nicht verfügbar, weil der Nutzer nicht gefunden wurde","actionUnavailable":"Aktion nicht verfügbar","blockedPermError":"Blockiert: unzureichende Berechtigungen zum Ändern des Blockierungsstatus","dataLoadingError":"Fehler beim Laden der Daten","failed":"Fehlgeschlagen","unfollowed":"Entfolgt","followed":"Folgt","friendRemoved":"Freund entfernt","friendRequestAccepted":"Freundschaftsanfrage angenommen","friendRequestSent":"Freundschaftsanfrage gesendet","userBlocked":"Nutzer blockiert","userUnblocked":"Nutzer entsperrt","alreadySentFriendRequest":"Du hast bereits eine Freundschaftsanfrage gesendet","blockedUnfollow":"Du hast diesen Nutzer blockiert. Entsperren, um ihm zu folgen.","blockedSendRequest":"Du hast diesen Nutzer blockiert. Entsperren, um eine Anfrage zu senden.","youAreAlreadyFriends":"Ihr seid bereits befreundet","requestAlreadyPending":"Anfrage ist bereits ausstehend","actionFailed":"Aktion fehlgeschlagen","noBioAvailable":"Keine Bio verfügbar","noDisplayName":"Kein Anzeigename","shareProfileText":"Schau dir das Profil von {name} an: {url}","role_admin_desc":"Offizieller Administrator der Plattform, kann Nutzer verwalten","role_member_desc":"Normales Mitglied der Plattform","role_creator_en_desc":"Hat geholfen, die App ins Englische zu übersetzen, Ersteller der App!","role_german_desc":"Nutzer, der die App ins Deutsche übersetzt hat","role_spanish_desc":"Nutzer, der die App ins Spanische übersetzt hat","role_japanese_desc":"Nutzer, der die App ins Japanische übersetzt hat","role_russian_desc":"Nutzer, der die App ins Russische übersetzt hat","role_owner_desc":"Der Besitzer der DarkPurpleOF-Website, offizieller Account, das bin ich, DarkPurple!","role_tester_desc":"Nutzer, der die App vor der offiziellen Veröffentlichung getestet hat","role_legacy_desc":"Nutzer, die sich vor Dezember 2024 registriert haben","role_system_desc":"Offizieller System-Account!","role_elite_desc":"Nutzer, deren Aktionen oder Beiträge in der Plattform stark bekannt sind","role_feedback_desc":"Nutzer, deren Beiträge oder Ideen in App oder Website eingeflossen sind","role_verified_desc":"Nutzer, die ihre Identität oder E-Mail bestätigt haben, was Authentizität zeigt","role_furry_desc":"Oohh~ du küsst also gern Jungs, nicht wahr?","role_unbannable_desc":"Nutzer, die von Moderation oder dem System nicht gesperrt werden können"},"ru":{"pageTitle":"Профиль","loading":"Загрузка…","loadingActions":"Загрузка действий…","followers":"Подписчики","following":"Подписки","friends":"Друзья","bio":"Био","rolesTab":"Роли","postsTab":"Публикации","creationsTab":"Создания","rolesInfo":"Роли и информация","publicBadges":"Публичные значки","filterPosts":"Публикации","filterWall":"Стена","filterPinned":"Закреплённые публикации","filterReposted":"Репосты","publicCreationsTitle":"Публичные создания","publicCreationsDesc":"Недавние публичные создания, опубликованные этим пользователем.","profileBanner":"Баннер профиля","profilePicture":"Фото профиля","verified":"Подтверждено","shareProfile":"Поделиться профилем","moreOptions":"Ещё","editProfile":"Редактировать профиль","settings":"Настройки","sendGift":"Отправить подарок","chat":"Чат","follow":"Подписаться","unfollow":"Отписаться","addFriend":"Добавить в друзья","removeFriend":"Удалить из друзей","acceptFriendRequest":"Принять заявку в друзья","requestPending":"Заявка в ожидании","block":"Заблокировать","unblock":"Разблокировать","report":"Пожаловаться","loadingPosts":"Загрузка публикаций...","loadingPostsLater":"Не удалось загрузить публикации. Попробуйте позже.","noPostsFound":"Для этого фильтра публикации не найдены.","unknownUser":"Неизвестный пользователь","unknownDate":"Неизвестная дата","userNotFound":"Пользователь не найден","linkCopied":"Ссылка скопирована","copyFailed":"Не удалось скопировать","profileShared":"Профиль отправлен","blockedProfileWarningTitle":"Профиль в блокировке","blockedProfileWarningText":"Вы заблокировали {name}. Профиль всё ещё можно просматривать, но действия с профилем отключены, пока вы не снимете блокировку.","okay":"ОК","shareDialogTitle":"Поделиться профилем","shareDialogText":"Этот браузер не поддерживает отправку, поэтому скопируйте ссылку ниже.","copyLink":"Скопировать ссылку","close":"Закрыть","signInViewMore":"Войдите, чтобы увидеть больше действий","signInShare":"Войдите, чтобы поделиться этим профилем","signInInteract":"Войдите, чтобы взаимодействовать","signInUseActions":"Войдите, чтобы использовать действия профиля","giftUnavailable":"Система подарков недоступна","userDoesNotExist":"Пользователь не существует","unavailableBecauseUserNotFound":"Недоступно, потому что пользователь не найден","actionUnavailable":"Действие недоступно","blockedPermError":"Блокировка: недостаточно прав для изменения состояния блокировки","dataLoadingError":"Ошибка загрузки данных","failed":"Ошибка","unfollowed":"Отписка выполнена","followed":"Подписка выполнена","friendRemoved":"Друг удалён","friendRequestAccepted":"Заявка в друзья принята","friendRequestSent":"Заявка в друзья отправлена","userBlocked":"Пользователь заблокирован","userUnblocked":"Блокировка пользователя снята","alreadySentFriendRequest":"Вы уже отправили заявку в друзья","blockedUnfollow":"Вы заблокировали этого пользователя. Разблокируйте, чтобы подписаться.","blockedSendRequest":"Вы заблокировали этого пользователя. Разблокируйте, чтобы отправить заявку.","youAreAlreadyFriends":"Вы уже друзья","requestAlreadyPending":"Заявка уже ожидает ответа","actionFailed":"Действие не удалось","noBioAvailable":"Био отсутствует","noDisplayName":"Без отображаемого имени","shareProfileText":"Посмотрите профиль {name}: {url}","role_admin_desc":"Официальный администратор платформы, может управлять пользователями","role_member_desc":"Обычный участник платформы","role_creator_en_desc":"Помогал переводить приложение на английский, создатель приложения!","role_german_desc":"Пользователь, переведший приложение на немецкий","role_spanish_desc":"Пользователь, переведший приложение на испанский","role_japanese_desc":"Пользователь, переведший приложение на японский","role_russian_desc":"Пользователь, переведший приложение на русский","role_owner_desc":"Владелец сайта DarkPurpleOF, официальный аккаунт, это я, DarkPurple!","role_tester_desc":"Пользователь, тестировавший приложение до официального релиза","role_legacy_desc":"Пользователи, зарегистрированные до декабря 2024 года","role_system_desc":"Официальный системный аккаунт!","role_elite_desc":"Пользователи, чьи действия или вклад широко известны на платформе","role_feedback_desc":"Пользователи, чьи идеи или вклад были добавлены в приложение или на сайт","role_verified_desc":"Пользователи, подтвердившие свою личность или email, что подтверждает подлинность","role_furry_desc":"Ооо~ тебе нравится целовать парней, да?","role_unbannable_desc":"Пользователей нельзя заблокировать инструментами модерации или системой"}};
+    const I18N = {"en":{"pageTitle":"Profile","loading":"Loading…","loadingActions":"Loading actions…","followers":"Followers","following":"Following","friends":"Friends","bio":"Bio","rolesTab":"Roles","postsTab":"Posts","creationsTab":"Creations","rolesInfo":"Roles & info","publicBadges":"Public badges","filterPosts":"Posts","filterWall":"Wall","filterPinned":"Pinned posts","filterReposted":"Reposted","publicCreationsTitle":"Public creations","publicCreationsDesc":"Recent public creations posted by this user.","profileBanner":"Profile banner","profilePicture":"Profile picture","verified":"Verified","shareProfile":"Share profile","moreOptions":"More options","editProfile":"Edit Profile","settings":"Settings","sendGift":"Send Gift","chat":"Chat","follow":"Follow","unfollow":"Unfollow","addFriend":"Add Friend","removeFriend":"Remove Friend","acceptFriendRequest":"Accept Friend Request","requestPending":"Request Pending","block":"Block","unblock":"Unblock","report":"Report","loadingPosts":"Loading posts...","loadingPostsLater":"Couldn't load posts. Try again later.","noPostsFound":"No posts found for this filter.","unknownUser":"Unknown user","unknownDate":"Unknown date","userNotFound":"User Not Found","linkCopied":"Link copied","copyFailed":"Copy failed","profileShared":"Profile shared","blockedProfileWarningTitle":"Blocked profile warning","blockedProfileWarningText":"You have blocked {name}. You can still view this profile, but profile actions are disabled until you unblock them.","okay":"Okay","shareDialogTitle":"Share profile","shareDialogText":"Sharing isn't supported by this browser, so copy the link below instead.","copyLink":"Copy link","close":"Close","signInViewMore":"Sign in to view more actions","signInShare":"Sign in to share this profile","signInInteract":"Sign in to interact","signInUseActions":"Sign in to use profile actions","giftUnavailable":"Gift system unavailable","userDoesNotExist":"User does not exist","unavailableBecauseUserNotFound":"Unavailable because user was not found","actionUnavailable":"Action unavailable","blockedPermError":"Blocked: insufficient permissions to change block state","dataLoadingError":"Data loading error","failed":"Failed","unfollowed":"Unfollowed","followed":"Following","friendRemoved":"Friend removed","friendRequestAccepted":"Friend request accepted","friendRequestSent":"Friend request sent","userBlocked":"User blocked","userUnblocked":"User unblocked","alreadySentFriendRequest":"You have already sent a friend request","blockedUnfollow":"You have blocked this user. Unblock to follow.","blockedSendRequest":"You have blocked this user. Unblock to send request.","youAreAlreadyFriends":"You are already friends","requestAlreadyPending":"Request already pending","actionFailed":"Action failed","noBioAvailable":"No bio available","noDisplayName":"No Display Name","shareProfileText":"Check out {name}'s profile, visit it at {url}","role_admin_desc":"Official Administrator of the platform, can manage users","role_member_desc":"Normal member of the platform","role_creator_en_desc":"Helped translate the app into English, creator of the app!","role_german_desc":"User who translated the app into German","role_spanish_desc":"User who translated the app into Spanish","role_japanese_desc":"User who translated the app into Japanese","role_russian_desc":"User who translated the app into Russian","role_owner_desc":"The owner of the DarkPurpleOF's website, official account, it's me DarkPurple!","role_tester_desc":"User who tested the app before its official release","role_legacy_desc":"Users registered on the platform prior to December 2024","role_system_desc":"Official system account!","role_elite_desc":"Users whose actions or contributions have been deeply known in the platform","role_feedback_desc":"Users whose contributions or ideas have been added to the app or website","role_verified_desc":"Users who have verified their identity or email, indicating authenticity","role_furry_desc":"Oohh~ you like kissing boys, don't you?","role_unbannable_desc":"Users who can't be banned by moderation tools or the system"},"es":{"pageTitle":"Perfil","loading":"Cargando…","loadingActions":"Cargando acciones…","followers":"Seguidores","following":"Siguiendo","friends":"Amigos","bio":"Bio","rolesTab":"Roles","postsTab":"Publicaciones","creationsTab":"Creaciones","rolesInfo":"Roles e info","publicBadges":"Insignias públicas","filterPosts":"Publicaciones","filterWall":"Muro","filterPinned":"Publicaciones fijadas","filterReposted":"Reposteadas","publicCreationsTitle":"Creaciones públicas","publicCreationsDesc":"Creaciones públicas recientes publicadas por este usuario.","profileBanner":"Banner del perfil","profilePicture":"Foto de perfil","verified":"Verificado","shareProfile":"Compartir perfil","moreOptions":"Más opciones","editProfile":"Editar perfil","settings":"Ajustes","sendGift":"Enviar regalo","chat":"Chat","follow":"Seguir","unfollow":"Dejar de seguir","addFriend":"Agregar amigo","removeFriend":"Eliminar amigo","acceptFriendRequest":"Aceptar solicitud de amistad","requestPending":"Solicitud pendiente","block":"Bloquear","unblock":"Desbloquear","report":"Reportar","loadingPosts":"Cargando publicaciones...","loadingPostsLater":"No se pudieron cargar las publicaciones. Intenta de nuevo más tarde.","noPostsFound":"No se encontraron publicaciones para este filtro.","unknownUser":"Usuario desconocido","unknownDate":"Fecha desconocida","userNotFound":"Usuario no encontrado","linkCopied":"Enlace copiado","copyFailed":"Error al copiar","profileShared":"Perfil compartido","blockedProfileWarningTitle":"Aviso de perfil bloqueado","blockedProfileWarningText":"Has bloqueado a {name}. Aún puedes ver este perfil, pero las acciones del perfil están desactivadas hasta que lo desbloquees.","okay":"Entendido","shareDialogTitle":"Compartir perfil","shareDialogText":"El navegador no admite compartir, así que copia el enlace de abajo.","copyLink":"Copiar enlace","close":"Cerrar","signInViewMore":"Inicia sesión para ver más acciones","signInShare":"Inicia sesión para compartir este perfil","signInInteract":"Inicia sesión para interactuar","signInUseActions":"Inicia sesión para usar acciones del perfil","giftUnavailable":"Sistema de regalos no disponible","userDoesNotExist":"El usuario no existe","unavailableBecauseUserNotFound":"No disponible porque el usuario no fue encontrado","actionUnavailable":"Acción no disponible","blockedPermError":"Bloqueado: permisos insuficientes para cambiar el estado de bloqueo","dataLoadingError":"Error al cargar datos","failed":"Falló","unfollowed":"Dejado de seguir","followed":"Siguiendo","friendRemoved":"Amigo eliminado","friendRequestAccepted":"Solicitud de amistad aceptada","friendRequestSent":"Solicitud de amistad enviada","userBlocked":"Usuario bloqueado","userUnblocked":"Usuario desbloqueado","alreadySentFriendRequest":"Ya enviaste una solicitud de amistad","blockedUnfollow":"Has bloqueado a este usuario. Desbloquéalo para seguir.","blockedSendRequest":"Has bloqueado a este usuario. Desbloquéalo para enviar la solicitud.","youAreAlreadyFriends":"Ya son amigos","requestAlreadyPending":"La solicitud ya está pendiente","actionFailed":"La acción falló","noBioAvailable":"No hay biografía disponible","noDisplayName":"Sin nombre visible","shareProfileText":"Mira el perfil de {name}, visítalo en {url}","role_admin_desc":"Administrador oficial de la plataforma, puede gestionar usuarios","role_member_desc":"Miembro normal de la plataforma","role_creator_en_desc":"Ayudó a traducir la app al inglés, ¡creador de la app!","role_german_desc":"Usuario que tradujo la app al alemán","role_spanish_desc":"Usuario que tradujo la app al español","role_japanese_desc":"Usuario que tradujo la app al japonés","role_russian_desc":"Usuario que tradujo la app al ruso","role_owner_desc":"El dueño del sitio DarkPurpleOF, cuenta oficial, ¡soy yo, DarkPurple!","role_tester_desc":"Usuario que probó la app antes de su lanzamiento oficial","role_legacy_desc":"Usuarios registrados en la plataforma antes de diciembre de 2024","role_system_desc":"¡Cuenta oficial del sistema!","role_elite_desc":"Usuarios cuyas acciones o aportes han sido muy conocidos en la plataforma","role_feedback_desc":"Usuarios cuyas aportaciones o ideas se añadieron a la app o al sitio web","role_verified_desc":"Usuarios que verificaron su identidad o correo, indicando autenticidad","role_furry_desc":"Oohh~ te gusta besar chicos, ¿verdad?","role_unbannable_desc":"Usuarios que no pueden ser baneados por las herramientas de moderación o el sistema"},"ja":{"pageTitle":"プロフィール","loading":"読み込み中…","loadingActions":"操作を読み込み中…","followers":"フォロワー","following":"フォロー中","friends":"友だち","bio":"自己紹介","rolesTab":"役割","postsTab":"投稿","creationsTab":"制作物","rolesInfo":"役割と情報","publicBadges":"公開バッジ","filterPosts":"投稿","filterWall":"ウォール","filterPinned":"固定投稿","filterReposted":"再投稿","publicCreationsTitle":"公開制作物","publicCreationsDesc":"このユーザーが投稿した最近の公開制作物です。","profileBanner":"プロフィールバナー","profilePicture":"プロフィール画像","verified":"認証済み","shareProfile":"プロフィールを共有","moreOptions":"その他の操作","editProfile":"プロフィールを編集","settings":"設定","sendGift":"ギフトを送る","chat":"チャット","follow":"フォロー","unfollow":"フォロー解除","addFriend":"友だち追加","removeFriend":"友だちを削除","acceptFriendRequest":"友だち申請を承認","requestPending":"申請保留中","block":"ブロック","unblock":"ブロック解除","report":"報告","loadingPosts":"投稿を読み込み中...","loadingPostsLater":"投稿を読み込めませんでした。あとでもう一度お試しください。","noPostsFound":"このフィルターでは投稿が見つかりませんでした。","unknownUser":"不明なユーザー","unknownDate":"不明な日時","userNotFound":"ユーザーが見つかりません","linkCopied":"リンクをコピーしました","copyFailed":"コピーに失敗しました","profileShared":"プロフィールを共有しました","blockedProfileWarningTitle":"ブロック済みプロフィールの警告","blockedProfileWarningText":"{name} をブロックしています。プロフィールは見られますが、解除するまで操作は無効です。","okay":"OK","shareDialogTitle":"プロフィールを共有","shareDialogText":"このブラウザでは共有できないため、下のリンクをコピーしてください。","copyLink":"リンクをコピー","close":"閉じる","signInViewMore":"さらに操作するにはサインインしてください","signInShare":"このプロフィールを共有するにはサインインしてください","signInInteract":"操作するにはサインインしてください","signInUseActions":"プロフィール操作を使うにはサインインしてください","giftUnavailable":"ギフト機能は利用できません","userDoesNotExist":"ユーザーが存在しません","unavailableBecauseUserNotFound":"ユーザーが見つからないため利用できません","actionUnavailable":"操作を利用できません","blockedPermError":"ブロック状態を変更する権限がありません","dataLoadingError":"データ読み込みエラー","failed":"失敗しました","unfollowed":"フォロー解除しました","followed":"フォロー中","friendRemoved":"友だちを削除しました","friendRequestAccepted":"友だち申請を承認しました","friendRequestSent":"友だち申請を送信しました","userBlocked":"ユーザーをブロックしました","userUnblocked":"ユーザーのブロックを解除しました","alreadySentFriendRequest":"すでに友だち申請を送っています","blockedUnfollow":"このユーザーをブロックしています。解除するとフォローできます。","blockedSendRequest":"このユーザーをブロックしています。解除すると申請できます。","youAreAlreadyFriends":"すでに友だちです","requestAlreadyPending":"申請はすでに保留中です","actionFailed":"操作に失敗しました","noBioAvailable":"自己紹介はありません","noDisplayName":"表示名なし","shareProfileText":"{name} のプロフィールはこちらです: {url}","role_admin_desc":"プラットフォームの公式管理者。ユーザーを管理できます。","role_member_desc":"通常のメンバーです。","role_creator_en_desc":"英語への翻訳を手伝った人。アプリの作者でもあります！","role_german_desc":"アプリのドイツ語翻訳を担当したユーザー","role_spanish_desc":"アプリのスペイン語翻訳を担当したユーザー","role_japanese_desc":"アプリの日本語翻訳を担当したユーザー","role_russian_desc":"アプリのロシア語翻訳を担当したユーザー","role_owner_desc":"DarkPurpleOF サイトのオーナー。公式アカウントです。DarkPurple は私です！","role_tester_desc":"正式リリース前にアプリをテストしたユーザー","role_legacy_desc":"2024年12月以前に登録したユーザー","role_system_desc":"公式システムアカウント！","role_elite_desc":"行動や貢献がプラットフォームで高く評価されているユーザー","role_feedback_desc":"アプリやサイトに反映された提案や貢献をしたユーザー","role_verified_desc":"身元またはメールを確認し、真正性が示されているユーザー","role_furry_desc":"おやおや、男の子にキスするのが好きなんだね？","role_unbannable_desc":"モデレーションやシステムでBANできないユーザー"},"de":{"pageTitle":"Profil","loading":"Wird geladen…","loadingActions":"Aktionen werden geladen…","followers":"Follower","following":"Folgend","friends":"Freunde","bio":"Bio","rolesTab":"Rollen","postsTab":"Beiträge","creationsTab":"Erstellungen","rolesInfo":"Rollen & Info","publicBadges":"Öffentliche Abzeichen","filterPosts":"Beiträge","filterWall":"Wand","filterPinned":"Angeheftete Beiträge","filterReposted":"Weitergeleitet","publicCreationsTitle":"Öffentliche Erstellungen","publicCreationsDesc":"Kürzliche öffentliche Erstellungen dieses Nutzers.","profileBanner":"Profilbanner","profilePicture":"Profilbild","verified":"Verifiziert","shareProfile":"Profil teilen","moreOptions":"Weitere Optionen","editProfile":"Profil bearbeiten","settings":"Einstellungen","sendGift":"Geschenk senden","chat":"Chat","follow":"Folgen","unfollow":"Nicht mehr folgen","addFriend":"Freund hinzufügen","removeFriend":"Freund entfernen","acceptFriendRequest":"Freundschaftsanfrage annehmen","requestPending":"Anfrage ausstehend","block":"Blockieren","unblock":"Entsperren","report":"Melden","loadingPosts":"Beiträge werden geladen...","loadingPostsLater":"Beiträge konnten nicht geladen werden. Bitte später erneut versuchen.","noPostsFound":"Für diesen Filter wurden keine Beiträge gefunden.","unknownUser":"Unbekannter Nutzer","unknownDate":"Unbekanntes Datum","userNotFound":"Nutzer nicht gefunden","linkCopied":"Link kopiert","copyFailed":"Kopieren fehlgeschlagen","profileShared":"Profil geteilt","blockedProfileWarningTitle":"Warnung für blockiertes Profil","blockedProfileWarningText":"Du hast {name} blockiert. Du kannst dieses Profil weiterhin ansehen, aber Profilaktionen sind deaktiviert, bis du die Blockierung aufhebst.","okay":"Okay","shareDialogTitle":"Profil teilen","shareDialogText":"Teilen wird von diesem Browser nicht unterstützt. Kopiere stattdessen den Link unten.","copyLink":"Link kopieren","close":"Schließen","signInViewMore":"Zum Anzeigen weiterer Aktionen anmelden","signInShare":"Zum Teilen dieses Profils anmelden","signInInteract":"Zum Interagieren anmelden","signInUseActions":"Zum Verwenden der Profilaktionen anmelden","giftUnavailable":"Geschenk-System nicht verfügbar","userDoesNotExist":"Nutzer existiert nicht","unavailableBecauseUserNotFound":"Nicht verfügbar, weil der Nutzer nicht gefunden wurde","actionUnavailable":"Aktion nicht verfügbar","blockedPermError":"Blockiert: unzureichende Berechtigungen zum Ändern des Blockierungsstatus","dataLoadingError":"Fehler beim Laden der Daten","failed":"Fehlgeschlagen","unfollowed":"Entfolgt","followed":"Folgt","friendRemoved":"Freund entfernt","friendRequestAccepted":"Freundschaftsanfrage angenommen","friendRequestSent":"Freundschaftsanfrage gesendet","userBlocked":"Nutzer blockiert","userUnblocked":"Nutzer entsperrt","alreadySentFriendRequest":"Du hast bereits eine Freundschaftsanfrage gesendet","blockedUnfollow":"Du hast diesen Nutzer blockiert. Entsperren, um ihm zu folgen.","blockedSendRequest":"Du hast diesen Nutzer blockiert. Entsperren, um eine Anfrage zu senden.","youAreAlreadyFriends":"Ihr seid bereits befreundet","requestAlreadyPending":"Anfrage ist bereits ausstehend","actionFailed":"Aktion fehlgeschlagen","noBioAvailable":"Keine Bio verfügbar","noDisplayName":"Kein Anzeigename","shareProfileText":"Schau dir das Profil von {name} an: {url}","role_admin_desc":"Offizieller Administrator der Plattform, kann Nutzer verwalten","role_member_desc":"Normales Mitglied der Plattform","role_creator_en_desc":"Hat geholfen, die App ins Englische zu übersetzen, Ersteller der App!","role_german_desc":"Nutzer, der die App ins Deutsche übersetzt hat","role_spanish_desc":"Nutzer, der die App ins Spanische übersetzt hat","role_japanese_desc":"Nutzer, der die App ins Japanische übersetzt hat","role_russian_desc":"Nutzer, der die App ins Russische übersetzt hat","role_owner_desc":"Der Besitzer der DarkPurpleOF-Website, offizieller Account, das bin ich, DarkPurple!","role_tester_desc":"Nutzer, der die App vor der offiziellen Veröffentlichung getestet hat","role_legacy_desc":"Nutzer, die sich vor Dezember 2024 registriert haben","role_system_desc":"Offizieller System-Account!","role_elite_desc":"Nutzer, deren Aktionen oder Beiträge in der Plattform stark bekannt sind","role_feedback_desc":"Nutzer, deren Beiträge oder Ideen in der App oder Website eingeflossen sind","role_verified_desc":"Nutzer, die ihre Identität oder E-Mail bestätigt haben, was Authentizität zeigt","role_furry_desc":"Oohh~ du küsst also gern Jungs, nicht wahr?","role_unbannable_desc":"Nutzer, die von Moderation oder dem System nicht gesperrt werden können"},"ru":{"pageTitle":"Профиль","loading":"Загрузка…","loadingActions":"Загрузка действий…","followers":"Подписчики","following":"Подписки","friends":"Друзья","bio":"Био","rolesTab":"Роли","postsTab":"Публикации","creationsTab":"Создания","rolesInfo":"Роли и информация","publicBadges":"Публичные значки","filterPosts":"Публикации","filterWall":"Стена","filterPinned":"Закреплённые публикации","filterReposted":"Репосты","publicCreationsTitle":"Публичные создания","publicCreationsDesc":"Недавние публичные создания, опубликованные этим пользователем.","profileBanner":"Баннер профиля","profilePicture":"Фото профиля","verified":"Подтверждено","shareProfile":"Поделиться профилем","moreOptions":"Ещё","editProfile":"Редактировать профиль","settings":"Настройки","sendGift":"Отправить подарок","chat":"Чат","follow":"Подписаться","unfollow":"Отписаться","addFriend":"Добавить в друзья","removeFriend":"Удалить из друзей","acceptFriendRequest":"Принять заявку в друзья","requestPending":"Заявка в ожидании","block":"Заблокировать","unblock":"Разблокировать","report":"Пожаловаться","loadingPosts":"Загрузка публикаций...","loadingPostsLater":"Не удалось загрузить публикации. Попробуйте позже.","noPostsFound":"Для этого фильтра публикации не найдены.","unknownUser":"Неизвестный пользователь","unknownDate":"Неизвестная дата","userNotFound":"Пользователь не найден","linkCopied":"Ссылка скопирована","copyFailed":"Не удалось скопировать","profileShared":"Профиль отправлен","blockedProfileWarningTitle":"Профиль в блокировке","blockedProfileWarningText":"Вы заблокировали {name}. Профиль всё ещё можно просматривать, но действия с профилем отключены, пока вы не снимете блокировку.","okay":"ОК","shareDialogTitle":"Поделиться профилем","shareDialogText":"Этот браузер не поддерживает отправку, поэтому скопируйте ссылку ниже.","copyLink":"Скопировать ссылку","close":"Закрыть","signInViewMore":"Войдите, чтобы увидеть больше действий","signInShare":"Войдите, чтобы поделиться этим профилем","signInInteract":"Войдите, чтобы взаимодействовать","signInUseActions":"Войдите, чтобы использовать действия профиля","giftUnavailable":"Система подарков недоступна","userDoesNotExist":"Пользователь не существует","unavailableBecauseUserNotFound":"Недоступно, потому что пользователь не найден","actionUnavailable":"Действие недоступно","blockedPermError":"Блокировка: недостаточно прав для изменения состояния блокировки","dataLoadingError":"Ошибка загрузки данных","failed":"Ошибка","unfollowed":"Отписка выполнена","followed":"Подписка выполнена","friendRemoved":"Друг удалён","friendRequestAccepted":"Заявка в друзья принята","friendRequestSent":"Заявка в друзья отправлена","userBlocked":"Пользователь заблокирован","userUnblocked":"Блокировка пользователя снята","alreadySentFriendRequest":"Вы уже отправили заявку в друзья","blockedUnfollow":"Вы заблокировали этого пользователя. Разблокируйте, чтобы подписаться.","blockedSendRequest":"Вы заблокировали этого пользователя. Разблокируйте, чтобы отправить заявку.","youAreAlreadyFriends":"Вы уже друзья","requestAlreadyPending":"Заявка уже ожидает ответа","actionFailed":"Действие не удалось","noBioAvailable":"Био отсутствует","noDisplayName":"Без отображаемого имени","shareProfileText":"Посмотрите профиль {name}: {url}","role_admin_desc":"Официальный администратор платформы, может управлять пользователями","role_member_desc":"Обычный участник платформы","role_creator_en_desc":"Помогал переводить приложение на английский, создатель приложения!","role_german_desc":"Пользователь, переведший приложение на немецкий","role_spanish_desc":"Пользователь, переведший приложение на испанский","role_japanese_desc":"Пользователь, переведший приложение на японский","role_russian_desc":"Пользователь, переведший приложение на русский","role_owner_desc":"Владелец сайта DarkPurpleOF, официальный аккаунт, это я, DarkPurple!","role_tester_desc":"Пользователь, тестировавший приложение до официального релиза","role_legacy_desc":"Пользователи, зарегистрированные до декабря 2024 года","role_system_desc":"Официальный системный аккаунт!","role_elite_desc":"Пользователи, чьи действия или вклад широко известны на платформе","role_feedback_desc":"Пользователи, чьи идеи или вклад были добавлены в приложение или на сайт","role_verified_desc":"Пользователи, подтвердившие свою личность или email, что подтверждает подлинность","role_furry_desc":"Ооо~ тебе нравится целовать парней, да?","role_unbannable_desc":"Пользователей нельзя заблокировать инструментами модерации или системой"}};
 
     let currentLang = 'en';
 
@@ -644,22 +516,42 @@
     }
 
     const roleMap = {
-      "Administrator": { icon: "/assets/ic_admin.webp", descKey: "role_admin_desc" },
-      "Member": { icon: "/assets/ic_member.webp", descKey: "role_member_desc" },
-      "(Creator) English": { icon: "/assets/us.png", descKey: "role_creator_en_desc" },
-      "German helper": { icon: "/assets/de.png", descKey: "role_german_desc" },
-      "Spanish Helper": { icon: "/assets/es.png", descKey: "role_spanish_desc" },
-      "Japanese Helper": { icon: "/assets/jp.png", descKey: "role_japanese_desc" },
-      "Russian Helper": { icon: "/assets/ru.png", descKey: "role_russian_desc" },
-      "Owner": { icon: "/assets/ic_owner.webp", descKey: "role_owner_desc" },
-      "Tester": { icon: "/assets/test.png", descKey: "role_tester_desc" },
-      "Legacy User": { icon: "/assets/legacy.png", descKey: "role_legacy_desc" },
-      "System": { icon: "/assets/ic_system.webp", descKey: "role_system_desc" },
-      "Elite User": { icon: "/assets/elite.png", descKey: "role_elite_desc" },
-      "Feedback Contributor": { icon: "/assets/feedback.png", descKey: "role_feedback_desc" },
-      "Verified": { icon: "/assets/verified.png", descKey: "role_verified_desc" },
-      "Furry": { icon: "/assets/boykisser.png", descKey: "role_furry_desc" },
-      "Unbannable": { icon: "/assets/ic_unbannable.webp", descKey: "role_unbannable_desc" }
+      "Administrator": { icon: "/assets/ic_admin.webp" },
+      "Member": { icon: "/assets/ic_member.webp" },
+      "(Creator) English": { icon: "/assets/us.png" },
+      "German helper": { icon: "/assets/de.png" },
+      "Spanish Helper": { icon: "/assets/es.png" },
+      "Japanese Helper": { icon: "/assets/jp.png" },
+      "Russian Helper": { icon: "/assets/ru.png" },
+      "Owner": { icon: "/assets/ic_owner.webp" },
+      "Tester": { icon: "/assets/test.png" },
+      "Legacy User": { icon: "/assets/legacy.png" },
+      "System": { icon: "/assets/ic_system.webp" },
+      "Elite User": { icon: "/assets/elite.png" },
+      "Feedback Contributor": { icon: "/assets/feedback.png" },
+      "Verified": { icon: "/assets/verified.png" },
+      "Furry": { icon: "/assets/boykisser.png" },
+      "Unbannable": { icon: "/assets/ic_unbannable.webp" },
+      "JavaScript Expert": { icon: "/assets/ic_js.png" },
+      "Kotlin Expert": { icon: "/assets/ic_kotlin.png" },
+      "Uses Windows": { icon: "/assets/ic_windows.png" },
+      "Uses macOS": { icon: "/assets/ic_macos.png" },
+      "Uses Linux": { icon: "/assets/ic_linux.png" },
+      "Ruby Enthusiast": { icon: "/assets/ic_ruby.png" },
+      "Script Developer": { icon: "/assets/dev_script.png" },
+      "Game Developer/Helper": { icon: "/assets/dev_roblox.png" },
+      "Editor (Roblox)": { icon: "/assets/editor.png" },
+      "IntelliJ Expert": { icon: "/assets/idea.png" },
+      "Rider Developer": { icon: "/assets/rider.png" },
+      "Java Expert": { icon: "/assets/java.png" },
+      "Verified Service": { icon: "/assets/verifiedidentitynew.png" },
+      "Resource Manager": { icon: "/assets/resources.png" },
+      "Amethyst": { icon: "/assets/amethyst.png" },
+      "Whisper": { icon: "/assets/wind.png" },
+      "Early Feature Presenter": { icon: "/assets/news.png" },
+      "macOS Veteran User": { icon: "/assets/macosveteran1.png" },
+      "Preview Bug Hunter": { icon: "/assets/bughunt.png" },
+      "RevokedID": { icon: "/assets/unnamed.png" }
     };
 
     const bannerEl = document.getElementById('banner');
@@ -681,7 +573,7 @@
     const profilePostCountEl = document.getElementById('profile-post-count');
 
     const ICONS = {
-      share: '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#CCCCCC"><path d="M680-80q-50 0-85-35t-35-85q0-6 3-28L282-392q-16 15-37 23.5t-45 8.5q-50 0-85-35t-35-85q0-50 35-85t85-35q24 0 45 8.5t37 23.5l281-164q-2-7-2.5-13.5T560-760q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35q-24 0-45-8.5T598-672L317-508q2 7 2.5 13.5t.5 14.5q0 8-.5 14.5T317-452l281 164q16-15 37-23.5t45-8.5q50 0 85 35t35 85q0 50-35 85t-85 35Zm0-80q17 0 28.5-11.5T720-200q0-17-11.5-28.5T680-240q-17 0-28.5 11.5T640-200q0 17 11.5 28.5T680-160ZM200-440q17 0 28.5-11.5T240-480q0-17-11.5-28.5T200-520q-17 0-28.5 11.5T200-480q0 17 11.5 28.5T200-440Zm508.5-291.5Q720-743 720-760t-11.5-28.5Q697-800 680-800t-28.5 11.5Q640-777 640-760t11.5 28.5Q663-720 680-720t28.5-11.5ZM680-200ZM200-480Zm480-280Z"/></svg>',
+      share: '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" fill="currentColor"><path d="M680-80q-50 0-85-35t-35-85q0-6 3-28L282-392q-16 15-37 23.5t-45 8.5q-50 0-85-35t-35-85q0-50 35-85t85-35q24 0 45 8.5t37 23.5l281-164q-2-7-2.5-13.5T560-760q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35q-24 0-45-8.5T598-672L317-508q2 7 2.5 13.5t.5 14.5q0 8-.5 14.5T317-452l281 164q16-15 37-23.5t45-8.5q50 0 85 35t35 85q0 50-35 85t-85 35Zm0-80q17 0 28.5-11.5T720-200q0-17-11.5-28.5T680-240q-17 0-28.5 11.5T640-200q0 17 11.5 28.5T680-160ZM200-440q17 0 28.5-11.5T240-480q0-17-11.5-28.5T200-520q-17 0-28.5 11.5T200-480q0 17 11.5 28.5T200-440Zm508.5-291.5Q720-743 720-760t-11.5-28.5Q697-800 680-800t-28.5 11.5Q640-777 640-760t11.5 28.5Q663-720 680-720t28.5-11.5ZM680-200ZM200-480Zm480-280Z"/></svg>',
       post: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z"/></svg>',
       gift: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="M160-80v-440H80v-240h208q-5-9-6.5-19t-1.5-21q0-50 35-85t85-35q23 0 43 8.5t37 23.5q17-16 37-24t43-8q50 0 85 35t35 85q0 11-2 20.5t-6 19.5h208v240h-80v440H160Zm371.5-748.5Q520-817 520-800t11.5 28.5Q543-760 560-760t28.5-11.5Q600-783 600-800t-11.5-28.5Q577-840 560-840t-28.5 11.5ZM360-800q0 17 11.5 28.5T400-760q17 0 28.5-11.5T440-800q0-17-11.5-28.5T400-840q-17 0-28.5 11.5T360-800ZM160-680v80h280v-80H160Zm280 520v-360H240v360h200Zm80 0h200v-360H520v360Zm280-440v-80H520v80h280Z"/></svg>',
       chat: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="M240-400h320v-80H240v80Zm0-120h480v-80H240v80Zm0-120h480v-80H240v80ZM80-80v-720q0-33 23.5-56.5T160-880h640q33 0 56.5 23.5T880-800v480q0 33-23.5 56.5T800-240H240L80-80Zm126-240h594v-480H160v525l46-45Zm-46 0v-480 480Z"/></svg>',
@@ -690,7 +582,7 @@
       friend: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
       friendAdd: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="M720-400v-120H600v-80h120v-120h80v120h120v80H800v120h-80ZM247-527q-47-47-47-113t47-113q47-47 113-47t113 47q47 47 47 113t-47 113q-47 47-113 47t-113-47ZM40-160v-112q0-34 17.5-62.5T104-378q62-31 126-46.5T360-440q66 0 130 15.5T616-378q29 15 46.5 43.5T680-272v112H40Zm80-80h480v-32q0-11-5.5-20T580-306q-54-27-109-40.5T360-360q-56 0-111 13.5T140-306q-9 5-14.5 14t-5.5 20v32Zm296.5-343.5Q440-607 440-640t-23.5-56.5Q393-720 360-720t-56.5 23.5Q280-673 280-640t23.5 56.5Q327-560 360-560t56.5-23.5ZM360-640Zm0 400Z"/></svg>',
       friendRemove: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="M640-520v-80h240v80H640Zm-393-7q-47-47-47-113t47-113q47-47 113-47t113 47q47 47 47 113t-47 113q-47 47-113 47t-113-47ZM40-160v-112q0-34 17.5-62.5T104-378q62-31 126-46.5T360-440q66 0 130 15.5T616-378q29 15 46.5 43.5T680-272v112H40Zm80-80h480v-32q0-11-5.5-20T580-306q-54-27-109-40.5T360-360q-56 0-111 13.5T140-306q-9 5-14.5 14t-5.5 20v32Zm296.5-343.5Q440-607 440-640t-23.5-56.5Q393-720 360-720t-56.5 23.5Q280-673 280-640t23.5 56.5Q327-560 360-560t56.5-23.5ZM360-640Zm0 400Z"/></svg>',
-      friendPending: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="m612-292 56-56-148-148v-184h-80v216l172 172ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-400Zm0 320q133 0 226.5-93.5T800-480q0-133-93.5-226.5T480-800q-133 0-226.5 93.5T160-480q0 133 93.5 226.5T480-160Z"/></svg>',
+      friendPending: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="m612-292 56-56-148-148v-184h-80v216l172 172ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-400Zm0 320q133 0  226.5-93.5T800-480q0-133-93.5-226.5T480-800q-133 0-226.5 93.5T160-480q0 133 93.5 226.5T480-160Z"/></svg>',
       friendAccept: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z"/></svg>',
       block: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="M324-111.5Q251-143 197-197t-85.5-127Q80-397 80-480t31.5-156Q143-709 197-763t127-85.5Q397-880 480-880t156 31.5Q709-817 763-763t85.5 127Q880-563 880-480t-31.5 156Q817-251 763-197t-127 85.5Q563-80 480-80t-156-31.5ZM480-160q54 0 104-17.5t92-50.5L228-676q-33 42-50.5 92T160-480q0 134 93 227t227 93Zm252-124q33-42 50.5-92T800-480q0-134-93-227t-227-93q-54 0-104 17.5T284-732l448 448ZM480-480Z"/></svg>',
       report: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="M200-120v-680h360l16 80h224v400H520l-16-80H280v280h-80Zm300-440Zm86 160h134v-240H510l-16-80H280v240h290l16 80Z"/></svg>'
@@ -947,7 +839,7 @@
       if (!email || !db) return {};
       try {
         const snap = await db.collection('user_data').doc(email).get();
-        return snap.exists ? snap.data() || {} : {};
+        return snap.exists ? snap.data() : {};
       } catch (err) {
         console.warn('Failed to load post author data', err);
         return {};
@@ -1066,6 +958,7 @@
         if (roleMap[r]){
           const img = document.createElement('img');
           img.src = roleMap[r].icon;
+          img.addEventListener('error', () => { if (!img.dataset.fallback) { img.dataset.fallback = '1'; img.src = '/assets/default_role.png'; } }, { once: true });
           img.alt = r;
           img.title = `${r} — ${t(roleMap[r].descKey || '')}`;
           el.appendChild(img);
@@ -1666,5 +1559,154 @@
 
     window.addEventListener('beforeunload', () => clearUnsubscribes());
   </script>
+
+<!-- Add-on (after the original script): mirrors role badges into the sidebar chips -->
+<script>
+(function(){
+  const $=id=>document.getElementById(id), rl=$('rolesList');
+  function sync(){
+    const box=$('badgeChips'); box.innerHTML='';
+    rl.querySelectorAll('.role-item').forEach(el=>{
+      const img=el.querySelector('img'), n=el.querySelector('strong'); if(!n) return;
+      const c=document.createElement('span'); c.className='chip';
+      if(img){const i=document.createElement('img'); i.src=img.src; i.alt=''; i.addEventListener('error',()=>{ if(!i.dataset.fallback){i.dataset.fallback = '1'; i.src='/assets/default_role.png';} },{once:true}); c.appendChild(i);}
+      c.appendChild(document.createTextNode(n.textContent)); box.appendChild(c);
+    });
+  }
+  new MutationObserver(sync).observe(rl,{childList:true});
+  const base=applyStaticTranslations;
+  applyStaticTranslations=function(){ base(); $('badgesTitle').textContent=t('rolesInfo'); };
+  sync();
+})();
+</script>
+
+<!-- Migration notice for profiles on old (non Dark Purple) email addresses -->
+<script>
+(function(){
+  Object.assign(I18N.en,{migTitleOther:"This profile will go away soon",migDescOther:"This account uses an old email address. If they don't migrate, this profile will be removed soon.",migTitleSelf:"Your profile will go away soon",migDescSelf:"Your account uses an old email address. If you don't migrate, your profile will be removed soon.",migBtn:"Migrate now"});
+  Object.assign(I18N.es||(I18N.es={}),{migTitleOther:"Este perfil desaparecerá pronto",migDescOther:"Esta cuenta usa una dirección de correo antigua. Si no migra, este perfil se eliminará pronto.",migTitleSelf:"Tu perfil desaparecerá pronto",migDescSelf:"Tu cuenta usa una dirección de correo antigua. Si no migras, tu perfil se eliminará pronto.",migBtn:"Migrar ahora"});
+  Object.assign(I18N.de||(I18N.de={}),{migTitleOther:"Dieses Profil verschwindet bald",migDescOther:"Dieses Konto verwendet eine alte E-Mail-Adresse. Wenn es nicht migriert, wird dieses Profil bald entfernt.",migTitleSelf:"Dein Profil verschwindet bald",migDescSelf:"Dein Konto verwendet eine alte E-Mail-Adresse. Wenn du nicht migrierst, wird dein Profil bald entfernt.",migBtn:"Jetzt migrieren"});
+  Object.assign(I18N.ru||(I18N.ru={}),{migTitleOther:"Этот профиль скоро исчезнет",migDescOther:"Этот аккаунт использует старый адрес электронной почты. Если пользователь не выполнит миграцию, профиль скоро будет удалён.",migTitleSelf:"Ваш профиль скоро исчезнет",migDescSelf:"Ваш аккаунт использует старый адрес электронной почты. Если вы не выполните миграцию, профиль скоро будет удалён.",migBtn:"Мигрировать сейчас"});
+  Object.assign(I18N.ja||(I18N.ja={}),{migTitleOther:"このプロフィールはまもなく削除されます",migDescOther:"このアカウントは古いメールアドレスを使用しています。移行しない場合、このプロフィールはまもなく削除されます。",migTitleSelf:"あなたのプロフィールはまもなく削除されます",migDescSelf:"アカウントは古いメールアドレスを使用しています。移行しない場合、プロフィールはまもなく削除されます。",migBtn:"今すぐ移行"});
+
+  const WARN='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="m40-120 440-760 440 760H40Zm138-80h604L480-720 178-200Zm302-40q17 0 28.5-11.5T520-280q0-17-11.5-28.5T480-320q-17 0-28.5 11.5T440-280q0 17 11.5 28.5T480-240Zm-40-120h80v-200h-80v200Zm40-100Z"/></svg>';
+  const banner=document.getElementById('migrateBanner');
+  banner.querySelector('.mb-ic').innerHTML=WARN;
+  const migrated=e=>/@(users\.)?darkpurpleof\.github\.io$/i.test(String(e||'').trim());
+  function renderMigrationNotice(){
+    const email=viewedEmail;
+    if(!email||migrated(email)){banner.hidden=true;return}
+    const own=!!(currentUser&&currentUser.email&&currentUser.email.toLowerCase()===email.toLowerCase());
+    banner.classList.toggle('self',own);
+    document.getElementById('mbTitle').textContent=t(own?'migTitleSelf':'migTitleOther');
+    document.getElementById('mbDesc').textContent=t(own?'migDescSelf':'migDescOther');
+    const b=document.getElementById('mbBtn');b.hidden=!own;b.textContent=t('migBtn');
+    banner.hidden=false;
+  }
+  const _rib=renderInteractionButtons;
+  renderInteractionButtons=function(){_rib.apply(this,arguments);try{renderMigrationNotice()}catch(e){console.warn(e)}};
+  const _ast=applyStaticTranslations;
+  applyStaticTranslations=function(){_ast.apply(this,arguments);try{renderMigrationNotice()}catch(e){}};
+  renderMigrationNotice();
+})();
+</script>
+<script>
+(function(){
+  Object.assign(I18N.en,{legacyLabel:"Legacy",legacyBtn:"Go to the old UI",legacyTitle:"Old features ahead?",legacyText:"Legacy features are untranslated, broken or delegated, if you wish to continue, do so below",legacyGo:"Continue",legacyCancel:"Cancel"});
+  Object.assign(I18N.es||(I18N.es={}),{legacyLabel:"Legado",legacyBtn:"Ir a la interfaz antigua",legacyTitle:"¿Funciones antiguas a la vista?",legacyText:"Las funciones legacy no están traducidas, están rotas o delegadas. Si deseas continuar, hazlo abajo",legacyGo:"Continuar",legacyCancel:"Cancelar"});
+  Object.assign(I18N.de||(I18N.de={}),{legacyLabel:"Legacy",legacyBtn:"Zur alten Oberfläche",legacyTitle:"Alte Funktionen voraus?",legacyText:"Legacy-Funktionen sind unübersetzt, defekt oder ausgelagert. Wenn du fortfahren möchtest, tu es unten",legacyGo:"Weiter",legacyCancel:"Abbrechen"});
+  Object.assign(I18N.ru||(I18N.ru={}),{legacyLabel:"Наследие",legacyBtn:"Старый интерфейс",legacyTitle:"Впереди старые функции?",legacyText:"Устаревшие функции не переведены, не работают или делегированы. Если хотите продолжить, сделайте это ниже",legacyGo:"Продолжить",legacyCancel:"Отмена"});
+  Object.assign(I18N.ja||(I18N.ja={}),{legacyLabel:"レガシー",legacyBtn:"旧UIへ移動",legacyTitle:"古い機能が待っています",legacyText:"レガシー機能は未翻訳、動作不良、または委任されています。続行する場合は下から進んでください",legacyGo:"続行",legacyCancel:"キャンセル"});
+
+  const card = document.getElementById('legacyCard');
+  const btn = document.getElementById('legacyBtn');
+  const KEY = 'dp-legacy-unlocked';
+
+  function legacyUrl(){
+    const m = /^\/(es|ru|de|ja)(?=\/|$)/.exec(location.pathname);
+    const prefix = m ? m[0] : '';
+    const rest = location.pathname.slice(prefix.length) || '/';
+    return prefix + '/legacy' + rest + location.search + location.hash;
+  }
+
+  function chime(){
+    try {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return;
+      const ctx = new C(), now = ctx.currentTime;
+      [1046.5, 1318.5, 1568, 2093].forEach((f, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain(), t0 = now + i * .09;
+        o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0, t0);
+        g.gain.linearRampToValueAtTime(.18, t0 + .01);
+        g.gain.exponentialRampToValueAtTime(.0001, t0 + .9);
+        o.connect(g).connect(ctx.destination);
+        o.start(t0); o.stop(t0 + .95);
+      });
+      setTimeout(() => ctx.close(), 1600);
+    } catch (e) { console.warn('chime failed', e); }
+  }
+
+  function unlock(silent){
+    if (!card.hidden) return;
+    card.hidden = false;
+    try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+    if (!silent) chime();
+  }
+
+  // warning dialog (reuses the share dialog styles)
+  let backdrop = null;
+  function openWarning(){
+    if (!backdrop) {
+      backdrop = document.createElement('div');
+      backdrop.className = 'share-dialog-backdrop';
+      backdrop.innerHTML = '<div class="share-dialog" role="alertdialog" aria-modal="true" aria-labelledby="legacyDlgTitle"><h3 id="legacyDlgTitle"></h3><p id="legacyDlgText"></p><div class="share-dialog-actions"><button type="button" id="legacyDlgCancel"></button><button type="button" id="legacyDlgGo" class="primary"></button></div></div>';
+      document.body.appendChild(backdrop);
+      const close = () => backdrop.classList.remove('open');
+      backdrop.addEventListener('click', e => { if (e.target === backdrop) close(); });
+      backdrop.querySelector('#legacyDlgCancel').addEventListener('click', close);
+      backdrop.querySelector('#legacyDlgGo').addEventListener('click', () => { window.location.href = legacyUrl(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    }
+    backdrop.querySelector('#legacyDlgTitle').textContent = t('legacyTitle');
+    backdrop.querySelector('#legacyDlgText').textContent = t('legacyText');
+    backdrop.querySelector('#legacyDlgCancel').textContent = t('legacyCancel');
+    backdrop.querySelector('#legacyDlgGo').textContent = t('legacyGo');
+    backdrop.classList.add('open');
+    backdrop.querySelector('#legacyDlgCancel').focus();
+  }
+  btn.addEventListener('click', openWarning);
+
+  // 5x the same key in a row, OR typing a legacy-related word (max 2s between keys) unlocks it
+  const WORDS = [
+    'old','oldui','oldschool','nostalgia','nostalgic','legacy','retro','classic','vintage','throwback','past','ancient',
+    'viejo','antiguo','legado','nostalgico','clasico',
+    'alt','frueher','vergangenheit',
+    'старый','наследие','ностальгия'
+  ];
+  let last = '', count = 0, lastAt = 0, buf = '';
+  document.addEventListener('keydown', e => {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.key === 'Escape') return;
+    const el = e.target || {};
+    if (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName || '')) return;
+    const now = Date.now(), k = String(e.key).toLowerCase(), fresh = now - lastAt < 2000;
+    count = (k === last && fresh) ? count + 1 : 1;
+    buf = ((fresh ? buf : '') + (k.length === 1 ? k : '')).slice(-20);
+    last = k; lastAt = now;
+    if (count >= 5 || WORDS.some(w => buf.endsWith(w))) { count = 0; buf = ''; unlock(false); }
+  });
+
+  // translations
+  const _ast = applyStaticTranslations;
+  applyStaticTranslations = function(){
+    _ast.apply(this, arguments);
+    document.getElementById('legacyLabel').textContent = t('legacyLabel');
+    document.getElementById('legacyBtnText').textContent = t('legacyBtn');
+  };
+  applyStaticTranslations();
+
+  try { if (sessionStorage.getItem(KEY) === '1') unlock(true); } catch (e) {}
+})();
+</script>
 </body>
 </html>

@@ -16,32 +16,30 @@
     *, *::before, *::after { box-sizing: border-box; }
     html, body { width: 100%; min-height: 100%; overflow-x: clip; }
     img { max-width: 100%; display: block; }
+    :focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; }
 
     /* ============================================================
-       MATERIAL 3 TOKENS
-       Color roles generated from seed 0xFF9300FF (see Kotlin theme).
-       Dark scheme is default (:root); body.light overrides it.
-       "Vivid pair" constants are mode-independent by construction:
-       M3's dark *Container role always equals the light On*Container
-       role (and vice-versa), so those never need overriding.
+       TOKENS
+       Same M3 color roles as before (seed 0xFF9300FF), but the shape
+       scale is now square-ish to match the Posts page: 2-3px corners.
+       Only avatars stay round (they use 50%, not a shape token).
        ============================================================ */
     :root{
-      /* Neutral surfaces — Dark scheme */
-      --md-background: #151218;
+      --md-background: #141214;
       --md-on-background: #E8E0E8;
       --md-surface: #151218;
       --md-on-surface: #E8E0E8;
       --md-surface-dim: #151218;
       --md-surface-bright: #3C383E;
       --md-surface-container-lowest: #100D12;
-      --md-surface-container-low: #1E1A20;
+      --md-surface-container-low: #1C191E;
       --md-surface-container: #221E24;
-      --md-surface-container-high: #2C292E;
+      --md-surface-container-high: #2A262C;
       --md-surface-container-highest: #373339;
       --md-surface-variant: #4A454E;
-      --md-on-surface-variant: #CCC4CF;
+      --md-on-surface-variant: #B9B1BC;
       --md-outline: #968E98;
-      --md-outline-variant: #4A454E;
+      --md-outline-variant: #2F2B31;
       --md-inverse-surface: #E8E0E8;
       --md-inverse-on-surface: #332F35;
       --md-scrim: #000000;
@@ -79,31 +77,31 @@
       --error-deep:     #93000A;
       --error-pale:     #FFDAD6;
 
-      /* Shape scale (M3) */
-      --shape-xs: 4px;
-      --shape-sm: 8px;
-      --shape-md: 12px;
-      --shape-lg: 16px;
-      --shape-xl: 28px;
-      --shape-full: 999px;
+      /* Shape scale: square-ish */
+      --shape-xs: 2px;
+      --shape-sm: 2px;
+      --shape-md: 3px;
+      --shape-lg: 3px;
+      --shape-xl: 3px;
+      --shape-full: 3px;
 
-      /* Elevation (M3 shadow tokens) */
-      --elev-1: 0 1px 2px rgba(0,0,0,.30), 0 1px 3px 1px rgba(0,0,0,.15);
-      --elev-2: 0 1px 2px rgba(0,0,0,.30), 0 2px 6px 2px rgba(0,0,0,.15);
-      --elev-3: 0 1px 3px rgba(0,0,0,.30), 0 4px 8px 3px rgba(0,0,0,.15);
+      /* Elevation: flat. Borders do the work; only the toast floats. */
+      --elev-1: none;
+      --elev-2: none;
+      --elev-3: 0 8px 24px rgba(0,0,0,.4);
 
-      /* Type scale (M3) */
-      --type-title-large: 600 22px/28px Inter;
-      --type-title-medium: 600 16px/24px Inter;
+      /* Type scale */
+      --type-title-large: 700 17px/24px Inter;
+      --type-title-medium: 700 16px/24px Inter;
       --type-title-small: 600 14px/20px Inter;
       --type-body-large: 400 16px/24px Inter;
       --type-body-medium: 400 14px/20px Inter;
-      --type-body-small: 400 12px/16px Inter;
+      --type-body-small: 400 12.5px/18px Inter;
       --type-label-large: 600 14px/20px Inter;
       --type-label-medium: 600 12px/16px Inter;
       --type-label-small: 700 11px/16px Inter;
 
-      /* Legacy aliases kept so the rest of the sheet reads naturally */
+      /* Legacy aliases */
       --bg: var(--md-background);
       --panel: var(--md-surface-container-low);
       --card: var(--md-surface-container-low);
@@ -123,24 +121,25 @@
       --community: var(--brand-vivid);
       --community-hover: #9A2CFF;
       --radius: var(--shape-lg);
+      --accent-soft: rgba(147,51,234,.16);
     }
 
     body.light {
-      --md-background: #FFF7FF;
+      --md-background: #F1F3F7;
       --md-on-background: #1E1A20;
       --md-surface: #FFF7FF;
       --md-on-surface: #1E1A20;
       --md-surface-dim: #DFD8DF;
       --md-surface-bright: #FFF7FF;
       --md-surface-container-lowest: #FFFFFF;
-      --md-surface-container-low: #F9F1F9;
+      --md-surface-container-low: #FFFFFF;
       --md-surface-container: #F3EBF3;
-      --md-surface-container-high: #EEE6EE;
+      --md-surface-container-high: #F3F5F8;
       --md-surface-container-highest: #E8E0E8;
       --md-surface-variant: #E9E0EB;
       --md-on-surface-variant: #4A454E;
       --md-outline: #7B757E;
-      --md-outline-variant: #CCC4CF;
+      --md-outline-variant: #DDD6DF;
       --md-inverse-surface: #332F35;
       --md-inverse-on-surface: #F6EEF6;
 
@@ -164,6 +163,7 @@
       --md-on-error: #FFFFFF;
       --md-error-container: #FFDAD6;
       --md-on-error-container: #93000A;
+      --accent-soft: rgba(107,33,168,.1);
     }
 
     body {
@@ -172,11 +172,11 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
       transition: background .25s ease, color .25s ease;
     }
 
-    /* State layer: M3 interactive elements overlay their own "on" color
-       (currentColor) at low opacity on hover/press rather than changing hue. */
+    /* State layer: overlays currentColor at low opacity on hover/press */
     .m3-state { position: relative; isolation: isolate; }
     .m3-state::before {
       content: ''; position: absolute; inset: 0; border-radius: inherit;
@@ -185,20 +185,20 @@
     }
     .m3-state:hover::before { opacity: .08; }
     .m3-state:active::before { opacity: .12; }
-    .m3-state:active { transform: scale(.98); }
+    .m3-state:active { transform: translateY(1px); }
     .m3-state { transition: transform .1s ease; }
 
     dp-topbar { display:block; position:sticky; top:0; z-index:100; }
     .top-bar { display:none !important; }
 
     main.container {
-      max-width: 1100px;
+      max-width: 1120px;
       width: 100%;
       margin: 0 auto;
-      padding: 0 18px 32px 18px;
+      padding: 0 24px 56px 24px;
       display: grid;
-      grid-template-columns: minmax(0, 640px) 320px;
-      gap: 20px;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 24px;
       align-items: start;
       overflow-x: clip;
     }
@@ -208,52 +208,51 @@
       aside.right-column { order: 2; }
     }
 
-    .feed { min-width: 0; display: grid; gap: 12px; }
+    .feed { min-width: 0; display: grid; gap: 14px; }
 
-    /* M3 Top App Bar (small): flat at rest, gains a tonal surface + elevation on scroll */
+    /* Feed header: flat strip, gains a bottom rule once scrolled */
     .feed-header {
       position: sticky; top: 0; z-index: 5;
       background: var(--bg);
-      padding: 18px 4px 10px 4px;
-      transition: background-color .2s ease, box-shadow .2s ease;
+      padding: 22px 0 12px 0;
+      border-bottom: 1px solid transparent;
+      transition: border-color .2s ease;
     }
-    .feed-header.scrolled {
-      background: color-mix(in srgb, var(--md-surface-container) 92%, transparent);
-      backdrop-filter: blur(12px);
-      box-shadow: var(--elev-2);
-      border-radius: 0 0 var(--shape-md) var(--shape-md);
-    }
-    .feed-header h1 { margin: 0; font: var(--type-title-large); letter-spacing: -0.01em; color: var(--text); }
+    .feed-header.scrolled { border-bottom-color: var(--border); }
+    .feed-header h1 { margin: 0; font: var(--type-title-large); letter-spacing: .06em; text-transform: uppercase; color: var(--text); }
 
-    /* M3 filled card: default surface used for the feed list */
+    /* Cards: flat, bordered, accent bar on hover */
     .post {
       background: var(--md-surface-container-low);
+      border: 1px solid var(--border);
       border-radius: var(--shape-lg);
-      padding: 16px 18px;
-      display: grid; gap: 10px;
-      box-shadow: var(--elev-1);
+      padding: 18px 20px;
+      display: grid; gap: 12px;
+      box-shadow: inset 3px 0 0 transparent;
+      transition: box-shadow .15s ease, border-color .15s ease;
     }
-    .post-eyebrow { display: flex; align-items: center; gap: 8px; font: var(--type-label-medium); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
-    .post-eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
-    .post-title { margin: 0; font: var(--type-title-medium); letter-spacing: -0.01em; color: var(--text); }
-    .post-body { margin: 0; color: var(--muted); font: var(--type-body-medium); white-space: pre-wrap; }
+    .post:hover { box-shadow: inset 3px 0 0 var(--accent); }
+    .post-eyebrow { display: flex; align-items: center; gap: 8px; font: var(--type-label-small); color: var(--muted); text-transform: uppercase; letter-spacing: .12em; }
+    .post-eyebrow::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+    .post-eyebrow .dot { width: 6px; height: 6px; border-radius: 1px; background: var(--accent); flex-shrink: 0; }
+    .post-title { margin: 0; font: var(--type-title-medium); letter-spacing: -0.005em; color: var(--text); }
+    .post-body { margin: 0; color: var(--muted); font: var(--type-body-medium); font-size: 14.5px; line-height: 1.6; white-space: pre-wrap; }
     .post-footer { display: flex; align-items: center; justify-content: flex-end; gap: 6px; color: var(--muted); font: var(--type-label-small); cursor: pointer; padding-top: 4px; }
     .post-footer:hover { color: var(--text); }
     .post-footer svg { width: 14px; height: 14px; }
 
-    /* M3 elevated promo card (functions like a large filled button) */
+    /* Login promo */
     .login-card {
-      display: flex; align-items: center; gap: 14px;
+      display: flex; align-items: center; gap: 16px;
       background: linear-gradient(135deg, var(--brand-vivid), var(--brand-deep));
-      border-radius: var(--shape-xl);
-      padding: 16px 18px;
+      border-radius: var(--shape-lg);
+      padding: 18px 20px;
       color: var(--brand-pale);
       cursor: pointer;
       overflow: hidden;
-      box-shadow: var(--elev-2);
     }
     .login-card-icon {
-      flex-shrink: 0; width: 44px; height: 44px; border-radius: var(--shape-full);
+      flex-shrink: 0; width: 44px; height: 44px; border-radius: var(--shape-md);
       background: color-mix(in srgb, #FFFFFF 18%, transparent);
       display: grid; place-items: center;
     }
@@ -261,10 +260,12 @@
     .login-card-title { font: var(--type-title-medium); color: #FFFFFF; }
     .login-card-sub { font: var(--type-body-small); opacity: .9; margin-top: 2px; }
 
-    /* M3 banner-style card with a tonal action button */
+    /* Notifications banner */
     .notif-card {
-      display: none; align-items: center; gap: 12px; justify-content: space-between;
+      display: none; align-items: center; gap: 14px; justify-content: space-between;
       background: var(--md-surface-container-high);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
       border-radius: var(--shape-md);
       padding: 14px 16px;
     }
@@ -279,32 +280,35 @@
     .m3-btn-tonal { background: var(--brand-pale); color: var(--brand-deep); }
     body.light .m3-btn-tonal { background: var(--md-primary-container); color: var(--md-on-primary-container); }
 
-    .profile-card { display: none; border-radius: var(--shape-lg); overflow: hidden; background: var(--md-surface-container-low); box-shadow: var(--elev-1); cursor: default; }
-    .profile-banner { width: 100%; height: 110px; background-size: cover; background-position: center; background-color: var(--soft); display: none; }
-    .profile-card-body { display: flex; align-items: center; gap: 14px; padding: 14px 16px; min-width: 0; }
+    .profile-card { display: none; border-radius: var(--shape-lg); overflow: hidden; background: var(--md-surface-container-low); cursor: default; }
+    .profile-banner { width: 100%; height: 130px; background-size: cover; background-position: center; background-color: var(--soft); display: none; border-radius: var(--shape-md); margin-bottom: 12px; }
+    .profile-card-body { display: flex; align-items: center; gap: 16px; padding: 14px 16px; min-width: 0; }
     .profile-pfp-wrap { position: relative; flex-shrink: 0; }
-    .profile-pfp { width: 56px; height: 56px; border-radius: var(--shape-full); background-size: cover; background-position: center; background-color: var(--soft); outline: 1px solid var(--border); outline-offset: -1px; }
-    .profile-pfp-frame { position: absolute; inset: 0; pointer-events: none; border-radius: var(--shape-full); background-size: cover; background-position: center; display: none; }
+    .profile-pfp { width: 60px; height: 60px; border-radius: 50%; background-size: cover; background-position: center; background-color: var(--soft); outline: 1px solid var(--border); outline-offset: -1px; }
+    .profile-pfp-frame { position: absolute; inset: 0; pointer-events: none; border-radius: 50%; background-size: cover; background-position: center; display: none; }
     .profile-text { min-width: 0; flex: 1; display: grid; gap: 4px; }
     .profile-name-verif { font: var(--type-title-medium); display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--text); }
     .profile-name-verif span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .profile-name-verif img { width: 15px; height: 15px; flex-shrink: 0; }
-    .profile-bio { color: var(--muted); font: var(--type-body-small); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .profile-bio { color: var(--muted); font: var(--type-body-small); max-height: 36px; overflow: hidden; }
+    .profile-bio::part(root) { overflow: hidden; }
 
-    /* M3 Icon Button: 40dp circular target with a state layer */
+    /* Icon button: square 40px target with a bordered state */
     .icon-btn {
-      flex-shrink: 0; width: 40px; height: 40px; border-radius: var(--shape-full);
+      flex-shrink: 0; width: 40px; height: 40px; border-radius: var(--shape-md);
       display: grid; place-items: center; color: var(--text); cursor: pointer;
+      border: 1px solid var(--border);
     }
     .icon-btn svg { width: 20px; height: 20px; }
 
-    .friends-scroll { display: flex; gap: 16px; overflow-x: auto; padding: 4px 2px 6px 2px; }
+    .friends-scroll { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 8px 2px; }
     .friends-scroll::-webkit-scrollbar { height: 6px; }
-    .friends-scroll::-webkit-scrollbar-thumb { background: var(--md-outline-variant); border-radius: var(--shape-full); }
-    .friend-item { flex: 0 0 auto; width: 72px; display: grid; justify-items: center; gap: 6px; cursor: pointer; text-align: center; border-radius: var(--shape-md); padding: 4px 0; }
+    .friends-scroll::-webkit-scrollbar-thumb { background: var(--md-outline-variant); border-radius: 2px; }
+    .friend-item { flex: 0 0 auto; width: 80px; display: grid; justify-items: center; gap: 6px; cursor: pointer; text-align: center; border-radius: var(--shape-md); padding: 8px 0; border: 1px solid transparent; }
+    .friend-item:hover { border-color: var(--border); }
     .friend-item-pfp-wrap { position: relative; width: 56px; height: 56px; }
-    .friend-item-pfp { width: 56px; height: 56px; border-radius: var(--shape-full); background-size: cover; background-position: center; background-color: var(--soft); outline: 1px solid var(--border); outline-offset: -1px; }
-    .friend-item-frame { position: absolute; inset: 0; border-radius: var(--shape-full); background-size: cover; background-position: center; pointer-events: none; display: none; }
+    .friend-item-pfp { width: 56px; height: 56px; border-radius: 50%; background-size: cover; background-position: center; background-color: var(--soft); outline: 1px solid var(--border); outline-offset: -1px; }
+    .friend-item-frame { position: absolute; inset: 0; border-radius: 50%; background-size: cover; background-position: center; pointer-events: none; display: none; }
     .friend-item-name { font: var(--type-label-small); color: var(--text); display: flex; align-items: center; gap: 3px; max-width: 72px; overflow: hidden; }
     .friend-item-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .friend-item-name img { width: 11px; height: 11px; flex-shrink: 0; }
@@ -317,10 +321,10 @@
     .community-subtitle { font: var(--type-body-small); color: var(--muted); margin-top: 1px; }
     .community-btn { flex-shrink: 0; border: none; background: var(--community); color: #fff; font: var(--type-label-large); padding: 10px 16px; border-radius: var(--shape-full); cursor: pointer; overflow: hidden; }
 
-    /* M3 outlined card, used for the quote to visually break the rhythm of filled cards */
-    .post.quote-post { background: transparent; border: 1px solid var(--border); box-shadow: none; }
-    .quote-mark { font: 800 34px/1 Inter; color: var(--muted); margin: 0; }
-    .post-quote { margin: 0; color: var(--text); font: var(--type-title-medium); font-size: 16px; }
+    /* Quote: outlined, with a left rule */
+    .post.quote-post { background: transparent; border-left: 3px solid var(--accent); }
+    .quote-mark { font: 800 34px/1 Inter; color: var(--accent); margin: 0; }
+    .post-quote { margin: 0; color: var(--text); font: var(--type-title-medium); font-size: 17px; line-height: 1.5; font-weight: 600; }
 
     .friend-item.m3-state,
     .icon-btn.m3-state,
@@ -329,11 +333,11 @@
     .redeem-widget.m3-state,
     .moderation-widget.m3-state { overflow: hidden; }
 
-    .daily-card { border-radius: var(--shape-xl); padding: 18px; cursor: pointer; background: var(--md-surface-container-high); color: var(--text); transition: background .15s ease, opacity .15s ease, box-shadow .15s ease; overflow: hidden; }
-    .daily-card.state-offline { background: linear-gradient(135deg, var(--brand-vivid), var(--brand-deep)); box-shadow: var(--elev-2); }
+    .daily-card { border-radius: var(--shape-lg); padding: 20px; cursor: pointer; background: var(--md-surface-container-high); border: 1px solid var(--border); color: var(--text); transition: background .15s ease, opacity .15s ease; overflow: hidden; }
+    .daily-card.state-offline { background: linear-gradient(135deg, var(--brand-vivid), var(--brand-deep)); border-color: transparent; }
     .daily-card.state-cooldown { background: var(--md-surface-container-high); }
     .daily-card.state-processing { background: var(--md-surface-container-high); cursor: default; opacity: .85; }
-    .daily-card.state-available { background: linear-gradient(135deg, var(--md-tertiary-container), var(--tertiary-deep)); color: var(--tertiary-pale); box-shadow: var(--elev-2); }
+    .daily-card.state-available { background: linear-gradient(135deg, var(--md-tertiary-container), var(--tertiary-deep)); border-color: transparent; color: var(--tertiary-pale); }
     .daily-head { display: flex; align-items: center; gap: 10px; font: var(--type-title-medium); }
     .daily-head svg { width: 20px; height: 20px; flex-shrink: 0; }
     .daily-body { min-height: 40px; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--muted); font: var(--type-body-small); padding-top: 10px; }
@@ -343,29 +347,29 @@
     .daily-spinner { width: 26px; height: 26px; border: 2px solid color-mix(in srgb, currentColor 25%, transparent); border-top: 2px solid currentColor; border-radius: 50%; animation: spin 1s linear infinite; }
     @keyframes spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
 
-    aside.right-column { display: grid; gap: 14px; padding: 18px 0 14px 0; position: sticky; top: 0; align-self: start; min-width: 0; }
+    aside.right-column { display: grid; gap: 14px; padding: 22px 0 14px 0; position: sticky; top: 76px; align-self: start; min-width: 0; }
     @media (max-width: 920px){ aside.right-column { padding: 4px 0; position: static; } }
 
-    .redeem-widget { background: linear-gradient(160deg, var(--md-tertiary-container), var(--tertiary-deep)); border-radius: var(--shape-xl); padding: 18px; color: var(--tertiary-pale); cursor: pointer; box-shadow: var(--elev-1); }
+    .redeem-widget { background: linear-gradient(160deg, var(--md-tertiary-container), var(--tertiary-deep)); border-radius: var(--shape-lg); padding: 18px 20px; color: var(--tertiary-pale); cursor: pointer; }
     .redeem-widget-head { display: flex; align-items: center; gap: 8px; font: var(--type-title-medium); }
     .redeem-widget-head svg { width: 19px; height: 19px; }
     .redeem-widget p { margin: 8px 0 0 0; font: var(--type-body-small); opacity: .9; }
 
-    .moderation-widget { background: var(--secondary-deep); border-radius: var(--shape-xl); padding: 18px; color: var(--secondary-pale); cursor: pointer; min-height: 92px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--elev-1); }
+    .moderation-widget { background: var(--secondary-deep); border-radius: var(--shape-lg); padding: 18px 20px; color: var(--secondary-pale); cursor: pointer; min-height: 92px; display: flex; flex-direction: column; justify-content: space-between; }
     .moderation-widget svg { width: 26px; height: 26px; }
     .moderation-widget-text { font: var(--type-body-medium); word-break: break-word; }
 
-    .watchdog-widget { background: var(--error-deep); border-radius: var(--shape-xl); padding: 18px; color: var(--error-pale); }
+    .watchdog-widget { background: var(--error-deep); border-radius: var(--shape-lg); padding: 18px 20px; color: var(--error-pale); }
     .watchdog-desc { font: var(--type-body-small); margin: 0 0 10px 0; opacity: .95; }
     .dot-row { display: flex; align-items: baseline; gap: 6px; font: var(--type-label-medium); font-family: "SFMono-Regular", Consolas, monospace; padding: 4px 0; }
     .dot-row .dr-label { flex-shrink: 0; opacity: .85; font-weight: 400; }
     .dot-row .dr-fill { flex: 1; border-bottom: 1px dotted color-mix(in srgb, var(--error-pale) 45%, transparent); transform: translateY(-3px); }
     .dot-row .dr-value { flex-shrink: 0; font-weight: 700; }
 
-    /* M3 Snackbar: single-line surface anchored to the bottom of the viewport */
+    /* Toast */
     #toast {
       position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(8px);
-      padding: 14px 18px; border-radius: var(--shape-xs);
+      padding: 14px 18px; border-radius: var(--shape-md);
       font: var(--type-body-medium); font-weight: 600;
       display: none; z-index: 99999; box-shadow: var(--elev-3);
       max-width: min(92vw, 420px); text-align: center;
@@ -374,47 +378,149 @@
     #toast.yellow { background: var(--md-inverse-surface); color: var(--md-inverse-on-surface); border-left: 4px solid var(--md-tertiary); }
     #toast.red { background: var(--md-inverse-surface); color: var(--md-inverse-on-surface); border-left: 4px solid var(--md-error); }
 
-    @media (max-width: 600px) { .feed-header h1 { font-size: 20px; } .post-quote { font-size: 15px; } }
+    @media (max-width: 600px) { .feed-header h1 { font-size: 15px; } .post-quote { font-size: 15px; } .post { padding: 16px; } }
 
-    /* ---- home update ---- */
-@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.97)}}
-.feed>*:not(.feed-header){animation:rise .6s cubic-bezier(.05,.7,.1,1) both}
-.feed>:nth-child(2){animation-delay:.04s}.feed>:nth-child(3){animation-delay:.1s}.feed>:nth-child(4){animation-delay:.16s}
-.feed>:nth-child(5){animation-delay:.22s}.feed>:nth-child(6){animation-delay:.28s}.feed>:nth-child(7){animation-delay:.34s}
-.feed>:nth-child(8){animation-delay:.4s}.feed>:nth-child(9){animation-delay:.46s}
+    /* ---- entrance ---- */
+    @keyframes rise{from{opacity:0;transform:translateY(14px)}}
+    .feed>*:not(.feed-header){animation:rise .5s cubic-bezier(.05,.7,.1,1) both}
+    .feed>:nth-child(2){animation-delay:.04s}.feed>:nth-child(3){animation-delay:.1s}.feed>:nth-child(4){animation-delay:.16s}
+    .feed>:nth-child(5){animation-delay:.22s}.feed>:nth-child(6){animation-delay:.28s}.feed>:nth-child(7){animation-delay:.34s}
+    .feed>:nth-child(8){animation-delay:.4s}.feed>:nth-child(9){animation-delay:.46s}
 
-/* hero */
-.hero{display:none;position:relative;overflow:hidden;padding:24px 22px 20px;color:var(--brand-pale);
-  border-radius:var(--shape-xl) var(--shape-xl) var(--shape-xl) 84px;box-shadow:var(--elev-2);
-  background:linear-gradient(135deg,var(--brand-deep),#34075c)}
-.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;background:var(--brand-tint);opacity:.15;
-  border-radius:62% 38% 55% 45%/48% 60% 40% 52%;animation:morph 9s ease-in-out infinite alternate}
-@keyframes morph{to{border-radius:38% 62% 40% 60%/58% 42% 58% 42%;transform:rotate(40deg) scale(1.15)}}
-.hero>*{position:relative;z-index:1}
-.hero-hi{font:800 28px/1.1 Inter;letter-spacing:-.02em;color:#fff;overflow-wrap:anywhere}
-.hero-sub{font:var(--type-body-medium);opacity:.85;margin-top:6px;max-width:42ch}
-.hero-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}
-.hero-bal{display:inline-flex;align-items:baseline;gap:6px;padding:10px 18px;border-radius:var(--shape-full);
-  background:color-mix(in srgb,#fff 16%,transparent);font:800 22px Inter;color:#fff;font-variant-numeric:tabular-nums}
-.hero-bal small{font:600 13px Inter;opacity:.8}
-.hero-chip{display:inline-flex;align-items:center;height:40px;padding:0 18px;border-radius:var(--shape-full);
-  background:var(--brand-pale);color:var(--brand-deep);font:var(--type-label-large);text-decoration:none;transition:border-radius .35s cubic-bezier(.05,.7,.1,1)}
-.hero-chip:hover{border-radius:12px}
+    /* ---- hero: greeting left, balance + links right on desktop ---- */
+    .hero{display:none;position:relative;overflow:hidden;padding:26px 28px;color:var(--brand-pale);
+      grid-template-columns:minmax(0,1fr) auto;column-gap:28px;align-items:center;
+      border-radius:var(--shape-lg);
+      background:
+        repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 2px,transparent 2px 14px),
+        linear-gradient(135deg,var(--brand-deep),#34075c)}
+    .hero::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--brand-tint)}
+    .hero>*{position:relative;z-index:1}
+    .hero-hi{grid-column:1;font:800 28px/1.1 Inter;letter-spacing:-.02em;color:#fff;overflow-wrap:anywhere}
+    .hero-sub{grid-column:1;font:var(--type-body-medium);opacity:.85;margin-top:6px;max-width:42ch}
+    .hero-row{grid-column:2;grid-row:1/3;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin:0}
+    .hero-bal{display:inline-flex;align-items:baseline;gap:6px;padding:10px 18px;border-radius:var(--shape-md);
+      background:color-mix(in srgb,#fff 14%,transparent);border:1px solid color-mix(in srgb,#fff 22%,transparent);
+      font:800 24px Inter;color:#fff;font-variant-numeric:tabular-nums}
+    .hero-bal small{font:600 13px Inter;opacity:.8}
+    .hero-chip{display:inline-flex;align-items:center;height:42px;padding:0 18px;border-radius:var(--shape-md);
+      background:var(--brand-pale);color:var(--brand-deep);font:var(--type-label-large);text-decoration:none;transition:background .15s,transform .1s}
+    .hero-chip:hover{background:#fff}
+    .hero-chip:active{transform:translateY(1px)}
+    @media (max-width:640px){
+      .hero{grid-template-columns:1fr;padding:20px 18px}
+      .hero-row{grid-column:1;grid-row:auto;justify-content:flex-start;margin-top:16px}
+      .hero-hi{font-size:24px}
+    }
 
-/* daily card */
-.daily-card.state-available{animation:glow 2.4s ease-in-out infinite}
-@keyframes glow{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--md-tertiary) 22%,transparent),var(--elev-2)}}
-.daily-win{font:800 48px/1 Inter;letter-spacing:-.03em;animation:rise .6s cubic-bezier(.05,.7,.1,1) both}
-.daily-win small{font:700 16px Inter;opacity:.8;margin-left:6px}
-.daily-time{font:800 26px/1 Inter;font-variant-numeric:tabular-nums;color:var(--text)}
-.daily-bar{height:6px;border-radius:3px;margin-top:12px;width:100%;overflow:hidden;background:color-mix(in srgb,currentColor 16%,transparent)}
-.daily-bar i{display:block;height:100%;border-radius:3px;background:var(--brand-tint);transition:width 1s linear}
-.daily-body{flex-direction:column;gap:2px}
-.icon-btn.spin svg{animation:spin .6s linear}
+    /* daily card */
+    .daily-card.state-available{animation:glow 2.4s ease-in-out infinite}
+    @keyframes glow{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--md-tertiary) 22%,transparent)}}
+    .daily-win{font:800 48px/1 Inter;letter-spacing:-.03em;animation:rise .6s cubic-bezier(.05,.7,.1,1) both}
+    .daily-win small{font:700 16px Inter;opacity:.8;margin-left:6px}
+    .daily-time{font:800 26px/1 Inter;font-variant-numeric:tabular-nums;color:var(--text)}
+    .daily-bar{height:6px;border-radius:2px;margin-top:12px;width:100%;overflow:hidden;background:color-mix(in srgb,currentColor 16%,transparent)}
+    .daily-bar i{display:block;height:100%;border-radius:2px;background:var(--brand-tint);transition:width 1s linear}
+    .daily-body{flex-direction:column;gap:2px}
+    .icon-btn.spin svg{animation:spin .6s linear}
 
+    /* ---- Announcement (preview card + detail sheet) ---- */
+    .ann-preview { display: grid; gap: 8px; cursor: pointer; border-radius: var(--shape-md); }
+    .ann-preview > * { pointer-events: none; }
+    .ann-title { font: var(--type-title-medium); color: var(--text); max-height: 3.1em; overflow: hidden; }
+    .ann-text { --text: var(--muted); font-size: 14.5px; max-height: 96px; overflow: hidden; }
+    .ann-clipped { -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+    .ann-img { width: 100%; height: auto; object-fit: contain; border-radius: 12px; background: var(--soft); }
+    .ann-preview .ann-img { max-height: 200px; }
+    #announcement-footer { cursor: default; }
+    #announcement-footer:hover { color: var(--muted); }
+
+    .ann-scrim { position: fixed; inset: 0; z-index: 200; display: none; align-items: flex-end; justify-content: center; background: color-mix(in srgb, var(--md-scrim) 55%, transparent); }
+    .ann-scrim.open { display: flex; }
+    .ann-sheet {
+      width: min(100%, 640px); max-height: 92vh; overflow-y: auto; overscroll-behavior: contain;
+      background: var(--md-surface-container-low); border: 1px solid var(--border); border-bottom: 0;
+      border-radius: 12px 12px 0 0; padding: 12px 24px calc(20px + env(safe-area-inset-bottom, 0px));
+      display: grid; gap: 12px; box-shadow: var(--elev-3);
+      animation: ann-up .22s ease;
+    }
+    @keyframes ann-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .ann-grab { width: 32px; height: 4px; border-radius: 2px; background: var(--border-strong); justify-self: center; opacity: .6; }
+    .ann-sheet-head { display: flex; align-items: center; gap: 8px; color: var(--md-primary); font: var(--type-label-large); }
+    .ann-sheet-head .ann-close { margin-left: auto; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+    .ann-sheet-head .ann-close svg { width: 20px; height: 20px; }
+    .ann-sheet-title { font: var(--type-title-large); font-size: 24px; line-height: 1.3; font-weight: 700; color: var(--text); }
+    .ann-sheet-date { font: var(--type-label-medium); color: var(--muted); }
+    .ann-sheet hr { border: 0; border-top: 1px solid var(--border); margin: 0; width: 100%; }
+    .ann-sheet-body { display: grid; gap: 12px; }
+    .ann-sheet-body rich-markdown { font-size: 16px; }
+    .ann-sheet .ann-img { max-height: 320px; }
+    @media (min-width: 700px) { .ann-scrim { align-items: center; } .ann-sheet { border-bottom: 1px solid var(--border); border-radius: 12px; } }
+
+    /* Unmigrated (legacy email) account notice */
+    .legacy-card { display: none; align-items: flex-start; gap: 14px; flex-wrap: wrap; background: var(--md-surface-container-high); border: 1px solid var(--border); border-left: 4px solid var(--md-tertiary); border-radius: var(--shape-md); padding: 16px 18px; }
+    .legacy-card > svg { flex: 0 0 22px; width: 22px; height: 22px; margin-top: 1px; color: var(--md-tertiary); }
+    .legacy-text { flex: 1 1 220px; min-width: 0; }
+    .legacy-head { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 4px; }
+    .legacy-head b { font: var(--type-label-large); letter-spacing: .06em; text-transform: uppercase; color: var(--text); }
+    .legacy-days { padding: 2px 8px; border-radius: var(--shape-xs); background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); font: var(--type-label-small); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+    .legacy-text p { margin: 0; font: var(--type-body-medium); color: var(--muted); line-height: 1.5; }
+    .legacy-card .m3-btn { align-self: center; display: inline-block; text-decoration: none; text-align: center; }
+    .legacy-card.urgent { border-left-color: var(--md-error); background: color-mix(in srgb, var(--md-error-container) 30%, var(--md-surface-container-high)); }
+    .legacy-card.urgent > svg { color: var(--md-error); }
+    .legacy-card.urgent .legacy-days { background: var(--md-error-container); color: var(--md-on-error-container); }
+    @media (max-width: 600px) { .legacy-card .m3-btn { flex: 1 1 100%; } }
+
+
+    /* ============ Seasonal themes (js: #hd-script at end of body) ============ */
+    html[data-holiday] .hero{background:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 2px,transparent 2px 14px),linear-gradient(135deg,var(--brand-deep),var(--hero-end))}
+    html[data-holiday] .hero-hi::before{content:var(--hd-emoji);margin-right:8px}
+    html[data-holiday] .feed-header h1::after{content:" " var(--hd-emoji)}
+    html[data-holiday] .post:hover{box-shadow:inset 3px 0 0 var(--brand-vivid)}
+    .hd-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90}
+    .hd-deco{position:fixed;left:0;right:0;top:0;z-index:101;pointer-events:none}
+    .hd-deco[data-k=christmas]{height:20px;background:
+      radial-gradient(circle at 8px 12px,#ff5252 0 4px,transparent 5px) 0 0/64px 20px repeat-x,
+      radial-gradient(circle at 24px 14px,#ffd54f 0 4px,transparent 5px) 0 0/64px 20px repeat-x,
+      radial-gradient(circle at 40px 12px,#b388ff 0 4px,transparent 5px) 0 0/64px 20px repeat-x,
+      radial-gradient(circle at 56px 14px,#42a5f5 0 4px,transparent 5px) 0 0/64px 20px repeat-x,
+      linear-gradient(#2b2b2b,#2b2b2b) 0 5px/100% 1.5px no-repeat;animation:hd-lights 1.8s steps(1) infinite}
+    @keyframes hd-lights{0%{filter:brightness(1.35) saturate(1.2)}50%{filter:brightness(.8)}}
+    .hd-deco[data-k=birthday]{height:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='30'%3E%3Cpath d='M0 4h72' stroke='%23fff' stroke-opacity='.6'/%3E%3Cpath d='M0 4h24l-12 24z' fill='%23ff5252'/%3E%3Cpath d='M24 4h24l-12 24z' fill='%23ffd740'/%3E%3Cpath d='M48 4h24l-12 24z' fill='%2340c4ff'/%3E%3C/svg%3E") 0 0/72px 30px repeat-x}
+    .hd-deco[data-k=newyear]{height:3px;background:linear-gradient(90deg,transparent,#ffd54f,#fff6d0,#ffd54f,transparent) 0 0/200% 100%;animation:hd-shine 3s linear infinite}
+    @keyframes hd-shine{to{background-position:-200% 0}}
+    .hd-deco[data-k=valentines]{inset:0;z-index:89;box-shadow:inset 0 0 140px color-mix(in srgb,#ff4f8b 30%,transparent)}
+    .hd-deco[data-k=easter]{height:6px;background:repeating-linear-gradient(90deg,#ffb3c6 0 24px,#ffd1a8 24px 48px,#fff3b0 48px 72px,#c7b8ff 72px 96px)}
+    .hd-deco[data-k=independence]{height:8px;background:linear-gradient(90deg,#2f5fd0 0 18%,transparent 18%),repeating-linear-gradient(90deg,#d32f2f 0 14px,#fff 14px 28px)}
+    .hd-deco[data-k=bastille]{height:6px;background:linear-gradient(90deg,#3055c9 0 33.3%,#fff 33.3% 66.6%,#e53935 66.6%)}
+    .hd-deco[data-k=canada]{height:6px;background:linear-gradient(90deg,#e53935 0 25%,#fff 25% 75%,#e53935 75%)}
+    .hd-deco[data-k=thanksgiving]{height:6px;background:repeating-linear-gradient(90deg,#d9731a 0 30px,#8d4b2f 30px 60px,#f2b134 60px 90px)}
+    .hd-deco[data-k=cinco]{height:6px;background:repeating-linear-gradient(90deg,#e4572e 0 20px,#fbc02d 20px 40px,#ec407a 40px 60px,#29b6f6 60px 80px)}
+    .hd-deco[data-k=lunar]{height:6px;background:repeating-linear-gradient(90deg,#e02424 0 40px,#ffd54f 40px 44px)}
+    .hd-deco[data-k=diwali]{height:16px;background:radial-gradient(circle at 12px 8px,#ffd54f 0 3px,transparent 5px) 0 0/40px 16px repeat-x,radial-gradient(circle at 32px 10px,#ff9100 0 3px,transparent 5px) 0 0/40px 16px repeat-x;animation:hd-lights 1.8s steps(1) infinite}
+    .hd-deco[data-k=halloween]{top:auto;bottom:0;height:150px;z-index:89;background:
+      radial-gradient(60% 100% at 20% 100%,color-mix(in srgb,#b388ff 26%,transparent),transparent) 0 0/200% 100%,
+      radial-gradient(60% 100% at 80% 100%,color-mix(in srgb,#ff9100 18%,transparent),transparent) 0 0/200% 100%;animation:hd-fog 14s ease-in-out infinite alternate}
+    @keyframes hd-fog{to{background-position:100% 0,-100% 0}}
+    .hd-banner{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:14px 18px;border:1px solid var(--border);border-left:3px solid var(--brand-vivid);border-radius:var(--shape-md);background:linear-gradient(110deg,color-mix(in srgb,var(--brand-vivid) 24%,var(--md-surface-container-low)),var(--md-surface-container-low) 70%)}
+    .hd-banner::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 35%,color-mix(in srgb,#fff 14%,transparent) 50%,transparent 65%);transform:translateX(-100%);animation:hd-sheen 5s ease-in-out infinite}
+    @keyframes hd-sheen{60%,100%{transform:translateX(100%)}}
+    .hd-emoji{font-size:34px;line-height:1;animation:hd-bob 2.4s ease-in-out infinite}
+    @keyframes hd-bob{50%{transform:translateY(-4px) rotate(-6deg)}}
+    .hd-text{flex:1;min-width:0}
+    .hd-title{font:800 20px/1.25 Inter;letter-spacing:-.01em;color:var(--text);overflow-wrap:anywhere}
+    .hd-sub{font:var(--type-body-small);color:var(--muted);margin-top:2px}
+    .hd-fx{flex-shrink:0;position:relative;z-index:1;border:1px solid var(--border);background:transparent;color:var(--text);font:var(--type-label-medium);padding:6px 10px;border-radius:var(--shape-md);cursor:pointer}
+    .hd-fx[aria-pressed=false]{opacity:.55;text-decoration:line-through}
+    .hd-dev{position:fixed;left:12px;bottom:12px;z-index:99998;display:flex;gap:6px;align-items:center;padding:6px 8px;border-radius:var(--shape-md);background:var(--md-inverse-surface);color:var(--md-inverse-on-surface);font:var(--type-label-medium)}
+    .hd-dev select{font:inherit;background:transparent;color:inherit;border:1px solid currentColor;border-radius:2px;padding:2px 4px}
+    .hd-dev select option{color:#000}
+
+    @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
   </style>
 
   <script type="module" src="/dp-topbar.js"></script>
+  <script type="module" src="./dp-rich-components.js"></script>
 
   <script>
     window.isMobile = function() {
@@ -452,7 +558,7 @@
   </div>
 </section>
 
-      <div class="post" id="login-card-wrap" style="display:none; background:none; box-shadow:none; padding:0;">
+      <div class="post" id="login-card-wrap" style="display:none; background:none; border:0; box-shadow:none; padding:0;">
         <div class="login-card m3-state" onclick="location.href='/login'">
           <div class="login-card-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 17l5-5-5-5M15 12H3M15 21h4a2 2 0 002-2V5a2 2 0 00-2-2h-4"/></svg>
@@ -462,6 +568,18 @@
             <div class="login-card-sub" id="t-login-sub">Sign in to see your friends, profile and daily rewards.</div>
           </div>
         </div>
+      </div>
+
+      <div class="legacy-card" id="legacy-card" role="note">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M12 9v4M12 16.5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M10.3 3.9 2.7 17a1.8 1.8 0 0 0 1.55 2.7h15.5A1.8 1.8 0 0 0 21.3 17L13.7 3.9a1.8 1.8 0 0 0-3.4 0z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="legacy-text">
+          <div class="legacy-head"><b id="t-legacy-title">Migrate your account</b><span class="legacy-days" id="legacy-days"></span></div>
+          <p id="t-legacy-body"></p>
+        </div>
+        <a class="m3-btn m3-btn-tonal m3-state" href="/migrate" id="t-legacy-btn">Migrate now</a>
       </div>
 
       <div class="notif-card" id="notif-card">
@@ -483,7 +601,7 @@
                 <span id="preview-name">Loading...</span>
                 <img id="preview-verified" src="/assets/verified.png" alt="Verified" style="display:none;">
               </div>
-              <div class="profile-bio" id="preview-bio"></div>
+              <rich-text class="profile-bio" id="preview-bio"></rich-text>
             </div>
             <div class="icon-btn m3-state" onclick="location.href='/profile'" id="profile-arrow" title="Go to profile">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -499,10 +617,29 @@
 
       <div class="post" aria-live="polite">
         <div class="post-eyebrow"><span class="dot"></span><span id="t-latest-update">Latest website update</span></div>
-        <div class="post-title" id="announcement-title">Loading...</div>
-        <p class="post-body" id="announcement-message">Please wait...</p>
+        <div class="ann-preview" id="announcement-preview" role="button" tabindex="0" aria-haspopup="dialog">
+          <rich-text class="ann-title" id="announcement-title" text="Loading..."></rich-text>
+          <div id="announcement-media" style="display:none;"></div>
+          <rich-markdown class="ann-text" id="announcement-message" text="Please wait..."></rich-markdown>
+        </div>
         <div class="post-footer" id="announcement-footer" style="display:none;">
           <span id="announcement-date"></span>
+        </div>
+      </div>
+
+      <div class="ann-scrim" id="announcement-scrim">
+        <div class="ann-sheet" role="dialog" aria-modal="true" aria-labelledby="announcement-sheet-title">
+          <div class="ann-grab"></div>
+          <div class="ann-sheet-head">
+            <span id="announcement-sheet-label">Latest website update</span>
+            <button class="ann-close m3-state" id="announcement-close" type="button" aria-label="Close">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+          <rich-text class="ann-sheet-title" id="announcement-sheet-title"></rich-text>
+          <div class="ann-sheet-date" id="announcement-sheet-date"></div>
+          <hr>
+          <div class="ann-sheet-body" id="announcement-sheet-body"></div>
         </div>
       </div>
 
@@ -515,7 +652,7 @@
         </div>
       </div>
 
-      <div class="post" style="background:none; box-shadow:none; padding:0;">
+      <div class="post" style="background:none; border:0; box-shadow:none; padding:0;">
         <div class="post-eyebrow"><span class="dot"></span><span id="t-daily-reward">Daily reward</span></div>
         <div class="daily-card m3-state" id="daily-card">
           <div class="daily-head">
@@ -567,15 +704,15 @@
 
     const I18N = {
       en: {
-        home: 'Home', login: 'Log in', loginSub: 'Sign in to see your friends, profile and daily rewards.', notifications: 'Turn on notifications to get alerted about important updates.', enable: 'Enable', profile: 'Profile', friends: 'Friends', latestUpdate: 'Latest website update', quoteOfDay: 'Quote of the day', getAnotherQuote: 'Get another quote', dailyReward: 'Daily reward', dailyCoins: 'Daily coins', logInToClaim: 'Log in to claim your daily coins.', redeemCode: 'Redeem a code', redeemDesc: 'Have a promo code? Redeem it here for coins and rewards.', noModAccess: "You don't have moderator access.", watchdogDesc: 'Moderation is currently tracking {count} banned accounts.', bannedUsers: 'Banned users', bannedIps: 'Banned IPs', pendingAppeals: 'Pending appeals', announcement: 'Announcement', noAnnouncementsYet: 'No announcements yet', nothingNew: 'There is nothing new right now.', publishedOn: 'Published on', loading: 'Loading...', pleaseWait: 'Please wait...', loadingQuote: 'Loading quote...', noQuotes: 'No quotes available.', failedQuote: 'Failed to load quote.', failedClaim: 'Failed to claim your daily coins.', alreadyClaimed: "You've already claimed today.", earned: 'You earned {amount} DF$!', hugeReward: 'Huge reward: {amount} DF$!', comeBackTomorrow: 'Come back tomorrow', available: 'Available {date}', nextRewardNotReady: "Your next reward isn't ready yet.", earnUpTo: 'Earn up to 10,000 DF$', tapToClaim: 'Tap to claim your reward for today.', loadingFriends: 'Loading friends...', emptyFriends: 'Try sending someone a request', loadingProfile: 'Loading...', noBio: 'No bio added yet.', goToProfile: 'Go to profile', verifiedAlt: 'Verified', moderatorsDesc: 'Moderation is currently tracking', bannedAccounts: 'banned accounts', promoCode: 'Have a promo code? Redeem it here for coins and rewards.' },
+        home: 'Home', login: 'Log in', loginSub: 'Sign in to see your friends, profile and daily rewards.', notifications: 'Turn on notifications to get alerted about important updates.', enable: 'Enable', profile: 'Profile', friends: 'Friends', latestUpdate: 'Latest website update', quoteOfDay: 'Quote of the day', getAnotherQuote: 'Get another quote', dailyReward: 'Daily reward', dailyCoins: 'Daily coins', logInToClaim: 'Log in to claim your daily coins.', redeemCode: 'Redeem a code', redeemDesc: 'Have a promo code? Redeem it here for coins and rewards.', noModAccess: "You don't have moderator access.", watchdogDesc: 'Moderation is currently tracking {count} banned accounts.', bannedUsers: 'Banned users', bannedIps: 'Banned IPs', pendingAppeals: 'Pending appeals', announcement: 'Announcement', noAnnouncementsYet: 'No announcements yet', nothingNew: 'There is nothing new right now.', publishedOn: 'Published on', loading: 'Loading...', pleaseWait: 'Please wait...', loadingQuote: 'Loading quote...', noQuotes: 'No quotes available.', failedQuote: 'Failed to load quote.', failedClaim: 'Failed to claim your daily coins.', alreadyClaimed: "You've already claimed today.", earned: 'You earned {amount} DF$!', hugeReward: 'Huge reward: {amount} DF$!', comeBackTomorrow: 'Come back tomorrow', available: 'Available {date}', nextRewardNotReady: "Your next reward isn't ready yet.", earnUpTo: 'Earn up to 10,000 DF$', tapToClaim: 'Tap to claim your reward for today.', loadingFriends: 'Loading friends...', emptyFriends: 'Try sending someone a request', loadingProfile: 'Loading...', noBio: 'No bio added yet.', goToProfile: 'Go to profile', verifiedAlt: 'Verified', close: 'Close', moderatorsDesc: 'Moderation is currently tracking', bannedAccounts: 'banned accounts', promoCode: 'Have a promo code? Redeem it here for coins and rewards.' },
       es: {
-        home: 'Inicio', login: 'Iniciar sesión', loginSub: 'Inicia sesión para ver a tus amigos, tu perfil y las recompensas diarias.', notifications: 'Activa las notificaciones para recibir avisos de actualizaciones importantes.', enable: 'Activar', profile: 'Perfil', friends: 'Amigos', latestUpdate: 'Última actualización del sitio', quoteOfDay: 'Frase del día', getAnotherQuote: 'Obtener otra frase', dailyReward: 'Recompensa diaria', dailyCoins: 'Monedas diarias', logInToClaim: 'Inicia sesión para reclamar tus monedas diarias.', redeemCode: 'Canjear un código', redeemDesc: '¿Tienes un código promocional? Canjéalo aquí por monedas y recompensas.', noModAccess: 'No tienes acceso de moderador.', watchdogDesc: 'La moderación está rastreando actualmente {count} cuentas baneadas.', bannedUsers: 'Usuarios baneados', bannedIps: 'IPs baneadas', pendingAppeals: 'Apelaciones pendientes', announcement: 'Anuncio', noAnnouncementsYet: 'Todavía no hay anuncios', nothingNew: 'No hay nada nuevo por ahora.', publishedOn: 'Publicado el', loading: 'Cargando...', pleaseWait: 'Por favor espera...', loadingQuote: 'Cargando frase...', noQuotes: 'No hay frases disponibles.', failedQuote: 'No se pudo cargar la frase.', failedClaim: 'No se pudieron reclamar tus monedas diarias.', alreadyClaimed: 'Ya reclamaste hoy.', earned: '¡Ganaste {amount} DF$!', hugeReward: '¡Recompensa enorme: {amount} DF$!', comeBackTomorrow: 'Vuelve mañana', available: 'Disponible {date}', nextRewardNotReady: 'Tu próxima recompensa aún no está lista.', earnUpTo: 'Gana hasta 10,000 DF$', tapToClaim: 'Toca para reclamar tu recompensa de hoy.', loadingFriends: 'Cargando amigos...', emptyFriends: 'Intenta enviarle una solicitud a alguien', loadingProfile: 'Cargando...', noBio: 'Aún no se agregó biografía.', goToProfile: 'Ir al perfil', verifiedAlt: 'Verificado', moderatorsDesc: 'La moderación está rastreando', bannedAccounts: 'cuentas baneadas', promoCode: '¿Tienes un código promocional? Canjéalo aquí por monedas y recompensas.' },
+        home: 'Inicio', login: 'Iniciar sesión', loginSub: 'Inicia sesión para ver a tus amigos, tu perfil y las recompensas diarias.', notifications: 'Activa las notificaciones para recibir avisos de actualizaciones importantes.', enable: 'Activar', profile: 'Perfil', friends: 'Amigos', latestUpdate: 'Última actualización del sitio', quoteOfDay: 'Frase del día', getAnotherQuote: 'Obtener otra frase', dailyReward: 'Recompensa diaria', dailyCoins: 'Monedas diarias', logInToClaim: 'Inicia sesión para reclamar tus monedas diarias.', redeemCode: 'Canjear un código', redeemDesc: '¿Tienes un código promocional? Canjéalo aquí por monedas y recompensas.', noModAccess: 'No tienes acceso de moderador.', watchdogDesc: 'La moderación está rastreando actualmente {count} cuentas baneadas.', bannedUsers: 'Usuarios baneados', bannedIps: 'IPs baneadas', pendingAppeals: 'Apelaciones pendientes', announcement: 'Anuncio', noAnnouncementsYet: 'Todavía no hay anuncios', nothingNew: 'No hay nada nuevo por ahora.', publishedOn: 'Publicado el', loading: 'Cargando...', pleaseWait: 'Por favor espera...', loadingQuote: 'Cargando frase...', noQuotes: 'No hay frases disponibles.', failedQuote: 'No se pudo cargar la frase.', failedClaim: 'No se pudieron reclamar tus monedas diarias.', alreadyClaimed: 'Ya reclamaste hoy.', earned: '¡Ganaste {amount} DF$!', hugeReward: '¡Recompensa enorme: {amount} DF$!', comeBackTomorrow: 'Vuelve mañana', available: 'Disponible {date}', nextRewardNotReady: 'Tu próxima recompensa aún no está lista.', earnUpTo: 'Gana hasta 10,000 DF$', tapToClaim: 'Toca para reclamar tu recompensa de hoy.', loadingFriends: 'Cargando amigos...', emptyFriends: 'Intenta enviarle una solicitud a alguien', loadingProfile: 'Cargando...', noBio: 'Aún no se agregó biografía.', goToProfile: 'Ir al perfil', verifiedAlt: 'Verificado', close: 'Cerrar', moderatorsDesc: 'La moderación está rastreando', bannedAccounts: 'cuentas baneadas', promoCode: '¿Tienes un código promocional? Canjéalo aquí por monedas y recompensas.' },
       ru: {
-        home: 'Главная', login: 'Войти', loginSub: 'Войдите, чтобы видеть друзей, профиль и ежедневные награды.', notifications: 'Включите уведомления, чтобы получать важные обновления.', enable: 'Включить', profile: 'Профиль', friends: 'Друзья', latestUpdate: 'Последнее обновление сайта', quoteOfDay: 'Цитата дня', getAnotherQuote: 'Показать другую цитату', dailyReward: 'Ежедневная награда', dailyCoins: 'Ежедневные монеты', logInToClaim: 'Войдите, чтобы получить ежедневные монеты.', redeemCode: 'Активировать код', redeemDesc: 'Есть промокод? Активируйте его здесь за монеты и награды.', noModAccess: 'У вас нет доступа модератора.', watchdogDesc: 'Модерация сейчас отслеживает {count} заблокированных аккаунтов.', bannedUsers: 'Заблокированные пользователи', bannedIps: 'Заблокированные IP', pendingAppeals: 'Ожидающие апелляции', announcement: 'Объявление', noAnnouncementsYet: 'Пока нет объявлений', nothingNew: 'Пока ничего нового нет.', publishedOn: 'Опубликовано', loading: 'Загрузка...', pleaseWait: 'Пожалуйста, подождите...', loadingQuote: 'Загрузка цитаты...', noQuotes: 'Цитаты недоступны.', failedQuote: 'Не удалось загрузить цитату.', failedClaim: 'Не удалось получить ежедневные монеты.', alreadyClaimed: 'Вы уже забрали награду сегодня.', earned: 'Вы получили {amount} DF$!', hugeReward: 'Большая награда: {amount} DF$!', comeBackTomorrow: 'Возвращайтесь завтра', available: 'Доступно {date}', nextRewardNotReady: 'Следующая награда ещё не готова.', earnUpTo: 'Заработайте до 10,000 DF$', tapToClaim: 'Нажмите, чтобы получить награду за сегодня.', loadingFriends: 'Загрузка друзей...', emptyFriends: 'Попробуйте отправить кому-нибудь запрос', loadingProfile: 'Загрузка...', noBio: 'Биография ещё не добавлена.', goToProfile: 'Перейти к профилю', verifiedAlt: 'Проверено', moderatorsDesc: 'Модерация сейчас отслеживает', bannedAccounts: 'заблокированных аккаунтов', promoCode: 'Есть промокод? Активируйте его здесь за монеты и награды.' },
+        home: 'Главная', login: 'Войти', loginSub: 'Войдите, чтобы видеть друзей, профиль и ежедневные награды.', notifications: 'Включите уведомления, чтобы получать важные обновления.', enable: 'Включить', profile: 'Профиль', friends: 'Друзья', latestUpdate: 'Последнее обновление сайта', quoteOfDay: 'Цитата дня', getAnotherQuote: 'Показать другую цитату', dailyReward: 'Ежедневная награда', dailyCoins: 'Ежедневные монеты', logInToClaim: 'Войдите, чтобы получить ежедневные монеты.', redeemCode: 'Активировать код', redeemDesc: 'Есть промокод? Активируйте его здесь за монеты и награды.', noModAccess: 'У вас нет доступа модератора.', watchdogDesc: 'Модерация сейчас отслеживает {count} заблокированных аккаунтов.', bannedUsers: 'Заблокированные пользователи', bannedIps: 'Заблокированные IP', pendingAppeals: 'Ожидающие апелляции', announcement: 'Объявление', noAnnouncementsYet: 'Пока нет объявлений', nothingNew: 'Пока ничего нового нет.', publishedOn: 'Опубликовано', loading: 'Загрузка...', pleaseWait: 'Пожалуйста, подождите...', loadingQuote: 'Загрузка цитаты...', noQuotes: 'Цитаты недоступны.', failedQuote: 'Не удалось загрузить цитату.', failedClaim: 'Не удалось получить ежедневные монеты.', alreadyClaimed: 'Вы уже забрали награду сегодня.', earned: 'Вы получили {amount} DF$!', hugeReward: 'Большая награда: {amount} DF$!', comeBackTomorrow: 'Возвращайтесь завтра', available: 'Доступно {date}', nextRewardNotReady: 'Следующая награда ещё не готова.', earnUpTo: 'Заработайте до 10,000 DF$', tapToClaim: 'Нажмите, чтобы получить награду за сегодня.', loadingFriends: 'Загрузка друзей...', emptyFriends: 'Попробуйте отправить кому-нибудь запрос', loadingProfile: 'Загрузка...', noBio: 'Биография ещё не добавлена.', goToProfile: 'Перейти к профилю', verifiedAlt: 'Проверено', close: 'Закрыть', moderatorsDesc: 'Модерация сейчас отслеживает', bannedAccounts: 'заблокированных аккаунтов', promoCode: 'Есть промокод? Активируйте его здесь за монеты и награды.' },
       de: {
-        home: 'Startseite', login: 'Anmelden', loginSub: 'Melde dich an, um deine Freunde, dein Profil und tägliche Belohnungen zu sehen.', notifications: 'Aktiviere Benachrichtigungen, um wichtige Updates zu erhalten.', enable: 'Aktivieren', profile: 'Profil', friends: 'Freunde', latestUpdate: 'Neueste Website-Aktualisierung', quoteOfDay: 'Zitat des Tages', getAnotherQuote: 'Anderes Zitat anzeigen', dailyReward: 'Tägliche Belohnung', dailyCoins: 'Tägliche Coins', logInToClaim: 'Melde dich an, um deine täglichen Coins zu erhalten.', redeemCode: 'Code einlösen', redeemDesc: 'Hast du einen Promo-Code? Löse ihn hier für Coins und Belohnungen ein.', noModAccess: 'Du hast keinen Moderatorzugriff.', watchdogDesc: 'Die Moderation überwacht derzeit {count} gesperrte Konten.', bannedUsers: 'Gesperrte Nutzer', bannedIps: 'Gesperrte IPs', pendingAppeals: 'Ausstehende Einsprüche', announcement: 'Ankündigung', noAnnouncementsYet: 'Noch keine Ankündigungen', nothingNew: 'Derzeit gibt es nichts Neues.', publishedOn: 'Veröffentlicht am', loading: 'Wird geladen...', pleaseWait: 'Bitte warten...', loadingQuote: 'Zitat wird geladen...', noQuotes: 'Keine Zitate verfügbar.', failedQuote: 'Zitat konnte nicht geladen werden.', failedClaim: 'Deine täglichen Coins konnten nicht eingelöst werden.', alreadyClaimed: 'Du hast heute bereits abgeholt.', earned: 'Du hast {amount} DF$ verdient!', hugeReward: 'Große Belohnung: {amount} DF$!', comeBackTomorrow: 'Komm morgen wieder', available: 'Verfügbar {date}', nextRewardNotReady: 'Deine nächste Belohnung ist noch nicht bereit.', earnUpTo: 'Verdiene bis zu 10.000 DF$', tapToClaim: 'Tippe, um deine heutige Belohnung zu erhalten.', loadingFriends: 'Freunde werden geladen...', emptyFriends: 'Versuche, jemandem eine Anfrage zu senden', loadingProfile: 'Wird geladen...', noBio: 'Noch keine Bio hinzugefügt.', goToProfile: 'Zum Profil', verifiedAlt: 'Verifiziert', moderatorsDesc: 'Die Moderation verfolgt derzeit', bannedAccounts: 'gesperrte Konten', promoCode: 'Hast du einen Promo-Code? Löse ihn hier für Coins und Belohnungen ein.' },
+        home: 'Startseite', login: 'Anmelden', loginSub: 'Melde dich an, um deine Freunde, dein Profil und tägliche Belohnungen zu sehen.', notifications: 'Aktiviere Benachrichtigungen, um wichtige Updates zu erhalten.', enable: 'Aktivieren', profile: 'Profil', friends: 'Freunde', latestUpdate: 'Neueste Website-Aktualisierung', quoteOfDay: 'Zitat des Tages', getAnotherQuote: 'Anderes Zitat anzeigen', dailyReward: 'Tägliche Belohnung', dailyCoins: 'Tägliche Coins', logInToClaim: 'Melde dich an, um deine täglichen Coins zu erhalten.', redeemCode: 'Code einlösen', redeemDesc: 'Hast du einen Promo-Code? Löse ihn hier für Coins und Belohnungen ein.', noModAccess: 'Du hast keinen Moderatorzugriff.', watchdogDesc: 'Die Moderation überwacht derzeit {count} gesperrte Konten.', bannedUsers: 'Gesperrte Nutzer', bannedIps: 'Gesperrte IPs', pendingAppeals: 'Ausstehende Einsprüche', announcement: 'Ankündigung', noAnnouncementsYet: 'Noch keine Ankündigungen', nothingNew: 'Derzeit gibt es nichts Neues.', publishedOn: 'Veröffentlicht am', loading: 'Wird geladen...', pleaseWait: 'Bitte warten...', loadingQuote: 'Zitat wird geladen...', noQuotes: 'Keine Zitate verfügbar.', failedQuote: 'Zitat konnte nicht geladen werden.', failedClaim: 'Deine täglichen Coins konnten nicht eingelöst werden.', alreadyClaimed: 'Du hast heute bereits abgeholt.', earned: 'Du hast {amount} DF$ verdient!', hugeReward: 'Große Belohnung: {amount} DF$!', comeBackTomorrow: 'Komm morgen wieder', available: 'Verfügbar {date}', nextRewardNotReady: 'Deine nächste Belohnung ist noch nicht bereit.', earnUpTo: 'Verdiene bis zu 10.000 DF$', tapToClaim: 'Tippe, um deine heutige Belohnung zu erhalten.', loadingFriends: 'Freunde werden geladen...', emptyFriends: 'Versuche, jemandem eine Anfrage zu senden', loadingProfile: 'Wird geladen...', noBio: 'Noch keine Bio hinzugefügt.', goToProfile: 'Zum Profil', verifiedAlt: 'Verifiziert', close: 'Schließen', moderatorsDesc: 'Die Moderation verfolgt derzeit', bannedAccounts: 'gesperrte Konten', promoCode: 'Hast du einen Promo-Code? Löse ihn hier für Coins und Belohnungen ein.' },
       ja: {
-        home: 'ホーム', login: 'ログイン', loginSub: 'サインインして、友達・プロフィール・毎日の報酬を確認しましょう。', notifications: '重要な更新を受け取るには通知をオンにしてください。', enable: '有効にする', profile: 'プロフィール', friends: '友だち', latestUpdate: '最新のサイト更新', quoteOfDay: '今日の名言', getAnotherQuote: '別の名言を表示', dailyReward: '毎日の報酬', dailyCoins: '毎日のコイン', logInToClaim: 'ログインして毎日のコインを受け取りましょう。', redeemCode: 'コードを引き換える', redeemDesc: 'プロモコードがありますか？ここでコインと報酬に交換できます。', noModAccess: 'モデレーター権限がありません。', watchdogDesc: '現在、モデレーションは {count} 件の停止アカウントを追跡しています。', bannedUsers: '停止ユーザー', bannedIps: '停止IP', pendingAppeals: '保留中の異議申し立て', announcement: 'お知らせ', noAnnouncementsYet: 'まだお知らせはありません', nothingNew: '今は新しい情報はありません。', publishedOn: '公開日', loading: '読み込み中...', pleaseWait: 'お待ちください...', loadingQuote: '名言を読み込み中...', noQuotes: '名言がありません。', failedQuote: '名言の読み込みに失敗しました。', failedClaim: '毎日のコインを受け取れませんでした。', alreadyClaimed: '今日はすでに受け取り済みです。', earned: '{amount} DF$ を獲得しました！', hugeReward: '大きな報酬: {amount} DF$！', comeBackTomorrow: 'また明日', available: '{date} に利用可能', nextRewardNotReady: '次の報酬はまだ準備できていません。', earnUpTo: '最大 10,000 DF$ を獲得', tapToClaim: 'タップして今日の報酬を受け取る', loadingFriends: '友だちを読み込み中...', emptyFriends: '誰かにリクエストを送ってみましょう', loadingProfile: '読み込み中...', noBio: 'まだ自己紹介が追加されていません。', goToProfile: 'プロフィールへ', verifiedAlt: '認証済み', moderatorsDesc: '現在モデレーションが追跡している', bannedAccounts: '件の停止アカウント', promoCode: 'プロモコードがありますか？ここでコインと報酬に交換できます。' }
+        home: 'ホーム', login: 'ログイン', loginSub: 'サインインして、友達・プロフィール・毎日の報酬を確認しましょう。', notifications: '重要な更新を受け取るには通知をオンにしてください。', enable: '有効にする', profile: 'プロフィール', friends: '友だち', latestUpdate: '最新のサイト更新', quoteOfDay: '今日の名言', getAnotherQuote: '別の名言を表示', dailyReward: '毎日の報酬', dailyCoins: '毎日のコイン', logInToClaim: 'ログインして毎日のコインを受け取りましょう。', redeemCode: 'コードを引き換える', redeemDesc: 'プロモコードがありますか？ここでコインと報酬に交換できます。', noModAccess: 'モデレーター権限がありません。', watchdogDesc: '現在、モデレーションは {count} 件の停止アカウントを追跡しています。', bannedUsers: '停止ユーザー', bannedIps: '停止IP', pendingAppeals: '保留中の異議申し立て', announcement: 'お知らせ', noAnnouncementsYet: 'まだお知らせはありません', nothingNew: '今は新しい情報はありません。', publishedOn: '公開日', loading: '読み込み中...', pleaseWait: 'お待ちください...', loadingQuote: '名言を読み込み中...', noQuotes: '名言がありません。', failedQuote: '名言の読み込みに失敗しました。', failedClaim: '毎日のコインを受け取れませんでした。', alreadyClaimed: '今日はすでに受け取り済みです。', earned: '{amount} DF$ を獲得しました！', hugeReward: '大きな報酬: {amount} DF$！', comeBackTomorrow: 'また明日', available: '{date} に利用可能', nextRewardNotReady: '次の報酬はまだ準備できていません。', earnUpTo: '最大 10,000 DF$ を獲得', tapToClaim: 'タップして今日の報酬を受け取る', loadingFriends: '友だちを読み込み中...', emptyFriends: '誰かにリクエストを送ってみましょう', loadingProfile: '読み込み中...', noBio: 'まだ自己紹介が追加されていません。', goToProfile: 'プロフィールへ', verifiedAlt: '認証済み', close: '閉じる', moderatorsDesc: '現在モデレーションが追跡している', bannedAccounts: '件の停止アカウント', promoCode: 'プロモコードがありますか？ここでコインと報酬に交換できます。' }
     };
 
 Object.assign(I18N.en,{greetMorning:'Good morning',greetAfternoon:'Good afternoon',greetEvening:'Good evening',heroSub:'Your daily reward and friends are right below.',quickRedeem:'Redeem',quickProfile:'Profile',availableIn:'Next reward in',serverUnreachable:"Couldn't reach the server. Tap to retry.",accountBanned:'This account is banned.'});
@@ -583,6 +720,11 @@ Object.assign(I18N.es,{greetMorning:'Buenos días',greetAfternoon:'Buenas tardes
 Object.assign(I18N.ru,{greetMorning:'Доброе утро',greetAfternoon:'Добрый день',greetEvening:'Добрый вечер',heroSub:'Ежедневная награда и друзья — чуть ниже.',quickRedeem:'Код',quickProfile:'Профиль',availableIn:'Следующая награда через',serverUnreachable:'Не удалось связаться с сервером. Нажмите, чтобы повторить.',accountBanned:'Этот аккаунт заблокирован.'});
 Object.assign(I18N.de,{greetMorning:'Guten Morgen',greetAfternoon:'Guten Tag',greetEvening:'Guten Abend',heroSub:'Deine tägliche Belohnung und deine Freunde findest du direkt darunter.',quickRedeem:'Einlösen',quickProfile:'Profil',availableIn:'Nächste Belohnung in',serverUnreachable:'Server nicht erreichbar. Tippen zum Wiederholen.',accountBanned:'Dieses Konto ist gesperrt.'});
 Object.assign(I18N.ja,{greetMorning:'おはようございます',greetAfternoon:'こんにちは',greetEvening:'こんばんは',heroSub:'毎日の報酬と友だちはこのすぐ下です。',quickRedeem:'引き換え',quickProfile:'プロフィール',availableIn:'次の報酬まで',serverUnreachable:'サーバーに接続できません。タップして再試行。',accountBanned:'このアカウントは停止されています。'});
+Object.assign(I18N.en,{legacyTitle:'Migrate your account',legacyBody:'This account still signs in with an email address. Legacy accounts stop working on {date}. Migrate to a username before then so you don\'t lose access.',legacyDays:'{n} days left',legacyDay:'Last day',legacyPast:'Deadline passed',legacyMigrate:'Migrate now'});
+Object.assign(I18N.es,{legacyTitle:'Migra tu cuenta',legacyBody:'Esta cuenta aún inicia sesión con un correo electrónico. Las cuentas heredadas dejan de funcionar el {date}. Migra a un nombre de usuario antes para no perder el acceso.',legacyDays:'{n} días restantes',legacyDay:'Último día',legacyPast:'Plazo vencido',legacyMigrate:'Migrar ahora'});
+Object.assign(I18N.ru,{legacyTitle:'Перенесите аккаунт',legacyBody:'Этот аккаунт всё ещё входит по адресу электронной почты. Устаревшие аккаунты перестанут работать {date}. Перейдите на имя пользователя заранее, чтобы не потерять доступ.',legacyDays:'Осталось дней: {n}',legacyDay:'Последний день',legacyPast:'Срок истёк',legacyMigrate:'Перенести сейчас'});
+Object.assign(I18N.de,{legacyTitle:'Konto migrieren',legacyBody:'Dieses Konto meldet sich noch mit einer E-Mail-Adresse an. Legacy-Konten funktionieren ab dem {date} nicht mehr. Wechsle vorher zu einem Benutzernamen, damit du den Zugriff nicht verlierst.',legacyDays:'Noch {n} Tage',legacyDay:'Letzter Tag',legacyPast:'Frist abgelaufen',legacyMigrate:'Jetzt migrieren'});
+Object.assign(I18N.ja,{legacyTitle:'アカウントを移行してください',legacyBody:'このアカウントはまだメールアドレスでログインしています。レガシーアカウントは{date}以降使用できなくなります。アクセスを失わないよう、事前にユーザー名へ移行してください。',legacyDays:'残り{n}日',legacyDay:'最終日',legacyPast:'期限切れ',legacyMigrate:'今すぐ移行'});
 
 
     const SUPPORTED_LANGS = ['en', 'es', 'ru', 'de', 'ja'];
@@ -591,7 +733,7 @@ Object.assign(I18N.ja,{greetMorning:'おはようございます',greetAfternoon
     function normalizeLang(v) {
       const s = String(v || '').trim().toLowerCase();
       if (!s) return '';
-      const map = { english: 'en', spanish: 'es', russian: 'ru', german: 'de', japanese: 'ja', jp: 'ja', ja: 'ja', de: 'de', ru: 'ru', es: 'es', en: 'en' };
+      const map = { english: 'en', spanish: 'es', russian: 'ru', german: 'de', japanese: 'ja', jp: 'ja', de: 'de', ru: 'ru', es: 'es', en: 'en' };
       return SUPPORTED_LANGS.includes(s) ? s : (map[s] || s.split(/[-_]/)[0]);
     }
 
@@ -636,7 +778,7 @@ Object.assign(I18N.ja,{greetMorning:'おはようございます',greetAfternoon
       setText('t-pending-appeals', t('pendingAppeals'));
       const p = document.getElementById('profile-arrow'); if (p) p.title = t('goToProfile');
       const v = document.getElementById('preview-verified'); if (v) v.alt = t('verifiedAlt');
-      window.__dailyRender && window.__dailyRender(); window.__heroRender && window.__heroRender();
+      window.__announceRender && window.__announceRender(); window.__dailyRender && window.__dailyRender(); window.__heroRender && window.__heroRender(); window.__legacyRender && window.__legacyRender();
     }
 
     async function resolveLanguage(user) {
@@ -693,27 +835,147 @@ Object.assign(I18N.ja,{greetMorning:'おはようございます',greetAfternoon
       btn.addEventListener('click', async () => { try { await Notification.requestPermission(); } catch (e) {} refresh(); });
     })();
 
+    // ---- Announcements: preview card + detail sheet (images handled here, rich text by dp-rich-components.js)
+    const ANN_IMAGE_RX = /!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g;
+    let annData = null; // { key, title, message, date }
+
+    function annSeen(key) {
+      try { return (localStorage.getItem('last_seen_announcement_id') || localStorage.getItem('last_id')) === key; } catch (e) { return false; }
+    }
+    function annMarkSeen(key) {
+      try { localStorage.setItem('last_seen_announcement_id', key); localStorage.setItem('last_id', key); } catch (e) {}
+    }
+
+    function annImg(alt, url) {
+      const img = document.createElement('img');
+      img.className = 'ann-img';
+      img.src = url;
+      img.alt = alt || '';
+      img.loading = 'lazy';
+      img.referrerPolicy = 'no-referrer';
+      img.addEventListener('error', () => img.remove());
+      return img;
+    }
+
+    function annFlagClipped(el) {
+      customElements.whenDefined(el.localName).then(() => requestAnimationFrame(() => {
+        el.classList.toggle('ann-clipped', el.scrollHeight > el.clientHeight + 1);
+      }));
+    }
+
+    function annFormatDate(date, style) {
+      return date.toLocaleString(currentLang || 'en', { dateStyle: style, timeStyle: 'short' });
+    }
+
+    function renderAnnouncement() {
+      const tEl = document.getElementById('announcement-title');
+      const mEl = document.getElementById('announcement-message');
+      const media = document.getElementById('announcement-media');
+      const footer = document.getElementById('announcement-footer');
+      const dateEl = document.getElementById('announcement-date');
+      if (!tEl || !mEl) return;
+
+      if (!annData) { return; }
+      const { title, message, date } = annData;
+
+      tEl.setAttribute('text', title);
+
+      // Preview: first image on top, remaining text (images stripped) clamped below
+      const first = new RegExp(ANN_IMAGE_RX.source).exec(message);
+      media.replaceChildren();
+      if (first) { media.appendChild(annImg(first[1], first[2])); media.style.display = ''; }
+      else media.style.display = 'none';
+
+      const previewText = message.replace(ANN_IMAGE_RX, '').trim();
+      mEl.style.display = previewText ? '' : 'none';
+      mEl.setAttribute('text', previewText);
+      annFlagClipped(tEl); annFlagClipped(mEl);
+
+      if (date) {
+        dateEl.textContent = `${t('publishedOn')} ${annFormatDate(date, 'medium')}`;
+        footer.style.display = 'flex';
+      } else footer.style.display = 'none';
+
+      renderAnnouncementSheet();
+    }
+
+    function renderAnnouncementSheet() {
+      if (!annData) return;
+      const { title, message, date } = annData;
+      document.getElementById('announcement-sheet-label').textContent = t('latestUpdate');
+      document.getElementById('announcement-close').setAttribute('aria-label', t('close'));
+      document.getElementById('announcement-sheet-title').setAttribute('text', title);
+      document.getElementById('announcement-sheet-date').textContent = date ? `${t('publishedOn')} ${annFormatDate(date, 'long')}` : '';
+
+      // Full body: text segments -> rich-markdown, ![alt](url) segments -> images
+      const body = document.getElementById('announcement-sheet-body');
+      body.replaceChildren();
+      const addText = (txt) => {
+        txt = txt.replace(/^[\r\n]+|[\r\n]+$/g, '');
+        if (!txt.trim()) return;
+        const md = document.createElement('rich-markdown');
+        md.setAttribute('text', txt);
+        body.appendChild(md);
+      };
+      let cursor = 0, m;
+      const rx = new RegExp(ANN_IMAGE_RX.source, 'g');
+      while ((m = rx.exec(message))) {
+        addText(message.slice(cursor, m.index));
+        body.appendChild(annImg(m[1], m[2]));
+        cursor = m.index + m[0].length;
+      }
+      addText(message.slice(cursor));
+    }
+
+    const annScrim = document.getElementById('announcement-scrim');
+    function openAnnouncement() {
+      if (!annData) return;
+      renderAnnouncementSheet();
+      annScrim.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeAnnouncement() {
+      annScrim.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    window.__announceRender = renderAnnouncement;
+
+    (function () {
+      const preview = document.getElementById('announcement-preview');
+      preview.addEventListener('click', openAnnouncement);
+      preview.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAnnouncement(); } });
+      document.getElementById('announcement-close').addEventListener('click', closeAnnouncement);
+      annScrim.addEventListener('click', e => { if (e.target === annScrim) closeAnnouncement(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && annScrim.classList.contains('open')) closeAnnouncement(); });
+    })();
+
     db.collection('announcements').orderBy('timestamp', 'desc').limit(1).onSnapshot(snapshot => {
       const tEl = document.getElementById('announcement-title');
       const mEl = document.getElementById('announcement-message');
+      const media = document.getElementById('announcement-media');
       const footer = document.getElementById('announcement-footer');
-      const dateEl = document.getElementById('announcement-date');
       if (!snapshot.empty) {
-        snapshot.forEach(doc => {
-          const data = doc.data() || {};
-          if (tEl) tEl.textContent = data.title || t('announcement');
-          if (mEl) mEl.textContent = data.message || '';
-          if (data.timestamp && data.timestamp.toDate) {
-            const d = data.timestamp.toDate();
-            if (dateEl) dateEl.textContent = `${t('publishedOn')} ${d.toLocaleString(currentLang || 'en')}`;
-            if (footer) footer.style.display = 'flex';
-          } else if (footer) footer.style.display = 'none';
-        });
+        const doc = snapshot.docs[0];
+        const data = doc.data() || {};
+        const date = data.timestamp && data.timestamp.toDate ? data.timestamp.toDate() : null;
+        annData = {
+          key: doc.id || `${data.title || ''}_${date ? Math.floor(date.getTime() / 1000) : ''}`,
+          title: data.title || t('announcement'),
+          message: data.message || '',
+          date,
+        };
+        renderAnnouncement();
+        // Auto-open once for an announcement the visitor hasn't seen yet
+        if (!annSeen(annData.key)) { annMarkSeen(annData.key); openAnnouncement(); }
       } else {
-        if (tEl) tEl.textContent = t('noAnnouncementsYet');
-        if (mEl) mEl.textContent = t('nothingNew');
-        if (footer) footer.style.display = 'none';
+        annData = null;
+        tEl.setAttribute('text', t('noAnnouncementsYet'));
+        mEl.style.display = ''; mEl.setAttribute('text', t('nothingNew'));
+        media.style.display = 'none';
+        footer.style.display = 'none';
       }
+    }, err => {
+      console.error('Failed to load announcement', err);
     });
 
     function loadQuote() {
@@ -748,7 +1010,7 @@ Object.assign(I18N.ja,{greetMorning:'おはようございます',greetAfternoon
         const previewFrame = document.getElementById('preview-pfp-frame'); if (previewFrame) { if (data.profile_picture_frame && data.profile_picture_frame.trim() !== '') { previewFrame.style.backgroundImage = cssUrl(data.profile_picture_frame); previewFrame.style.display = 'block'; } else previewFrame.style.display = 'none'; }
         const displayName = data['display name'] || user.email; const nameEl = document.getElementById('preview-name'); if (nameEl) nameEl.textContent = displayName;
         const verifiedEl = document.getElementById('preview-verified'); if (verifiedEl) verifiedEl.style.display = data.is_verified ? 'inline' : 'none';
-        const bioEl = document.getElementById('preview-bio'); if (bioEl) bioEl.textContent = data.bio || t('noBio');
+        const bioEl = document.getElementById('preview-bio'); if (bioEl) bioEl.setAttribute('text', data.bio || t('noBio'));
       } catch (e) { console.warn('profile preview failed', e); card.style.display = 'none'; }
     });
 
@@ -815,7 +1077,7 @@ Object.assign(I18N.ja,{greetMorning:'おはようございます',greetAfternoon
       window.__heroRender = render;
       auth.onAuthStateChanged(user => {
         if (unsub) { unsub(); unsub = null; }
-        $('hero').style.display = user ? 'block' : 'none';
+        $('hero').style.display = user ? 'grid' : 'none';
         if (!user) return;
         name = (user.displayName || user.email.split('@')[0] || '').split(' ')[0]; render();
         unsub = db.collection('user_data').doc(user.email).onSnapshot(snap => {
@@ -918,7 +1180,7 @@ Object.assign(I18N.ja,{greetMorning:'おはようございます',greetAfternoon
       db.collection('ban_appeals').get().then(snap => { appealsEl.textContent = snap.size; }).catch(e => console.warn('ban_appeals count failed', e));
     })();
 
-    /* M3 Top App Bar elevation: gain a tonal surface + shadow once the page scrolls */
+    /* Feed header: gain a bottom rule once the page scrolls */
     (function () {
       const header = document.getElementById('feed-header');
       if (!header) return;
@@ -927,9 +1189,289 @@ Object.assign(I18N.ja,{greetMorning:'おはようございます',greetAfternoon
       onScroll();
     })();
 
+    /* Unmigrated (legacy email) accounts: prominent notice until they move to a username */
+    (function () {
+      const card = document.getElementById('legacy-card');
+      if (!card) return;
+      const CUTOFF = new Date('2026-12-31T23:59:59Z'); // same cutoff as the login page and the backend
+      window.__legacyRender = function () {
+        const u = auth.currentUser;
+        const email = (u && u.email) || '';
+        const legacy = !!u && u.providerData.some(p => p.providerId === 'password') &&
+          !email.endsWith('@darkpurpleof.github.io') && !email.endsWith('@users.darkpurpleof.github.io');
+        card.style.display = legacy ? 'flex' : 'none';
+        if (!legacy) return;
+        const days = Math.ceil((CUTOFF - new Date()) / 86400000);
+        setText('t-legacy-title', t('legacyTitle'));
+        setText('t-legacy-body', t('legacyBody', { date: CUTOFF.toLocaleDateString(currentLang, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }) }));
+        setText('t-legacy-btn', t('legacyMigrate'));
+        setText('legacy-days', days <= 0 ? t('legacyPast') : days === 1 ? t('legacyDay') : t('legacyDays', { n: days }));
+        card.classList.toggle('urgent', days <= 14);
+      };
+      auth.onAuthStateChanged(window.__legacyRender);
+    })();
+
     applyTranslations();
   </script>
 
   <div id="toast"></div>
+
+  <script id="hd-script">
+  /* Seasonal themes. On http://development.darkpurpleof.local:8000/ they are picked with URL params:
+       ?theme=<id>|off  (ids = keys of THEMES below)   ?date=YYYY-MM-DD (simulate a day)
+     Everywhere else the theme follows the real date (plus the signed-in user's user_data.birth_date and region). */
+  (function () {
+    'use strict';
+    const DEV = location.hostname === 'development.darkpurpleof.local' && location.port === '8000';
+    const qs = new URLSearchParams(location.search);
+    const pad = n => String(n).padStart(2, '0'), rnd = (a, b) => a + Math.random() * (b - a);
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let today = new Date();
+    const dp = DEV && /^(\d{4})-(\d{2})-(\d{2})$/.exec(qs.get('date') || '');
+    if (dp) today = new Date(+dp[1], +dp[2] - 1, +dp[3], 12);
+
+    const RAINBOW = ['#ff5252', '#ffd740', '#ff80ab', '#40c4ff', '#e040fb', '#ff9100'];
+    // c: v vivid, d deep, t tint, p pale, h hero end, s/sd/sp secondary accent (mid/deep/pale)
+    const THEMES = {
+      christmas: { e: '🎅', title: { en: 'Merry Christmas', es: 'Feliz Navidad', ru: 'С Рождеством', de: 'Frohe Weihnachten', ja: 'メリークリスマス' },
+        c: { v: '#d32f2f', d: '#8e1c1c', t: '#ffb3ab', p: '#ffe3df', h: '#3b0a0a', s: '#f9a825', sd: '#8a5a00', sp: '#fff3c4' },
+        fx: [{ k: 'snow' }, { k: 'emoji', g: ['⭐', '🎁', '🔔'], d: 'down', n: 6 }] },
+      newyear: { e: '🎆', title: { en: 'Happy New Year', es: 'Feliz Año Nuevo', ru: 'С Новым годом', de: 'Frohes neues Jahr', ja: 'あけましておめでとうございます' },
+        c: { v: '#c9961a', d: '#7a5a0a', t: '#ffe08a', p: '#fff4cf', h: '#2a1f05', s: '#8d6e63', sd: '#5d4037', sp: '#f5e6df' },
+        col: ['#ffd54f', '#fff3c4', '#c0c0c0', '#ffffff'], fx: [{ k: 'fireworks' }, { k: 'confetti' }] },
+      valentines: { e: '💖', title: { en: "Happy Valentine's Day", es: 'Feliz Día de San Valentín', ru: 'С Днём святого Валентина', de: 'Alles Gute zum Valentinstag', ja: 'ハッピーバレンタイン' },
+        c: { v: '#e91e63', d: '#a0124a', t: '#ffb1cf', p: '#ffe0ec', h: '#3a0720', s: '#ad1457', sd: '#7b0f3f', sp: '#ffd9e8' },
+        fx: [{ k: 'emoji', g: ['💖', '💗', '💘', '💕'], d: 'up', n: 26 }] },
+      easter: { e: '🐣', title: { en: 'Happy Easter', es: 'Felices Pascuas', ru: 'С Пасхой', de: 'Frohe Ostern', ja: 'ハッピーイースター' },
+        c: { v: '#d65db1', d: '#8a2f72', t: '#ffc2ea', p: '#ffe6f6', h: '#2d1030', s: '#f9a825', sd: '#8a5a00', sp: '#fff3c4' },
+        fx: [{ k: 'emoji', g: ['🥚', '🌸', '🐣', '🐰'], d: 'down', n: 20 }] },
+      halloween: { e: '🎃', title: { en: 'Happy Halloween', es: 'Feliz Halloween', ru: 'Счастливого Хэллоуина', de: 'Frohes Halloween', ja: 'ハッピーハロウィン' },
+        c: { v: '#f57c00', d: '#a24e00', t: '#ffc180', p: '#ffe9d1', h: '#1d1030', s: '#7e57c2', sd: '#4a2c85', sp: '#e8dcff' },
+        fx: [{ k: 'emoji', g: ['👻', '🦇'], d: 'up', n: 12 }, { k: 'emoji', g: ['🎃', '🍂'], d: 'down', n: 12 }] },
+      birthday: { e: '🎂', title: { en: 'Happy birthday', es: 'Feliz cumpleaños', ru: 'С днём рождения', de: 'Alles Gute zum Geburtstag', ja: 'お誕生日おめでとうございます' },
+        c: { v: '#e040fb', d: '#8a1fa0', t: '#f3b3ff', p: '#fbe3ff', h: '#35073f', s: '#ffa000', sd: '#8a5700', sp: '#fff0c9' },
+        col: RAINBOW, fx: [{ k: 'confetti' }, { k: 'emoji', g: ['🎈'], d: 'up', n: 12 }, { k: 'fireworks' }] },
+      independence: { e: '🎆', regions: ['US'], title: { en: 'Happy Independence Day', es: 'Feliz Día de la Independencia', ru: 'С Днём независимости', de: 'Schönen Unabhängigkeitstag', ja: '独立記念日おめでとう' },
+        c: { v: '#2f5fd0', d: '#14307a', t: '#b3c8ff', p: '#e3ecff', h: '#0b1535', s: '#d32f2f', sd: '#8e1c1c', sp: '#ffe3df' },
+        col: ['#ff5252', '#ffffff', '#4d8dff'], fx: [{ k: 'fireworks' }, { k: 'confetti' }] },
+      thanksgiving: { e: '🦃', regions: ['US'], title: { en: 'Happy Thanksgiving', es: 'Feliz Día de Acción de Gracias', ru: 'С Днём благодарения', de: 'Frohes Thanksgiving', ja: '感謝祭おめでとう' },
+        c: { v: '#d9731a', d: '#8a4208', t: '#ffc999', p: '#ffe8d4', h: '#2b1405', s: '#8d4b2f', sd: '#5c2f1c', sp: '#f5e0d6' },
+        fx: [{ k: 'emoji', g: ['🍂', '🍁', '🦃', '🥧'], d: 'down', n: 20 }] },
+      canada: { e: '🍁', regions: ['CA'], title: { en: 'Happy Canada Day', es: 'Feliz Día de Canadá', ru: 'С Днём Канады', de: 'Alles Gute zum Kanada-Tag', ja: 'カナダデーおめでとう' },
+        c: { v: '#e53935', d: '#9a1b1b', t: '#ffb4b0', p: '#ffe5e3', h: '#330909', s: '#b71c1c', sd: '#7f1010', sp: '#ffe3df' },
+        col: ['#ff5252', '#ffffff'], fx: [{ k: 'emoji', g: ['🍁'], d: 'down', n: 22 }, { k: 'fireworks' }] },
+      bastille: { e: '🥖', regions: ['FR'], title: { en: 'Happy Bastille Day', es: 'Feliz Día de la Bastilla', ru: 'С Днём взятия Бастилии', de: 'Schönen Nationalfeiertag', ja: 'パリ祭おめでとう' },
+        c: { v: '#3055c9', d: '#17307f', t: '#b8c8ff', p: '#e6ecff', h: '#0c1538', s: '#d32f2f', sd: '#8e1c1c', sp: '#ffe3df' },
+        col: ['#4d73ff', '#ffffff', '#ff5252'], fx: [{ k: 'fireworks' }, { k: 'emoji', g: ['🥖', '🥐'], d: 'down', n: 8 }] },
+      cinco: { e: '🎉', regions: ['MX', 'US'], title: { en: 'Happy Cinco de Mayo', es: '¡Feliz Cinco de Mayo', ru: 'С Синко де Майо', de: 'Frohen Cinco de Mayo', ja: 'シンコ・デ・マヨおめでとう' },
+        c: { v: '#e4572e', d: '#9c2d12', t: '#ffb9a3', p: '#ffe5dc', h: '#33120a', s: '#fbc02d', sd: '#8a6500', sp: '#fff3c4' },
+        col: RAINBOW, fx: [{ k: 'confetti' }, { k: 'emoji', g: ['🌮', '🎉', '🌶️'], d: 'up', n: 14 }] },
+      lunar: { e: '🧧', title: { en: 'Happy Lunar New Year', es: 'Feliz Año Nuevo Lunar', ru: 'С Лунным Новым годом', de: 'Frohes Neujahrsfest', ja: '春節おめでとうございます' },
+        c: { v: '#e02424', d: '#8f1111', t: '#ffcf70', p: '#fff1cc', h: '#3a0505', s: '#f9a825', sd: '#8a5a00', sp: '#fff3c4' },
+        col: ['#ff5252', '#ffd54f', '#fff3c4'], fx: [{ k: 'fireworks' }, { k: 'emoji', g: ['🏮', '🧧'], d: 'down', n: 12 }] },
+      diwali: { e: '🪔', title: { en: 'Happy Diwali', es: 'Feliz Diwali', ru: 'С Дивали', de: 'Frohes Diwali', ja: 'ディワリおめでとう' },
+        c: { v: '#f59e0b', d: '#9a5a00', t: '#ffd98a', p: '#fff0cf', h: '#2a1700', s: '#c2185b', sd: '#7b0f3f', sp: '#ffd9e8' },
+        col: ['#ffd54f', '#ff9100', '#ff80ab'], fx: [{ k: 'emoji', g: ['🪔', '✨'], d: 'up', n: 16 }, { k: 'fireworks' }] }
+    };
+
+    /* ---------- date logic ---------- */
+    function easter(y) {
+      const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+        g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
+        l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+        mo = Math.floor((h + l - 7 * m + 114) / 31), da = (h + l - 7 * m + 114) % 31 + 1;
+      return new Date(y, mo - 1, da, 12);
+    }
+    function isBday(raw, d) { // user_data.birth_date = "DD/MM/YYYY"; Feb 29 is celebrated on Feb 28 in non-leap years
+      const m = /^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})\s*$/.exec(String(raw || ''));
+      if (!m) return false;
+      let bd = +m[1]; const bm = +m[2], y = d.getFullYear();
+      if (bm === 2 && bd === 29 && !((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0)) bd = 28;
+      return bd === d.getDate() && bm === d.getMonth() + 1;
+    }
+    // Lunar New Year and Diwali move every year (lunisolar): known dates, MM-DD (2026-2030 / 2032)
+    const LUNAR = { 2026: '02-17', 2027: '02-06', 2028: '01-26', 2029: '02-13', 2030: '02-03', 2032: '02-11' };
+    const DIWALI = { 2026: '11-08', 2027: '10-29', 2028: '10-17', 2029: '11-05', 2030: '10-26' };
+    function nthWeekday(y, mo, wd, n) { const f = new Date(y, mo, 1, 12); return new Date(y, mo, 1 + (wd - f.getDay() + 7) % 7 + 7 * (n - 1), 12); }
+    function auto(bday) {
+      if (bday) return 'birthday';
+      const y = today.getFullYear(), m = today.getMonth() + 1, d = today.getDate(), R = userRegion;
+      const day0 = new Date(y, m - 1, d, 12);
+      const since = md => { if (!md) return -1; const t = md.split('-'); return Math.round((day0 - new Date(y, +t[0] - 1, +t[1], 12)) / 864e5); };
+      const at = (mm, dd) => m === mm && d === dd;
+      if (m === 12 && d >= 20 && d <= 26) return 'christmas';
+      if (at(12, 31) || at(1, 1)) return 'newyear';
+      if (at(2, 14)) return 'valentines';
+      const lu = since(LUNAR[y]); if (lu >= 0 && lu <= 2) return 'lunar';
+      const es = Math.round((day0 - easter(y)) / 864e5); if (es === 0 || es === -1) return 'easter'; // Easter Saturday + Sunday
+      // Country events only show once the user's region (user_data.region) is known and matches
+      for (const [id, mm, dd] of [['independence', 7, 4], ['canada', 7, 1], ['bastille', 7, 14], ['cinco', 5, 5]])
+        if (at(mm, dd) && THEMES[id].regions.includes(R)) return id;
+      if (m === 10 && d >= 25) return 'halloween';
+      if (R === 'US' && +day0 === +nthWeekday(y, 10, 4, 4)) return 'thanksgiving'; // 4th Thursday of November
+      const di = since(DIWALI[y]); if (di >= 0 && di <= 2) return 'diwali';
+      return null;
+    }
+    function resolve() {
+      if (DEV && qs.has('theme')) {
+        const v = (qs.get('theme') || '').toLowerCase();
+        if (v === 'off' || v === 'none') return null;
+        if (THEMES[v]) return v;
+      }
+      return auto(userBday);
+    }
+
+    /* ---------- particles ---------- */
+    const FX = {
+      snow(W, H) {
+        const p = Array.from({ length: Math.min(110, Math.round(W / 12)) }, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(1.4, 4), v: rnd(.5, 1.6), ph: rnd(0, 6.28) }));
+        return {
+          step(dt) { for (const s of p) { s.y += s.v * dt; s.ph += .01 * dt; s.x += Math.sin(s.ph) * .5 * dt; if (s.y > H + 5) { s.y = -5; s.x = rnd(0, W); } } },
+          draw(c) { c.fillStyle = document.body.classList.contains('light') ? 'rgba(120,160,215,.85)' : 'rgba(255,255,255,.85)'; for (const s of p) { c.beginPath(); c.arc(s.x, s.y, s.r, 0, 6.283); c.fill(); } }
+        };
+      },
+      confetti(W, H, o, col) {
+        const cols = col || RAINBOW;
+        const p = Array.from({ length: Math.min(80, Math.round(W / 14)) }, () => ({ x: rnd(0, W), y: rnd(-H, H), w: rnd(5, 9), h: rnd(8, 14), v: rnd(1, 2.6), ph: rnd(0, 6.28), r: rnd(0, 6.28), vr: rnd(-.08, .08), c: cols[Math.floor(rnd(0, cols.length))] }));
+        return {
+          step(dt) { for (const s of p) { s.y += s.v * dt; s.ph += .05 * dt; s.r += s.vr * dt; s.x += Math.sin(s.ph) * .6 * dt; if (s.y > H + 14) { s.y = -14; s.x = rnd(0, W); } } },
+          draw(c) { for (const s of p) { c.save(); c.translate(s.x, s.y); c.rotate(s.r); c.scale(1, Math.cos(s.ph)); c.fillStyle = s.c; c.fillRect(-s.w / 2, -s.h / 2, s.w, s.h); c.restore(); } }
+        };
+      },
+      emoji(W, H, o) {
+        const up = o.d === 'up';
+        const mk = fresh => ({ x: rnd(0, W), y: fresh ? rnd(0, H) : (up ? H + 40 : -40), s: rnd(16, 34), v: rnd(.4, 1.3), ph: rnd(0, 6.28), g: o.g[Math.floor(rnd(0, o.g.length))] });
+        const p = Array.from({ length: Math.min(o.n, Math.max(6, Math.round(W / 55))) }, () => mk(true));
+        return {
+          step(dt) { for (let i = 0; i < p.length; i++) { const s = p[i]; s.y += (up ? -s.v : s.v) * dt; s.ph += .02 * dt; s.x += Math.sin(s.ph) * .6 * dt; if (up ? s.y < -40 : s.y > H + 40) p[i] = mk(false); } },
+          draw(c) { c.globalAlpha = .8; c.textAlign = 'center'; c.textBaseline = 'middle'; for (const s of p) { c.font = s.s + 'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; c.fillText(s.g, s.x, s.y); } c.globalAlpha = 1; }
+        };
+      },
+      fireworks(W, H, o, col) {
+        const cols = col || ['#ffd54f', '#ff8a80', '#80d8ff', '#ff80ab'];
+        let sp = [], timer = 0;
+        return {
+          step(dt) {
+            timer -= dt * 16.67;
+            if (timer <= 0) {
+              timer = rnd(700, 1400); const cx = rnd(W * .15, W * .85), cy = rnd(H * .12, H * .45), c = cols[Math.floor(rnd(0, cols.length))];
+              for (let i = 0; i < 46; i++) { const a = rnd(0, 6.283), v = rnd(1.5, 4.5); sp.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(55, 90), max: 90, c }); }
+            }
+            for (const s of sp) { s.x += s.vx * dt; s.y += s.vy * dt; s.vy += .04 * dt; s.vx *= .985; s.life -= dt; }
+            sp = sp.filter(s => s.life > 0);
+          },
+          draw(c) { for (const s of sp) { c.globalAlpha = Math.max(0, s.life / s.max); c.fillStyle = s.c; c.beginPath(); c.arc(s.x, s.y, 2, 0, 6.283); c.fill(); } c.globalAlpha = 1; }
+        };
+      }
+    };
+
+    function startFx(T) {
+      const cv = document.createElement('canvas'); cv.className = 'hd-canvas'; document.body.appendChild(cv);
+      const c = cv.getContext('2d'); let W, H, effs, raf, last = performance.now(), alive = true;
+      function size() {
+        const r = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+        cv.width = W * r; cv.height = H * r; c.setTransform(r, 0, 0, r, 0, 0);
+        effs = T.fx.map(o => FX[o.k](W, H, o, T.col));
+      }
+      function loop(now) {
+        if (!alive) return;
+        const dt = Math.min(3, (now - last) / 16.67); last = now;
+        c.clearRect(0, 0, W, H);
+        for (const e of effs) { e.step(dt); e.draw(c); }
+        raf = requestAnimationFrame(loop);
+      }
+      size(); addEventListener('resize', size); raf = requestAnimationFrame(loop);
+      return { stop() { alive = false; cancelAnimationFrame(raf); removeEventListener('resize', size); cv.remove(); } };
+    }
+
+    /* ---------- apply / render ---------- */
+    const FXLABEL = { en: 'Effects', es: 'Efectos', ru: 'Эффекты', de: 'Effekte', ja: 'エフェクト' };
+    const lang = () => (typeof currentLang === 'string' && FXLABEL[currentLang]) ? currentLang : 'en';
+    const fxOn = () => { try { return localStorage.getItem('hd_fx') !== 'off'; } catch (e) { return true; } };
+    const styleEl = document.createElement('style'); styleEl.id = 'hd-vars'; document.head.appendChild(styleEl);
+    let cur = null, fx = null, els = [], bannerEl = null, userBday = false, userName = '', userRegion = '';
+
+    function css(id) {
+      const c = THEMES[id].c;
+      return `html[data-holiday]{--brand-vivid:${c.v};--brand-deep:${c.d};--brand-tint:${c.t};--brand-pale:${c.p};--md-primary:${c.t};--md-primary-container:${c.d};--md-on-primary-container:${c.p};--md-inverse-primary:${c.v};--md-tertiary:${c.s};--md-tertiary-container:${c.sd};--tertiary-deep:${c.sd};--tertiary-pale:${c.sp};--accent-soft:${c.v}2e;--community-hover:${c.v};--hero-end:${c.h};--hd-emoji:"${THEMES[id].e}"}` +
+        `html[data-holiday] body.light{--md-primary:${c.v};--md-primary-container:${c.p};--md-on-primary-container:${c.d};--md-inverse-primary:${c.t};--md-tertiary:${c.s};--md-tertiary-container:${c.sd};--md-on-tertiary-container:${c.sp};--accent-soft:${c.v}1f}`;
+    }
+    function renderText() {
+      if (!bannerEl || !cur) return;
+      const l = lang(), T = THEMES[cur], bang = l === 'ja' ? '！' : '!';
+      const name = cur === 'birthday' && userName ? ', ' + userName : '';
+      bannerEl.querySelector('.hd-title').textContent = (l === 'es' ? '¡' : '') + (T.title[l] || T.title.en) + name + bang;
+      bannerEl.querySelector('.hd-sub').textContent = today.toLocaleDateString(l, { weekday: 'long', month: 'long', day: 'numeric' });
+      bannerEl.querySelector('.hd-fx').textContent = '✨ ' + FXLABEL[l];
+    }
+    function clear() {
+      if (fx) { fx.stop(); fx = null; }
+      els.forEach(e => e.remove()); els = []; bannerEl = null; styleEl.textContent = '';
+      document.documentElement.removeAttribute('data-holiday');
+    }
+    function apply(id) {
+      if (id === cur) { renderText(); return; }
+      clear(); cur = id; syncDev();
+      if (!id) return;
+      const T = THEMES[id];
+      document.documentElement.dataset.holiday = id; styleEl.textContent = css(id);
+
+      const deco = document.createElement('div'); deco.className = 'hd-deco'; deco.dataset.k = id; deco.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(deco); els.push(deco);
+
+      bannerEl = document.createElement('div'); bannerEl.className = 'hd-banner'; bannerEl.setAttribute('role', 'status');
+      bannerEl.innerHTML = '<div class="hd-emoji" aria-hidden="true"></div><div class="hd-text"><div class="hd-title"></div><div class="hd-sub"></div></div><button type="button" class="hd-fx"></button>';
+      bannerEl.querySelector('.hd-emoji').textContent = T.e;
+      const header = document.getElementById('feed-header');
+      if (header) header.after(bannerEl); else document.querySelector('.feed').prepend(bannerEl);
+      els.push(bannerEl);
+
+      const btn = bannerEl.querySelector('.hd-fx');
+      btn.hidden = reduce;
+      const sync = () => btn.setAttribute('aria-pressed', String(fxOn()));
+      sync();
+      btn.addEventListener('click', () => {
+        const on = !fxOn();
+        try { localStorage.setItem('hd_fx', on ? 'on' : 'off'); } catch (e) {}
+        if (on && !fx && !reduce) fx = startFx(T); else if (!on && fx) { fx.stop(); fx = null; }
+        sync();
+      });
+      renderText();
+      if (!reduce && fxOn()) fx = startFx(T);
+    }
+
+    /* ---------- dev switcher (only on development.darkpurpleof.local:8000) ---------- */
+    let devSel = null;
+    function syncDev() { if (devSel) devSel.value = DEV && qs.has('theme') ? (qs.get('theme') || 'auto').toLowerCase() : 'auto'; }
+    if (DEV) {
+      const box = document.createElement('div'); box.className = 'hd-dev';
+      box.innerHTML = '<span>Theme</span><select aria-label="Theme preview"></select>';
+      devSel = box.querySelector('select');
+      ['auto', 'off', ...Object.keys(THEMES)].forEach(v => { const o = document.createElement('option'); o.value = o.textContent = v; devSel.appendChild(o); });
+      devSel.addEventListener('change', () => { const p = new URLSearchParams(location.search); if (devSel.value === 'auto') p.delete('theme'); else p.set('theme', devSel.value); location.search = p.toString(); });
+      document.body.appendChild(box);
+    }
+
+    // keep banner text in sync when the page language changes
+    if (typeof applyTranslations === 'function') {
+      const orig = applyTranslations;
+      applyTranslations = function () { const r = orig.apply(this, arguments); try { renderText(); } catch (e) {} return r; };
+    }
+
+    apply(resolve());
+    auth.onAuthStateChanged(async u => {
+      userBday = false; userName = ''; userRegion = '';
+      if (u && u.email) {
+        try {
+          const s = await db.collection('user_data').doc(u.email).get(), d = s.exists ? s.data() || {} : {};
+          userBday = isBday(d.birth_date, today);
+          userName = String(d['display name'] || u.displayName || '').trim().split(' ')[0];
+          const rg = /^([A-Za-z]{2})/.exec(String(d.region || d.country || '').trim()); userRegion = rg ? rg[1].toUpperCase() : '';
+        } catch (e) { console.warn('theme: profile lookup failed', e); }
+      }
+      apply(resolve());
+    });
+  })();
+  </script>
 </body>
 </html>

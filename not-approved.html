@@ -9,133 +9,210 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
 <link rel="manifest" href="/site.webmanifest">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
 :root{
   --bg:#171717;
   --card:#1f1f1f;
-  --inner-card:#111111;
+  --inner-card:#141414;
   --text:#eaeaea;
   --muted:#a8a8a8;
   --accent:#6b21a8;
   --accent-strong:#5b21b6;
+  --accent-text:#c9a8ff;
   --border:rgba(255,255,255,0.1);
+  --border-strong:rgba(255,255,255,0.2);
+  --hover:rgba(255,255,255,0.05);
+  --danger:#f0605d;
+  --danger-soft:rgba(240,96,93,0.14);
+  --warn:#e6b800;
+  --warn-soft:rgba(230,184,0,0.14);
+  --ok:#4ade80;
 }
 body.light{
   --bg:#f6f8fb;
-  --card:#fff;
-  --inner-card:#e5e7eb;
+  --card:#ffffff;
+  --inner-card:#eceef3;
   --text:#0f172a;
   --muted:#475569;
-  --accent:#6b21a8;
-  --accent-strong:#5b21b6;
-  --border:rgba(0,0,0,0.06);
+  --accent-text:#5b21b6;
+  --border:rgba(0,0,0,0.1);
+  --border-strong:rgba(0,0,0,0.22);
+  --hover:rgba(0,0,0,0.045);
+  --danger:#c62828;
+  --danger-soft:rgba(198,40,40,0.1);
+  --warn:#a87900;
+  --warn-soft:rgba(168,121,0,0.12);
+  --ok:#15803d;
 }
+*{box-sizing:border-box;}
+[hidden]{display:none !important;}
 html,body{
-  height:100%;
   margin:0;
-  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial;
+  min-height:100%;
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   background:var(--bg);
   color:var(--text);
-  transition:background .25s,color .25s;
 }
-body{
-  display:flex;
-  flex-direction:column;
-  min-height:100vh;
-}
-dp-topbar{
-  display:block;
-  position:sticky;
-  top:0;
-  z-index:100;
-}
+body{display:flex;flex-direction:column;min-height:100vh;}
+dp-topbar{display:block;position:sticky;top:0;z-index:100;}
+button{font:inherit;color:inherit;}
+:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px;}
+
 main.wrapper{
   flex:1;
   display:flex;
   align-items:center;
   justify-content:center;
-  padding:24px;
-  box-sizing:border-box;
+  padding:28px 16px 48px;
 }
+
+/* ---------- card ---------- */
 .card{
-  background:var(--card);
-  border-radius:12px;
-  padding:24px;
-  border:1px solid var(--border);
-  max-width:600px;
   width:100%;
-  color:var(--text);
+  max-width:580px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:26px 26px 22px;
+  box-shadow:0 18px 50px rgba(0,0,0,0.28);
 }
-h1{
-  margin:0 0 12px 0;
-  font-size:22px;
-  font-weight:700;
+.head{display:flex;align-items:center;gap:14px;min-height:44px;margin-bottom:6px;}
+.head .grow{flex:1;min-width:0;}
+.sig{
+  width:44px;height:44px;flex:none;border-radius:12px;
+  display:grid;place-items:center;
+  background:var(--danger-soft);color:var(--danger);
 }
-p, span{
-  font-size:14px;
-  color:var(--text);
-  margin:6px 0;
-}
-strong{
-  color:var(--text);
-}
-.inner-card{
+.sig.warn{background:var(--warn-soft);color:var(--warn);}
+.sig svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-0.01em;line-height:1.25;}
+h2{margin:0 0 8px;font-size:15px;font-weight:700;}
+p{margin:0;font-size:14px;line-height:1.55;color:var(--text);}
+.lead{margin:10px 0 22px;font-size:15px;color:var(--text);}
+.muted{color:var(--muted);}
+
+.section{margin-top:22px;}
+.section:first-of-type{margin-top:0;}
+
+/* ---------- activity box ---------- */
+.activity{
   background:var(--inner-card);
-  border-radius:8px;
-  padding:12px;
-  margin:12px 0;
   border:1px solid var(--border);
+  border-radius:12px;
+  padding:6px 16px 14px;
 }
-button, .footer-btn{
-  background:var(--accent);
-  color:#fff;
-  border:none;
-  padding:12px;
-  border-radius:8px;
-  font-weight:700;
-  cursor:pointer;
-  margin-top:12px;
-  width:100%;
-  transition:background .2s;
+.row{padding:12px 0;border-bottom:1px solid var(--border);}
+.row:last-of-type{border-bottom:none;}
+.row .k{font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:3px;}
+.row .v{font-size:14.5px;line-height:1.5;overflow-wrap:anywhere;}
+.act-main{display:flex;gap:16px;align-items:flex-start;padding-top:12px;}
+.act-fields{flex:1;min-width:0;}
+.act-fields .row{border:0;padding:0 0 12px;}
+.act-fields .row:last-child{padding-bottom:4px;}
+.thumb{
+  flex:none;width:150px;height:150px;border-radius:10px;overflow:hidden;
+  border:1px solid var(--border-strong);background:var(--hover);display:block;
 }
-button:hover,.footer-btn:hover{
-  background:var(--accent-strong);
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.full{margin-top:6px;}
+.full img{display:block;width:100%;max-height:420px;object-fit:contain;border:1px solid var(--border);border-radius:10px;background:var(--hover);}
+.case-id{margin:8px 2px 0;font-size:12px;color:var(--muted);opacity:.7;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.more{
+  width:100%;margin-top:6px;padding:10px;
+  background:var(--hover);border:1px solid var(--border);border-radius:8px;
+  font-weight:600;font-size:13.5px;cursor:pointer;
 }
-.footer{
-  display:flex;
-  gap:12px;
-  margin-top:12px;
-  flex-wrap:wrap;
-  justify-content:center;
+.more:hover{background:var(--border);}
+
+/* ---------- lists ---------- */
+ul.rules{margin:0 0 12px;padding:0 0 0 20px;font-size:14px;line-height:1.55;}
+ul.rules li{margin:4px 0;}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 18px;border-radius:10px;
+  background:var(--hover);border:1px solid var(--border);
+  font-weight:600;font-size:14px;line-height:1;cursor:pointer;
+  text-decoration:none;color:var(--text);white-space:nowrap;
+  transition:background .15s, border-color .15s, opacity .15s;
 }
-.footer-btn{
-  background:var(--card);
-  color:var(--text);
-  border:1px solid var(--border);
-  text-decoration:none;
-  text-align:center;
+.btn:hover{background:var(--border);}
+.btn.primary{background:var(--accent);border-color:transparent;color:#fff;font-weight:700;}
+.btn.primary:hover{background:var(--accent-strong);}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn.primary:disabled:hover{background:var(--accent);}
+.btn.small{padding:8px 12px;font-size:13px;border-radius:8px;}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted);}
+.btn.ghost:hover{background:var(--hover);color:var(--text);}
+.btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.link-note{font-size:14px;line-height:1.55;color:var(--muted);margin-bottom:10px;}
+
+/* ---------- reactivation / status ---------- */
+.status{
+  border:1px solid var(--border);border-radius:12px;
+  background:var(--inner-card);padding:14px 16px;
 }
+.status p{font-size:14px;}
+.status .tos{
+  display:flex;align-items:flex-start;gap:10px;margin-top:12px;
+  font-size:14px;line-height:1.45;cursor:pointer;
+}
+.status .tos input{
+  width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--accent);cursor:pointer;
+}
+.status .tos a{color:var(--accent-text);text-decoration:underline;}
+
+/* ---------- footer ---------- */
+.foot{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin-top:26px;padding-top:18px;border-top:1px solid var(--border);
+}
+.foot .actions{display:flex;gap:8px;margin-left:auto;}
+.pill{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:10px 14px;border-radius:10px;
+  border:1px solid var(--border-strong);background:var(--inner-card);
+  font-size:14px;
+}
+.pill svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+.pill b{font-weight:700;}
+.pill .val{font-variant-numeric:tabular-nums;color:var(--muted);}
+.pill.warn svg{color:var(--warn);}
+.pill.danger svg{color:var(--danger);}
+.pill.ok svg{color:var(--ok);}
+
+/* ---------- loading / guest ---------- */
+.skel .bar{height:14px;border-radius:6px;background:var(--hover);margin:12px 0;}
+.skel .bar.w1{width:50%;height:22px;} .skel .bar.w2{width:80%;} .skel .bar.w3{width:100%;height:120px;border-radius:12px;}
+.center{text-align:center;padding:10px 0 4px;}
+.center .sig{margin:0 auto 14px;}
+.center p{margin:8px 0 18px;color:var(--muted);}
+
 #toast{
-  position:fixed;
-  top:18px;
-  left:50%;
-  transform:translateX(-50%);
-  padding:10px 14px;
-  border-radius:10px;
-  font-weight:700;
-  display:none;
-  z-index:99999;
-  color:#fff;
-  box-sizing:border-box;
+  position:fixed;top:18px;left:50%;transform:translateX(-50%);
+  padding:10px 14px;border-radius:10px;font-weight:700;font-size:14px;
+  display:none;z-index:99999;color:#fff;max-width:90vw;
 }
 #toast.purple{background:var(--accent-strong);}
 #toast.red{background:#c00;}
 #toast.yellow{background:#e6b800;color:#222;}
+
+@media (max-width:520px){
+  .card{padding:20px 18px 18px;border-radius:14px;}
+  .thumb{width:104px;height:104px;}
+  .act-main{gap:12px;}
+  .foot{flex-direction:column;align-items:stretch;}
+  .foot .actions{margin-left:0;}
+  .foot .actions .btn{flex:1;}
+  .pill{justify-content:center;}
+  h1{font-size:20px;}
+}
 </style>
 
-<!-- Firebase clásico arriba de todo -->
+<!-- Firebase -->
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
@@ -149,183 +226,352 @@ button:hover,.footer-btn:hover{
     messagingSenderId: "520651082420",
     appId: "1:520651082420:web:bb05c0c3fd64517952e5e1"
   };
-
   if (!firebase.apps.length) {
     firebase.initializeApp(firebaseConfig);
   }
 </script>
 
 <script src="/dp-topbar.js"></script>
+<script type="module" src="/banned-i18n.js"></script>
 </head>
 <body>
 <dp-topbar></dp-topbar>
 
 <main class="wrapper">
-  <div class="card" role="region" aria-label="Account status">
-    <h1 id="title"></h1>
-    <p id="reviewed"></p>
-    <p id="mod-note"></p>
+  <section class="card" role="region" aria-label="Account status">
 
-    <div class="inner-card" id="details" style="display:none;">
-      <p><strong>Reason:</strong> <span id="reason"></span></p>
-      <p><strong>Offensive Item Content:</strong></p>
-      <div id="offensive-preview"></div>
+    <!-- loading -->
+    <div id="view-loading" class="skel" aria-hidden="true">
+      <div class="bar w1"></div><div class="bar w2"></div><div class="bar w3"></div>
     </div>
 
-    <p id="guidelines" style="margin-top:12px;">Please follow the community guidelines so the platform can be fun for all people.</p>
-
-    <p id="status-text" style="margin-top:12px;"></p>
-
-    <div id="reactivate-container" style="display:none;margin-top:12px;">
-      <p id="reactivate-text"></p>
-      <label style="display:flex;align-items:center;gap:8px;margin-top:8px;">
-        <input type="checkbox" id="agree-checkbox"> I agree to the Terms of Service
-      </label>
-      <button id="reactivate-btn" disabled>Reactivate Account</button>
+    <!-- signed out -->
+    <div id="view-guest" class="center" hidden>
+      <div class="sig warn"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+      <h1>You’re not logged in</h1>
+      <p>Please log in first to see your account status.</p>
+      <a class="btn primary" href="/login">Log in</a>
     </div>
-    <button id="logout-btn">Log Out</button>
-  </div>
+
+    <!-- step 1: what we reviewed -->
+    <div id="view-review" hidden>
+      <div class="head">
+        <span class="sig" id="sig"><svg viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19L12 3.5z"/><path d="M12 10v4.5M12 17.4v.1"/></svg></span>
+        <div class="grow"><h1 id="title" tabindex="-1"></h1></div>
+        <button type="button" class="btn ghost small js-logout">Log out</button>
+      </div>
+      <p class="lead" id="intro"></p>
+
+      <div class="section">
+        <h2>Latest activity we reviewed</h2>
+        <div class="activity">
+          <div class="act-main">
+            <a class="thumb" id="thumb" target="_blank" rel="noopener" hidden><img id="thumb-img" alt=""></a>
+            <div class="act-fields">
+              <div class="row"><div class="k">Reason</div><div class="v" id="reason"></div></div>
+              <div class="row" id="content-row" hidden><div class="k">Offensive item content</div><div class="v" id="content-text"></div></div>
+              <div class="row"><div class="k">Review date</div><div class="v" id="reviewed"></div></div>
+              <div class="row"><div class="k">Moderator note</div><div class="v" id="mod-note"></div></div>
+            </div>
+          </div>
+          <div id="extra" hidden>
+            <div class="row" id="asset-row" hidden><div class="k">Asset ID</div><div class="v" id="asset-id"></div></div>
+            <div class="full" id="full" hidden><img id="full-img" alt=""></div>
+          </div>
+          <button type="button" class="more" id="more-btn" aria-expanded="false" hidden>View more</button>
+        </div>
+        <div class="case-id" id="case-id" hidden></div>
+      </div>
+
+      <div class="foot">
+        <div class="pill js-pill"></div>
+        <div class="actions"><button type="button" class="btn primary" id="continue-btn">Continue</button></div>
+      </div>
+    </div>
+
+    <!-- step 2: what happens next -->
+    <div id="view-next" hidden>
+      <div class="head">
+        <button type="button" class="btn ghost small" id="back-btn">
+          <svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg>Back
+        </button>
+        <div class="grow"></div>
+        <button type="button" class="btn ghost small js-logout">Log out</button>
+      </div>
+
+      <div class="section">
+        <h2 id="next-title" tabindex="-1">Rule violations add up</h2>
+        <ul class="rules" id="rules-list"></ul>
+        <a class="btn small" id="rules-link" target="_blank" rel="noopener">View rules</a>
+      </div>
+
+      <div class="section">
+        <h2>Did we make a mistake?</h2>
+        <p class="link-note">You can appeal or ask us to review this decision here.</p>
+        <a class="btn small" id="appeal-link">Report a mistake</a>
+      </div>
+
+      <div class="section">
+        <div class="status" id="status-box">
+          <p id="status-text"></p>
+          <label class="tos" id="tos-row" hidden>
+            <input type="checkbox" id="agree-checkbox">
+            <span>I agree to the <a id="tos-link" href="/terms" target="_blank" rel="noopener">Terms of Service</a></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="foot">
+        <div class="pill js-pill"></div>
+        <div class="actions"><button type="button" class="btn primary" id="reactivate-btn" disabled>Reactivate account</button></div>
+      </div>
+    </div>
+
+  </section>
 </main>
 
 <div id="toast"></div>
 
 <script>
-function showToast(msg, color="purple", duration=3500){
-  const t = document.getElementById("toast");
-  t.textContent = msg;
-  t.className = color + " show";
-  t.style.display = "block";
-  setTimeout(() => {
-    t.className = color + " hide";
-    setTimeout(() => {
-      t.style.display = "none";
-      t.className = "";
-    }, 400);
-  }, duration);
-}
+/* Where the "View rules", terms and appeal buttons go. Change here if a route differs. */
+const LINKS = { rules: '/terms', terms: '/terms', appeal: '/support' };
 
-// Dark/Light toggle
-const toggleBtn = document.createElement("button");
-toggleBtn.textContent = "🌙";
-toggleBtn.style.position = "absolute";
-toggleBtn.style.top = "10px";
-toggleBtn.style.right = "10px";
-toggleBtn.style.fontSize = "1.5em";
-toggleBtn.style.background = "none";
-toggleBtn.style.border = "none";
-toggleBtn.style.cursor = "pointer";
-document.body.appendChild(toggleBtn);
-
-toggleBtn.addEventListener("click", () => {
-  const isLight = document.body.classList.contains("light");
-  document.body.classList.toggle("light", !isLight);
-  toggleBtn.textContent = isLight ? "🌙" : "☀️";
-  localStorage.setItem("theme", !isLight ? "light" : "dark");
-});
-
-if (localStorage.getItem("theme") === "light") {
-  document.body.classList.add("light");
-  toggleBtn.textContent = "☀️";
-}
-
+const $ = id => document.getElementById(id);
 const auth = firebase.auth();
 const db = firebase.firestore();
 
-const agreeCheckbox = document.getElementById("agree-checkbox");
-const reactivateBtn = document.getElementById("reactivate-btn");
+if (localStorage.getItem('theme') === 'light') document.body.classList.add('light');
 
-agreeCheckbox.addEventListener("change", e => {
-  reactivateBtn.disabled = !e.target.checked;
-});
-
-document.getElementById("reactivate-btn").addEventListener("click", async () => {
-  const user = auth.currentUser;
-  if (!user) return;
-
-  try {
-    await db.collection("banned_users").doc(user.email).delete();
-    showToast("Account reactivated!", "purple");
-    window.location.href = "/index";
-  } catch (err) {
-    showToast("Failed to reactivate!", "red");
-    console.error(err);
-  }
-});
-
-document.getElementById("logout-btn").addEventListener("click", async () => {
-  await auth.signOut();
-  window.location.href = "/login";
-});
-
-function formatDate(ts) {
-  return ts.toLocaleString();
+function showToast(msg, color = 'purple', duration = 3500){
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = color;
+  t.style.display = 'block';
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { t.style.display = 'none'; t.className = ''; }, duration);
 }
 
-auth.onAuthStateChanged(async user => {
-  const title = document.getElementById("title");
-  const reviewed = document.getElementById("reviewed");
-  const modNote = document.getElementById("mod-note");
-  const details = document.getElementById("details");
-  const reasonEl = document.getElementById("reason");
-  const offensive = document.getElementById("offensive-preview");
-  const reactivateContainer = document.getElementById("reactivate-container");
-  const reactivateText = document.getElementById("reactivate-text");
-  const checkbox = document.getElementById("agree-checkbox");
-  const reactivateBtn = document.getElementById("reactivate-btn");
-  const statusText = document.getElementById("status-text");
+const ICON = {
+  warn:'<svg viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19L12 3.5z"/><path d="M12 10v4.5M12 17.4v.1"/></svg>',
+  clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  check:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>',
+  block:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>'
+};
 
-  if (!user) {
-    title.innerText = "Not logged in!";
-    reviewed.innerHTML = 'Please <a href="/login" style="color:var(--accent);text-decoration:underline;">log in</a> first.';
-    return;
-  }
+function show(view){
+  ['loading','guest','review','next'].forEach(v => { $('view-' + v).hidden = (v !== view); });
+}
 
-  const email = user.email;
-  const banSnap = await db.collection("banned_users").doc(email).get();
+function toDate(v){
+  if (!v) return null;
+  if (typeof v.toDate === 'function') return v.toDate();
+  const d = new Date(v);
+  return isNaN(d.getTime()) ? null : d;
+}
+function fmtDate(d){
+  try { return d.toLocaleString(undefined, { dateStyle:'long', timeStyle:'short' }); }
+  catch(e){ return d.toLocaleString(); }
+}
+function pad(n){ return String(n).padStart(2, '0'); }
+function fmtRemaining(ms){
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const d = Math.floor(total / 86400), h = Math.floor(total % 86400 / 3600),
+        m = Math.floor(total % 3600 / 60), s = total % 60;
+  return (d ? d + 'd ' : '') + pad(h) + ':' + pad(m) + ':' + pad(s);
+}
 
-  if (!banSnap.exists) {
-    window.location.href = "./home";
-    return;
-  }
+let ban = null;   // { isWarning, since, until, data }
+let timer = null;
 
-  const data = banSnap.data();
-  const since = new Date(data.banned_since?.toDate?.() || data.banned_since);
-  const until = data.until ? new Date(data.until?.toDate?.() || data.until) : null;
-  const isWarning = data.type === "warning";
-  const expired = until ? new Date() >= until : false;
+function phase(){
+  if (!ban) return 'none';
+  if (ban.isWarning) return 'warning';
+  if (!ban.until) return 'terminated';
+  return Date.now() >= ban.until.getTime() ? 'expired' : 'active';
+}
+const canReactivate = () => ['warning', 'expired'].includes(phase());
 
-  if (isWarning) {
-    title.innerText = "Warning";
-  } else if (!until) {
-    title.innerText = "Account Terminated";
+function renderPill(){
+  const p = phase();
+  let cls = 'pill', icon, label, val = '';
+  if (p === 'active'){ cls += ' warn'; icon = ICON.clock; label = 'Time left'; val = fmtRemaining(ban.until.getTime() - Date.now()); }
+  else if (p === 'warning'){ cls += ' warn'; icon = ICON.warn; label = 'Warning'; val = 'Agree to continue'; }
+  else if (p === 'expired'){ cls += ' ok'; icon = ICON.check; label = 'Ban ended'; val = 'You can reactivate'; }
+  else { cls += ' danger'; icon = ICON.block; label = 'Terminated'; val = 'Permanent'; }
+  document.querySelectorAll('.js-pill').forEach(el => {
+    el.className = cls + ' js-pill';
+    el.innerHTML = icon + '<span><b>' + label + '</b></span>' + (val ? '<span class="val">' + val + '</span>' : '');
+  });
+}
+
+function renderStatus(){
+  const p = phase();
+  const text = $('status-text');
+  const tos = $('tos-row');
+  const btn = $('reactivate-btn');
+  tos.hidden = true;
+  btn.hidden = false;
+  if (p === 'warning' || p === 'expired'){
+    text.textContent = 'You may re-activate your account by agreeing to our Terms of Service.';
+    tos.hidden = false;
+    btn.disabled = !$('agree-checkbox').checked;
+  } else if (p === 'active'){
+    text.textContent = 'Your account has been de-activated. You may re-activate it after ' + fmtDate(ban.until) + '.';
+    btn.disabled = true;
   } else {
-    title.innerText = `Banned for ${Math.ceil((until - since) / (1000 * 60 * 60 * 24))} Days`;
+    text.textContent = 'Your account has been terminated.';
+    btn.hidden = true;
+  }
+}
+
+function renderRules(){
+  const list = $('rules-list');
+  list.innerHTML = '';
+  const items = phase() === 'terminated'
+    ? ['Your account can’t be used while it is terminated.', 'Make sure you know the rules and follow them.']
+    : ['We may give you a longer suspension — or even ban your account — if you keep breaking the rules.', 'Make sure you know the rules and follow them.'];
+  items.forEach(t => { const li = document.createElement('li'); li.textContent = t; list.appendChild(li); });
+}
+
+function syncMore(){
+  // "View more" only shows when there is something extra to reveal (asset id or the full-size image)
+  $('more-btn').hidden = $('asset-row').hidden && $('full').hidden;
+}
+
+function fill(data){
+  const since = toDate(data.banned_since) || new Date();
+  const until = toDate(data.until);
+  const isWarning = data.type === 'warning';
+  ban = { isWarning, since, until, data };
+
+  const title = $('title'), sig = $('sig'), intro = $('intro');
+  if (isWarning){
+    title.textContent = 'Warning';
+    intro.textContent = 'You received a warning for breaking the rules of our community.';
+  } else if (!until){
+    title.textContent = 'Account terminated';
+    intro.textContent = 'Your behavior broke the rules of our community.';
+  } else {
+    const days = Math.max(1, Math.ceil((until - since) / 86400000));
+    title.textContent = 'Banned for ' + days + (days === 1 ? ' day' : ' days');
+    intro.textContent = 'Your behavior broke the rules of our community.';
+  }
+  sig.className = 'sig' + (isWarning ? ' warn' : '');
+  sig.innerHTML = ICON.warn;
+
+  $('reviewed').textContent = fmtDate(since);
+  $('mod-note').textContent = data.ban_extra_note || 'None provided';
+  $('reason').textContent = data.ban_reason || 'Unspecified';
+
+  const content = data.ban_offensive;
+  const isImg = typeof content === 'string' && /^https?:\/\//i.test(content);
+  const thumb = $('thumb'), thumbImg = $('thumb-img'), full = $('full'), fullImg = $('full-img');
+  const contentRow = $('content-row');
+  thumb.hidden = true; full.hidden = true; contentRow.hidden = true;
+  thumbImg.removeAttribute('src'); fullImg.removeAttribute('src');
+  const showText = () => {
+    thumb.hidden = true; full.hidden = true;
+    contentRow.hidden = false;
+    $('content-text').textContent = typeof content === 'string' ? content : 'Unspecified';
+    syncMore();
+  };
+  if (isImg){
+    thumb.href = content;
+    thumbImg.addEventListener('error', showText, { once:true });
+    thumbImg.src = content;
+    fullImg.src = content;
+    thumb.hidden = false; full.hidden = false;
+  } else {
+    contentRow.hidden = false;
+    $('content-text').textContent = content || 'Unspecified';
   }
 
-  reviewed.innerText = `Reviewed: ${formatDate(since)}`;
-  modNote.innerText = `Moderation Note: ${data.ban_extra_note || "None provided"}`;
+  const assetId = data.ban_asset_id || data.asset_id || data.item_id;
+  $('asset-row').hidden = !assetId;
+  if (assetId) $('asset-id').textContent = String(assetId);
 
-  reasonEl.innerText = data.ban_reason || "Unspecified";
-  offensive.innerHTML = /^https?:\/\//.test(data.ban_offensive)
-    ? `<img src="${data.ban_offensive}" style="max-width:100%;margin-top:6px;border:1px solid var(--border);border-radius:6px;">`
-    : (data.ban_offensive || "Unspecified");
-  details.style.display = "block";
+  const caseId = data.case_id || data.review_id;
+  $('case-id').hidden = !caseId;
+  if (caseId) $('case-id').textContent = String(caseId);
 
-  reactivateContainer.style.display = "none";
-  checkbox.checked = false;
-  reactivateBtn.disabled = true;
+  $('extra').hidden = true;
+  $('more-btn').textContent = 'View more';
+  $('more-btn').setAttribute('aria-expanded', 'false');
+  syncMore();
 
-  if (isWarning || expired) {
-    statusText.innerText = "You may re-activate your account by agreeing to our Terms Of Service";
-    reactivateContainer.style.display = "block";
-    reactivateBtn.disabled = true;
-    agreeCheckbox.checked = false;
-  } else if (!isWarning && until && !expired) {
-    statusText.innerHTML = `Your account has been de-activated. You may re-activate it after <span id="ban-end-date">${until.toString()}</span>.`;
-    reactivateContainer.style.display = "none";
-  } else if (!isWarning && !until) {
-    statusText.innerText = "Your account has been terminated";
-    reactivateContainer.style.display = "none";
+  $('agree-checkbox').checked = false;
+  renderPill(); renderStatus(); renderRules();
+
+  clearInterval(timer);
+  if (phase() === 'active'){
+    timer = setInterval(() => {
+      if (phase() !== 'active'){
+        clearInterval(timer); timer = null;
+        renderPill(); renderStatus(); renderRules();
+        return;
+      }
+      renderPill();
+    }, 1000);
+  }
+}
+
+/* ---------- events ---------- */
+$('more-btn').addEventListener('click', () => {
+  const open = $('extra').hidden;
+  $('extra').hidden = !open;
+  $('more-btn').textContent = open ? 'View less' : 'View more';
+  $('more-btn').setAttribute('aria-expanded', String(open));
+});
+$('continue-btn').addEventListener('click', () => {
+  show('next'); window.scrollTo(0, 0); $('next-title').focus({ preventScroll:true });
+});
+$('back-btn').addEventListener('click', () => {
+  show('review'); window.scrollTo(0, 0); $('title').focus({ preventScroll:true });
+});
+$('agree-checkbox').addEventListener('change', e => { $('reactivate-btn').disabled = !e.target.checked; });
+
+$('rules-link').href = LINKS.rules;
+$('appeal-link').href = LINKS.appeal;
+$('tos-link').href = LINKS.terms;
+
+$('reactivate-btn').addEventListener('click', async () => {
+  const user = auth.currentUser;
+  if (!user || !canReactivate()) return;
+  const btn = $('reactivate-btn');
+  btn.disabled = true;
+  try {
+    await db.collection('banned_users').doc(user.email).delete();
+    showToast('Account reactivated!', 'purple');
+    window.location.href = '/index';
+  } catch (err) {
+    showToast('Failed to reactivate!', 'red');
+    console.error(err);
+    btn.disabled = !$('agree-checkbox').checked;
+  }
+});
+
+document.querySelectorAll('.js-logout').forEach(b => b.addEventListener('click', async () => {
+  await auth.signOut();
+  window.location.href = '/login';
+}));
+
+auth.onAuthStateChanged(async user => {
+  if (!user){
+    clearInterval(timer);
+    show('guest');
+    return;
+  }
+  try {
+    const banSnap = await db.collection('banned_users').doc(user.email).get();
+    if (!banSnap.exists){
+      window.location.href = './home';
+      return;
+    }
+    fill(banSnap.data() || {});
+    show('review');
+  } catch (err) {
+    console.error(err);
+    showToast('Couldn’t load your account status', 'red');
   }
 });
 </script>

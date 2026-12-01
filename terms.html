@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>DarkPurpleOF’s Website Terms of Service</title>
+
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#171717; --card:#1b1b1b; --text:#eaeaea; --muted:#a8a8a8;
+  --accent:#6b21a8; --accent-strong:#5b21b6;
+  --border:rgba(255,255,255,0.1); --border-strong:rgba(255,255,255,0.28);
+  --r:3px;
+}
+body.light{
+  --bg:#f6f8fb; --card:#ffffff; --text:#0f172a; --muted:#475569;
+  --border:rgba(0,0,0,0.1); --border-strong:rgba(0,0,0,0.3);
+}
+/* derived tokens on body so seasonal themes (html[data-season] body) re-resolve them */
+body{
+  --c-surface:var(--md-surface-container-low, var(--card));
+  --c-field:var(--md-surface-container-high, color-mix(in srgb, var(--text) 5%, transparent));
+  --c-border:var(--md-outline-variant, var(--border));
+  --c-link:color-mix(in srgb, var(--accent) 70%, var(--text));
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{min-height:100vh;min-height:100dvh}
+dp-topbar{display:block;position:sticky;top:0;z-index:100}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+main.wrap{max-width:800px;margin:24px auto 56px;padding:0 16px}
+article{
+  background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--r);
+  padding:32px 36px;line-height:1.7;font-size:15px;overflow-wrap:anywhere
+}
+h1{margin:0;font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-0.02em}
+.sub{margin:6px 0 0;font-size:18px;font-weight:600;color:var(--muted);line-height:1.35}
+.meta{margin:18px 0 0;display:grid;gap:6px}
+.meta p{margin:0}
+article h2{
+  margin:0 0 12px;padding-left:12px;border-left:3px solid var(--accent);
+  font-size:19px;line-height:1.3;font-weight:700;letter-spacing:-0.01em
+}
+section{padding:26px 0 0;margin-top:26px;border-top:1px solid var(--c-border)}
+hr{display:none}
+p{margin:0 0 12px}
+section p:last-child,section ul:last-child{margin-bottom:0}
+ul{margin:0 0 12px;padding-left:22px}
+li{margin:4px 0;padding-left:2px}
+li::marker{color:var(--accent)}
+strong{font-weight:700}
+a{color:var(--c-link);text-underline-offset:2px}
+a:hover{color:var(--text)}
+.meta a{white-space:nowrap}
+
+@media (max-width:640px){
+  main.wrap{margin:0;padding:0}
+  article{border:0;border-radius:0;padding:22px 16px 40px;font-size:15px}
+  h1{font-size:24px}
+  .sub{font-size:16px}
+  article h2{font-size:17px}
+  section{padding-top:22px;margin-top:22px}
+  .meta a{white-space:normal}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+
+<script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyCAPZF2zwU6z5rhikrIVZ4TVxf1tS5aTbA",
+    authDomain: "darkpurpleof-s-website.firebaseapp.com",
+    projectId: "darkpurpleof-s-website",
+    storageBucket: "darkpurpleof-s-website.firebasestorage.app",
+    messagingSenderId: "520651082420",
+    appId: "1:520651082420:web:bb05c0c3fd64517952e5e1"
+  };
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+</script>
+<script type="module" src="/dp-topbar.js"></script>
+</head>
+<body>
+<dp-topbar></dp-topbar>
+
+<main class="wrap">
+<article>
+
+<header>
+  <h1>Dark Purple OF</h1>
+  <p class="sub">DarkPurpleOF’s Website Terms of Service</p>
+  <div class="meta">
+    <p><strong>Effective Date:</strong> June 06, 2026</p>
+    <p><strong>Languages:</strong> <a href="./terms">English</a> · <a href="./terms-es">Español</a> · <a href="./terms-de">Deutsch</a> · <a href="./terms-ru">Русский</a> · <a href="./terms-ja">日本語</a></p>
+  </div>
+</header>
+
+<section id="s1">
+<h2>1. Definitions</h2>
+<p>For purposes of these Terms of Service (“Terms”):</p>
+<ul>
+<li><strong>“Platform”</strong> means DarkPurpleOF’s Website, including its Android application, Linux application, web application, APIs, services, systems, and related infrastructure.</li>
+<li><strong>“User”</strong> means any person or entity that accesses, browses, registers for, or uses the Platform.</li>
+<li><strong>“Account”</strong> means a registered user profile or any associated credentials used to access the Platform.</li>
+<li><strong>“DF$”</strong> means <strong>DarkPurpleOF’s Website Funds</strong>, the Platform’s internal closed-loop virtual currency.</li>
+<li><strong>“UGC”</strong> means user-generated content, including but not limited to posts, messages, uploads, shop items, development items, assets, metadata, and any other content submitted, created, stored, or transmitted through the Platform.</li>
+<li><strong>“Services”</strong> means all features, products, functionality, content, and tools made available by the Platform.</li>
+<li><strong>“Content”</strong> means all text, images, files, media, messages, assets, and other information transmitted, uploaded, stored, displayed, or processed through the Platform.</li>
+</ul>
+</section>
+
+<section id="s2">
+<h2>2. Acceptance of Terms</h2>
+<p>These Terms constitute a legally binding agreement between you and DarkPurpleOF’s Website.</p>
+<p>By accessing or using the Platform in any manner, you acknowledge that you have read, understood, and agree to be bound by these Terms. If you do not agree, you must not access or use the Platform.</p>
+<p>Continued access to or use of the Platform after any update to these Terms constitutes acceptance of the revised Terms.</p>
+</section>
+
+<section id="s3">
+<h2>3. Eligibility and Minimum Age</h2>
+<p>You must be at least <strong>15 years of age</strong> to register for or use the Platform.</p>
+<p>If an Account is identified or reasonably suspected to belong to a user under 15 years of age, the Account may be suspended pending verification. The user may be contacted for clarification or resolution. Access will remain restricted unless eligibility is confirmed.</p>
+</section>
+
+<section id="s4">
+<h2>4. Free Service Model</h2>
+<p>The Platform is provided <strong>completely free of charge</strong> in its supported <strong>Android, Linux, and Web versions</strong>.</p>
+<p>No payment is required to use the Platform’s core functionality unless expressly stated in official Platform documentation. Any third party claiming that access to the Platform requires payment is not acting on behalf of the Platform.</p>
+</section>
+
+<section id="s5">
+<h2>5. Restricted Jurisdictions</h2>
+<p>Access to the Platform is prohibited from the following jurisdictions:</p>
+<ul>
+<li>United Kingdom (<strong>UK</strong>)</li>
+<li>Brazil (<strong>BR</strong>)</li>
+<li>Argentina (<strong>AR</strong>)</li>
+<li>Australia (<strong>AU</strong>)</li>
+<li>United Arab Emirates (<strong>AE</strong>)</li>
+<li>China (<strong>CN</strong>)</li>
+<li>North Korea (<strong>KP</strong>)</li>
+<li>Iran (<strong>IR</strong>)</li>
+</ul>
+<p>Any attempt to access, register for, or use the Platform from these jurisdictions, including through a VPN, proxy, relay, or similar circumvention method, is prohibited and may result in enforcement action, including account termination and access blocking.</p>
+</section>
+
+<section id="s6">
+<h2>6. Service Availability and Limitations</h2>
+<p>The Platform is intended to operate reliably and continuously. However, you acknowledge that no software service is perfect.</p>
+<p>Accordingly:</p>
+<ul>
+<li>service interruptions may occur;</li>
+<li>bugs, defects, or failures may occur;</li>
+<li>uploads, logins, messaging, and other systems may occasionally fail;</li>
+<li>data loss or corruption may occur in limited circumstances.</li>
+</ul>
+<p>Such events are expected to be rare, but they are still possible. The Platform does not guarantee uninterrupted, error-free, or fail-proof operation.</p>
+</section>
+
+<section id="s7">
+<h2>7. Device Compatibility</h2>
+<p>The Platform does not guarantee compatibility with all devices, operating systems, or hardware configurations.</p>
+<p>The Platform is <strong>not obligated to provide support, fixes, patches, or compatibility</strong> for devices running <strong>Android versions below Android 7.0</strong>, and no such support will be provided unless expressly stated otherwise.</p>
+</section>
+
+<section id="s8">
+<h2>8. Account Security and Responsibility</h2>
+<p>You are solely responsible for maintaining the confidentiality of your login credentials and for all activity occurring under your Account.</p>
+<p>The Platform is not responsible for unauthorized access, account compromise, misuse, or losses resulting from:</p>
+<ul>
+<li>credential theft;</li>
+<li>user negligence;</li>
+<li>device compromise;</li>
+<li>unauthorized third-party access; or</li>
+<li>any other security incident not caused by the Platform’s intentional misconduct.</li>
+</ul>
+</section>
+
+<section id="s9">
+<h2>9. Misuse of the Platform and Unintended Access</h2>
+<p>The Platform is not obligated to investigate, support, restore, or remediate issues caused by user actions involving tools, screens, functions, or workflows that were not intended for ordinary use.</p>
+<p>This includes, without limitation:</p>
+<ul>
+<li>hidden or internal account deletion screens;</li>
+<li>development-only or non-public screens;</li>
+<li>Activity Launchers;</li>
+<li>ADB (Android Debug Bridge);</li>
+<li>scripts, automation, or debug tools;</li>
+<li>invoking actions outside of normal app flows;</li>
+<li>using internal or unintended functions in a way not designed by the Platform.</li>
+</ul>
+<p>Any adverse result caused by such actions is the responsibility of the User. The Platform is under no obligation to correct, reverse, or compensate for issues caused by such behavior.</p>
+</section>
+
+<section id="s10">
+<h2>10. Prohibited Conduct</h2>
+<p>You agree not to engage in any of the following:</p>
+<ul>
+<li>exploiting, reverse engineering, decompiling, tampering with, or bypassing the Platform;</li>
+<li>using cheats, bots, scripts, automation, unauthorized clients, or similar tools;</li>
+<li>modifying the application or its behavior without authorization;</li>
+<li>redistributing modified versions of the app;</li>
+<li>publishing, showing, sharing, or explaining how to modify, bypass, exploit, or tamper with the app;</li>
+<li>uploading malicious, obfuscated, harmful, or unsafe files;</li>
+<li>circumventing security, moderation, or access controls;</li>
+<li>using the Platform to facilitate fraud, abuse, spam, harassment, or illegal activity.</li>
+</ul>
+<p>Violation of this section may result in permanent account termination.</p>
+<p>Redistribution of modified versions of the app, or publication of instructions showing how to modify it, will result in a permanent ban of the offending Account and may also result in permanent bans for any Account using the unauthorized modification or hack.</p>
+</section>
+
+<section id="s11">
+<h2>11. Account Standing and Enforcement</h2>
+<p>The Platform may assign an Account any of the following standing states:</p>
+<ul>
+<li>Good Standing</li>
+<li>Under Review</li>
+<li>Suspended</li>
+<li>Permanently Banned</li>
+<li>Legal Escalation</li>
+</ul>
+<p>The Platform may take enforcement action at its sole discretion based on the severity, repetition, or nature of the conduct involved.</p>
+<p>Enforcement may include:</p>
+<ul>
+<li>warnings;</li>
+<li>feature restrictions;</li>
+<li>temporary suspension;</li>
+<li>permanent termination;</li>
+<li>removal of Content;</li>
+<li>blocking of access; and/or</li>
+<li>escalation where legally required.</li>
+</ul>
+</section>
+
+<section id="s12">
+<h2>12. User-Generated Content, Shop Items, and Development Items</h2>
+<p>You may upload or submit UGC only to the extent permitted by the Platform.</p>
+<p>All <strong>Development Items</strong>, <strong>Shop Items</strong>, cosmetics, assets, and other UGC available through the Platform are exclusively acquired using <strong>DF$</strong> and are not sold for real-world money.</p>
+<p>You acknowledge and agree that:</p>
+<ul>
+<li>UGC acquired through the Platform is not redeemable for cash;</li>
+<li>UGC has no real-world monetary value;</li>
+<li>UGC may not be sold, traded, exchanged, gifted, or transferred for real-world currency or real-world goods;</li>
+<li>UGC exists solely within the Platform’s ecosystem.</li>
+</ul>
+<p>Any attempt to monetize, resell, or externally exchange UGC or DF$ is prohibited.</p>
+</section>
+
+<section id="s13">
+<h2>13. DF$ (DarkPurpleOF’s Website Funds)</h2>
+<p>DF$ is a closed-loop virtual currency used solely within the Platform.</p>
+<p>DF$:</p>
+<ul>
+<li>is not legal tender;</li>
+<li>is not a bank deposit, stored value account, security, or financial instrument;</li>
+<li>cannot be purchased, sold, or exchanged for real-world money;</li>
+<li>cannot be redeemed for real-world currency or value;</li>
+<li>has no cash value outside the Platform.</li>
+</ul>
+<p>DF$ balances are non-refundable, non-transferable, and non-recoverable except where the Platform expressly decides otherwise in writing.</p>
+</section>
+
+<section id="s14">
+<h2>14. Account Recovery Policy</h2>
+<p>To the maximum extent permitted by law, the Platform is not obligated to restore, reinstate, reconstruct, or recover any Account, Content, UGC, or DF$ balance.</p>
+<p>If you believe your Account has been compromised, you must contact support within <strong>thirty (30) calendar days</strong> of the compromise or loss event.</p>
+<p>If you fail to contact support within that period, any recovery claim is waived.</p>
+<p>Any recovery request is subject to:</p>
+<ul>
+<li>identity verification;</li>
+<li>proof of ownership;</li>
+<li>proof of compromise;</li>
+<li>technical feasibility;</li>
+<li>availability of data; and</li>
+<li>the Platform’s sole discretion.</li>
+</ul>
+<p>If an Account remains inactive for <strong>two hundred (200) days</strong>, it may be permanently deleted by the system due to inactivity, regardless of any prior issue, recovery attempt, or pending request.</p>
+<p>In rare and limited cases, the Platform may transfer select items from a compromised Account to a new verified Account. Such transfers are discretionary and do not create any obligation to restore DF$, full inventories, or complete account histories.</p>
+</section>
+
+<section id="s15">
+<h2>15. Inactivity, Account Lifecycle, and Username Reassignment</h2>
+<p>If you do not log in and complete at least one meaningful Platform action during any continuous period of <strong>ninety (90) days</strong>, your Account may be placed into a public-access restricted state. In such state, the Account will no longer be accessible to other users through public-facing areas such as your profile or other discoverable surface areas. However, your existing posts and chats may remain visible to other users where previously accessible.</p>
+<p>If you remain inactive for <strong>one hundred eighty (180) days</strong>, your Account may be <strong>terminated</strong>. A terminated Account may still be eligible for restoration if you contact support within <strong>thirty (30) calendar days</strong> of the termination event and successfully log in again, subject to verification and the Platform’s sole discretion.</p>
+<p>If inactivity continues for <strong>two hundred seventy (270) days</strong>, your Account may be <strong>permanently deleted</strong> and may no longer be recoverable under any circumstances.</p>
+<p>If inactivity continues for <strong>three hundred sixty (360) days</strong>, your username may be released and made available for registration by other users, subject to availability and Platform policy.</p>
+<p>The Platform is not obligated to preserve, reserve, or reassign any username once it has been released.</p>
+</section>
+
+<section id="s16">
+<h2>16. Messaging, Chats, and Retention</h2>
+<p>Chats and messages on the Platform are <strong>not end-to-end encrypted</strong>.</p>
+<p>The Platform may store, process, review, and retain messages for moderation, safety, abuse prevention, and operational purposes.</p>
+<p>Even if you delete a message or account in the app, related data may remain in internal systems for up to <strong>90 days</strong> before permanent deletion from active systems.</p>
+<p>Deletion in the app does not guarantee immediate deletion from backups, logs, moderation records, or other internal storage systems.</p>
+</section>
+
+<section id="s17">
+<h2>17. File Storage and Upload Reliability</h2>
+<p>The Platform may permit uploads of images, files, media, and other content.</p>
+<p>However, you acknowledge that:</p>
+<ul>
+<li>upload availability is not guaranteed forever;</li>
+<li>stored files may fail, become inaccessible, be corrupted, or be removed;</li>
+<li>the Platform does not guarantee permanent preservation of uploads;</li>
+<li>storage systems may be subject to operational failure, migration, retention limits, or maintenance actions.</li>
+</ul>
+<p>Uploads are provided on a best-effort basis only.</p>
+</section>
+
+<section id="s18">
+<h2>18. Data Collection and Privacy</h2>
+<p>The Platform collects minimal operational data necessary to operate and secure the Service, which may include:</p>
+<ul>
+<li>IP address;</li>
+<li>device model;</li>
+<li>application version;</li>
+<li>account identifiers;</li>
+<li>abuse-prevention and security logs.</li>
+</ul>
+<p>This information is used for:</p>
+<ul>
+<li>security;</li>
+<li>moderation;</li>
+<li>fraud prevention;</li>
+<li>abuse detection;</li>
+<li>system stability;</li>
+<li>legal compliance.</li>
+</ul>
+<p>The Platform does not sell user data for marketing or advertising purposes.</p>
+</section>
+
+<section id="s19">
+<h2>19. Law Enforcement Cooperation</h2>
+<p>The Platform may disclose user data, including chat logs, IP addresses, account records, and related technical data, <strong>only if required by law</strong>, valid legal process, or other legally enforceable obligation.</p>
+<p>The Platform may also preserve information where necessary to comply with law or to investigate illegal activity, but it does not voluntarily disclose user data absent a lawful basis.</p>
+</section>
+
+<section id="s20">
+<h2>20. DMCA Safe Harbor and Copyright Complaints</h2>
+<p>The Platform respects intellectual property rights and may, where applicable, respond to valid copyright complaints consistent with applicable law and safe-harbor principles.</p>
+<p>If you believe content on the Platform infringes your copyright, you may submit a proper notice through the Platform’s support system. A valid notice should include:</p>
+<ul>
+<li>identification of the copyrighted work;</li>
+<li>identification of the allegedly infringing material;</li>
+<li>your contact information;</li>
+<li>a statement of good-faith belief;</li>
+<li>a statement under penalty of perjury that the notice is accurate and you are authorized to act.</li>
+</ul>
+<p>The Platform may remove or disable access to allegedly infringing content and may take repeat-infringer action where appropriate.</p>
+<p>Incomplete or invalid notices may be rejected.</p>
+</section>
+
+<section id="s21">
+<h2>21. Intellectual Property</h2>
+<p>All software, branding, trademarks, logos, interfaces, and Platform assets remain the exclusive property of DarkPurpleOF’s Website or its licensors.</p>
+<p>You may not copy, modify, redistribute, reverse engineer, or create derivative works from Platform intellectual property except where expressly permitted in writing.</p>
+</section>
+
+<section id="s22">
+<h2>22. Disclaimer of Warranties</h2>
+<p>The Platform is provided <strong>“AS IS”</strong> and <strong>“AS AVAILABLE”</strong> without warranties of any kind, express or implied.</p>
+<p>To the maximum extent permitted by law, the Platform disclaims all warranties, including:</p>
+<ul>
+<li>merchantability;</li>
+<li>fitness for a particular purpose;</li>
+<li>non-infringement;</li>
+<li>uninterrupted availability;</li>
+<li>error-free operation;</li>
+<li>data preservation;</li>
+<li>compatibility with all devices.</li>
+</ul>
+</section>
+
+<section id="s23">
+<h2>23. Limitation of Liability</h2>
+<p>To the maximum extent permitted by law, the Platform shall not be liable for any indirect, incidental, special, consequential, exemplary, or punitive damages, including but not limited to:</p>
+<ul>
+<li>loss of data;</li>
+<li>loss of access;</li>
+<li>loss of DF$;</li>
+<li>loss of UGC;</li>
+<li>account termination;</li>
+<li>service interruption;</li>
+<li>device incompatibility;</li>
+<li>unauthorized access;</li>
+<li>corruption or failure of uploads.</li>
+</ul>
+<p>To the extent liability cannot be excluded under applicable law, the Platform’s total aggregate liability shall be limited to the minimum amount permitted by law.</p>
+</section>
+
+<section id="s24">
+<h2>24. Arbitration Agreement and Class Action Waiver</h2>
+<p>To the maximum extent permitted by law, any dispute arising out of or relating to these Terms or the Platform shall be resolved by binding arbitration rather than in court.</p>
+<p>You agree that:</p>
+<ul>
+<li>arbitration is the exclusive forum for resolving disputes;</li>
+<li>you waive the right to a jury trial to the extent permitted by law;</li>
+<li>you waive the right to participate in class actions or collective actions to the extent permitted by law.</li>
+</ul>
+<p>If arbitration is unavailable or unenforceable in a particular jurisdiction, the dispute shall be resolved in the nearest court of competent jurisdiction permitted by law.</p>
+</section>
+
+<section id="s25">
+<h2>25. Indemnification</h2>
+<p>You agree to defend, indemnify, and hold harmless DarkPurpleOF’s Website, its operators, affiliates, and service providers from and against any claims, damages, liabilities, losses, costs, and expenses arising out of or related to:</p>
+<ul>
+<li>your use of the Platform;</li>
+<li>your violation of these Terms;</li>
+<li>your violation of law;</li>
+<li>your UGC;</li>
+<li>your misuse of the Platform;</li>
+<li>your unauthorized modifications or exploitation of the Platform.</li>
+</ul>
+</section>
+
+<section id="s26">
+<h2>26. Force Majeure</h2>
+<p>The Platform shall not be liable for delays, failures, interruptions, or losses resulting from causes beyond its reasonable control, including but not limited to:</p>
+<ul>
+<li>internet failures;</li>
+<li>hosting failures;</li>
+<li>power outages;</li>
+<li>security incidents;</li>
+<li>natural disasters;</li>
+<li>labor disputes;</li>
+<li>third-party service failures;</li>
+<li>government actions.</li>
+</ul>
+</section>
+
+<section id="s27">
+<h2>27. Modification of Terms</h2>
+<p>The Platform reserves the right to modify these Terms at any time.</p>
+<p>The updated Terms will become effective upon posting unless otherwise required by law. Continued use of the Platform after any update constitutes acceptance of the revised Terms.</p>
+</section>
+
+<section id="s28">
+<h2>28. Severability</h2>
+<p>If any provision of these Terms is held invalid or unenforceable, the remaining provisions shall remain in full force and effect.</p>
+</section>
+
+<section id="s29">
+<h2>29. Entire Agreement</h2>
+<p>These Terms, together with any incorporated policies or notices, constitute the entire agreement between you and the Platform regarding use of the Service and supersede any prior understandings.</p>
+</section>
+
+<section id="s30">
+<h2>30. Gifting System</h2>
+<p>The Platform may permit Users to gift certain UGC and may permit the use of DF$ to purchase gifts for other Users, subject to availability, system functionality, moderation review, and any applicable Platform rules or limitations.</p>
+<p>You acknowledge and agree that:</p>
+<ul>
+<li>gifts are not guaranteed to be delivered on time;</li>
+<li>gifts are not guaranteed to be delivered at all;</li>
+<li>gifts are not guaranteed to be accepted by the receiving User;</li>
+<li>gift delivery may fail, be delayed, or be interrupted due to technical, operational, or moderation-related reasons.</li>
+</ul>
+<p>If a gift is not delivered, is delayed, or is not accepted, the affected User must contact support for review. The Platform may, but is not obligated to, investigate, correct, reissue, or restore the transaction, and any such action shall be taken solely at the Platform’s discretion.</p>
+</section>
+
+<section id="s31">
+<h2>31. Restricted User Privacy and Non-Disclosure</h2>
+<p>The Platform is under no obligation to disclose, provide, or otherwise make available any information regarding a User who has restricted, blocked, muted, limited, or otherwise prevented another User from interacting with them on the Platform.</p>
+<p>Such restriction decisions are made solely by the restricting User, and the Platform will not interfere with, override, reverse, or explain those decisions except where required by applicable law.</p>
+<p>For the avoidance of doubt, the Platform may decline any request for information concerning a restricted User, including account details, activity status, or reasons for restriction, unless disclosure is legally required.</p>
+</section>
+
+<section id="s32">
+<h2>32. Account Handles, Email Addresses, and Notifications</h2>
+<p>For purposes of account identification and platform communications, a User’s account handle may be associated with the email address used to register the Account. By using the Platform, you acknowledge that the Platform may send transactional, security, service-related, and promotional communications to that address.</p>
+<p>If you do not wish to receive communications from another User, including unsolicited or repeated messages, you are responsible for addressing the matter directly with that User through the Platform’s available interaction controls. If you do not wish to receive platform-related emails, including promotional emails, notifications, or security alerts, you may block the Platform’s email addresses through your mail provider or use a different email address for registration.</p>
+<p>The Platform may also permit registration through a @users.darkpurpleof.ru address, which may be created free of charge without requiring a real-world email address. However, Accounts registered using such addresses may not be able to receive security alerts or complete password recovery without assistance from support.</p>
+</section>
+
+<section id="s33">
+<h2>33. Password Reset Limitation</h2>
+<p>Password reset functionality is currently unavailable due to software limitations. Accordingly, password reset, account credential recovery, and related access restoration requests must be handled exclusively through support, and the Platform is under no obligation to provide automated reset functionality unless and until such functionality is expressly introduced.</p>
+</section>
+
+<section id="s34">
+<h2>34. Final Agreement</h2>
+<p>By using the Platform, you confirm that you:</p>
+<ul>
+<li>meet the minimum age requirement;</li>
+<li>are not accessing from a restricted jurisdiction;</li>
+<li>understand the limits of service availability and compatibility;</li>
+<li>accept the account recovery, retention, and enforcement policies;</li>
+<li>understand that DF$ and UGC have no real-world monetary value;</li>
+<li>agree to comply with all Terms.</li>
+</ul>
+<p>Failure to comply may result in suspension, permanent termination, removal of Content, or legal action where applicable.</p>
+</section>
+
+</article>
+</main>
+</body>
+</html>

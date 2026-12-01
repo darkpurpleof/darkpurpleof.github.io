@@ -18,10 +18,8 @@ function escapeHtml(s) {
   return s.replace(/[&<>\"]+/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 }
 
-// Simple URL / email regexes (not perfect but fine for chat content)
-const urlRegex = /https?:\/\/[^\n\s)]+/i;
-const urlFindRegex = /https?:\/\/[^\s)]+/ig;
-const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
+// Raw URLs / emails inside text (not perfect but fine for chat content)
+const linkifyRegex = /https?:\/\/[^\s)]+|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
 
 function buildLinkNode(url, textContent, component) {
   const a = document.createElement('a');
@@ -34,6 +32,80 @@ function buildLinkNode(url, textContent, component) {
     component.dispatchEvent(e);
     if (e.defaultPrevented) ev.preventDefault();
   });
+  return a;
+}
+
+// Profile lookups for emails found in text (same idea as the Android DFLuaEmailCache):
+// an email that belongs to a profile renders as a chip, any other email stays a mailto link.
+const emailProfiles = new Map(); // lowercase email -> {exists, displayName, picture, frame, verified}
+const emailWaiters = new Map();  // lowercase email -> components to re-render once the lookup finishes
+
+function lookupEmailProfile(email, component) {
+  const key = email.toLowerCase();
+  if (emailProfiles.has(key)) {
+    const cached = emailProfiles.get(key);
+    return cached.exists ? cached : null;
+  }
+  if (emailWaiters.has(key)) { emailWaiters.get(key).add(component); return null; }
+
+  let db = null;
+  try { if (window.firebase && window.firebase.apps.length) db = window.firebase.firestore(); } catch (e) {}
+  if (!db) return null;
+
+  const waiters = new Set([component]);
+  emailWaiters.set(key, waiters);
+  (async () => {
+    try {
+      let id = email;
+      let snap = await db.collection('user_data').doc(id).get();
+      if (!snap.exists && key !== email) { id = key; snap = await db.collection('user_data').doc(id).get(); }
+      const d = snap.exists ? snap.data() : null;
+      emailProfiles.set(key, d ? {
+        exists: true,
+        id,
+        displayName: d['display name'] || d.displayName || d.display_name || '',
+        picture: d.profile_picture || d.profile_picture_url || '',
+        frame: d.profile_picture_frame || '',
+        verified: !!d.is_verified
+      } : { exists: false });
+    } catch (err) {
+      // e.g. permission-denied before sign-in: not cached, so a later render can try again
+      console.warn('Email profile lookup failed for', email, err);
+    }
+    emailWaiters.delete(key);
+    if (emailProfiles.get(key)?.exists) waiters.forEach(c => { if (c.isConnected) c.render(); });
+  })();
+  return null;
+}
+
+function buildEmailChip(email, prof, component, fallbackName) {
+  const a = buildLinkNode('/viewprofile?profile=' + encodeURIComponent(prof.id), '', component);
+  a.textContent = '';
+  a.className = 'email-chip';
+  a.title = email;
+  a.removeAttribute('target');
+
+  const avatar = document.createElement('span'); avatar.className = 'chip-avatar';
+  const img = document.createElement('img');
+  img.alt = '';
+  img.src = prof.picture || '/org-owner.jpg';
+  img.addEventListener('error', () => { if (!img.dataset.fallback) { img.dataset.fallback = '1'; img.src = '/org-owner.jpg'; } });
+  avatar.appendChild(img);
+  if (prof.frame) {
+    const frame = document.createElement('span'); frame.className = 'chip-frame';
+    frame.style.backgroundImage = 'url("' + prof.frame.replace(/"/g, '%22') + '")';
+    avatar.appendChild(frame);
+  }
+  a.appendChild(avatar);
+
+  const name = document.createElement('span'); name.className = 'chip-name';
+  name.textContent = prof.displayName || fallbackName;
+  a.appendChild(name);
+
+  if (prof.verified) {
+    const v = document.createElement('img'); v.className = 'chip-verified'; v.alt = ''; v.src = '/assets/verified.png';
+    a.appendChild(v);
+  }
   return a;
 }
 
@@ -170,47 +242,37 @@ function replaceInlineRich(text, options) {
     }
   }
 
-  // After building the fragment, do a final pass to convert raw URLs/emails into links if they remain
-  // (this handles URLs/emails that weren't matched by patterns above)
-  const outFrag = document.createDocumentFragment();
-  fragment.childNodes.forEach(node => {
-    if (node.nodeType === Node.TEXT_NODE) {
-      let txt = node.textContent;
-      let cursor = 0;
-      urlFindRegex.lastIndex = 0;
-      while (true) {
-        urlFindRegex.lastIndex = cursor;
-        const u = urlFindRegex.exec(txt);
-        if (!u) break;
-        const idx = u.index;
-        if (idx > cursor) outFrag.appendChild(document.createTextNode(txt.slice(cursor, idx)));
-        outFrag.appendChild(buildLinkNode(u[0], u[0], options.component));
-        cursor = idx + u[0].length;
-      }
-      if (cursor < txt.length) {
-        // also check emails in the remainder
-        let rem = txt.slice(cursor);
-        const parts = rem.split(emailRegex);
-        // split doesn't preserve matches; simpler approach: find emails via exec
-        let emailCursor = 0; const eRe = new RegExp(emailRegex);
-        while (true) {
-          const em = eRe.exec(rem);
-          if (!em) break;
-          const eIdx = em.index;
-          if (eIdx > emailCursor) outFrag.appendChild(document.createTextNode(rem.slice(emailCursor, eIdx)));
-          outFrag.appendChild(buildLinkNode('mailto:' + em[0], em[0], options.component));
-          emailCursor = eIdx + em[0].length;
-          rem = rem.slice(emailCursor);
-          emailCursor = 0;
-        }
-        if (rem.length) outFrag.appendChild(document.createTextNode(rem));
-      }
-    } else {
-      outFrag.appendChild(node.cloneNode(true));
-    }
-  });
+  // Final pass: raw URLs / emails inside any text (also inside styled spans) become links, and emails that
+  // belong to a profile become profile chips. Existing links and code are left alone.
+  const walker = document.createTreeWalker(fragment, NodeFilter.SHOW_TEXT);
+  const textNodes = [];
+  while (walker.nextNode()) textNodes.push(walker.currentNode);
 
-  return outFrag;
+  for (const node of textNodes) {
+    if (node.parentElement && node.parentElement.closest('a, code')) continue;
+    const txt = node.textContent;
+    const re = new RegExp(linkifyRegex);
+    const parts = document.createDocumentFragment();
+    let cursor = 0, m;
+    while ((m = re.exec(txt))) {
+      if (m.index > cursor) parts.appendChild(document.createTextNode(txt.slice(cursor, m.index)));
+      const found = m[0];
+      if (/^https?:/i.test(found)) {
+        parts.appendChild(buildLinkNode(found, found, options.component));
+      } else {
+        const prof = lookupEmailProfile(found, options.component);
+        parts.appendChild(prof
+          ? buildEmailChip(found, prof, options.component, options.noName)
+          : buildLinkNode('mailto:' + found, found, options.component));
+      }
+      cursor = m.index + found.length;
+    }
+    if (!cursor) continue;
+    if (cursor < txt.length) parts.appendChild(document.createTextNode(txt.slice(cursor)));
+    node.replaceWith(parts);
+  }
+
+  return fragment;
 }
 
 function parseMarkdownToFragment(md, options) {
@@ -311,7 +373,8 @@ class RichTextElement extends HTMLElement {
     const s = {
       photo: this.getAttribute('photo-str') || 'Photo',
       sticker: this.getAttribute('sticker-str') || 'Sticker',
-      file: this.getAttribute('file-str') || 'File'
+      file: this.getAttribute('file-str') || 'File',
+      noname: this.getAttribute('no-name-str') || 'No Display Name'
     };
     return s[kind];
   }
@@ -328,7 +391,7 @@ class RichTextElement extends HTMLElement {
 
     // build contents
     const wrapper = document.createElement('div'); wrapper.className = 'dp-richtext-root';
-    const options = {emojiMap: this.emojiMap, primaryColor: this.primaryColor, component: this};
+    const options = {emojiMap: this.emojiMap, primaryColor: this.primaryColor, component: this, noName: this.getString('noname')};
 
     try {
       if (mode === 'markdown') {
@@ -362,6 +425,13 @@ class RichTextElement extends HTMLElement {
       ul, ol { margin:6px 0 6px 20px; }
       p { margin:6px 0; }
       .emoji-inline { display:inline-block; width:1em; height:1em; vertical-align:middle; }
+      .dp-richtext-root a.email-chip { display:inline-flex; align-items:center; gap:.3em; height:1.6em; max-width:100%; box-sizing:border-box; padding:0 .55em 0 .15em; border-radius:999px; background:rgba(128,128,128,.18); border:1px solid rgba(128,128,128,.3); color:inherit; text-decoration:none; vertical-align:middle; white-space:nowrap; }
+      .dp-richtext-root a.email-chip:hover { background:rgba(128,128,128,.28); }
+      .chip-avatar { position:relative; display:inline-block; flex:0 0 auto; width:1.3em; height:1.3em; }
+      .chip-avatar img { width:100%; height:100%; border-radius:50%; object-fit:cover; display:block; }
+      .chip-frame { position:absolute; inset:0; border-radius:50%; background-size:cover; background-position:center; pointer-events:none; }
+      .chip-name { overflow:hidden; text-overflow:ellipsis; max-width:14em; }
+      .chip-verified { width:1em; height:1em; flex:0 0 auto; object-fit:contain; }
     `;
 
     const sr = this.shadowRoot;

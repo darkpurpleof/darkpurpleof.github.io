@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Publicaciones</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Posts</title>
 
 <!-- Topbar component (your site has this) -->
 <script type="module" src="/dp-topbar.js"></script>
 
 <!-- Fonts -->
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <!-- Firebase (compat) -->
 <script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-app-compat.js"></script>
@@ -20,296 +20,241 @@
 <script type="module" src="/dp-rich-components.js"></script>
 
 <style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;width:100%;overflow-x:hidden;overflow-x:clip}
+img{max-width:100%}
+button,input{font:inherit;color:inherit}
 :root{
-  --bg: #171717;
-  --card: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.03));
-  --muted: #9aa0b2;
-  --text: #e9e6ef;
-  --accent-1: #1f1f1f;
-  --accent-2: #1f1f1f;
-  --glass: rgba(255,255,255,0.03);
-  --border: rgba(255,255,255,0.06);
-  --radius: 14px;
-  --max-width: 600px;
-  --card-gap: 0px;
+  --bg:#141414;--surface:#1c1c1c;--raised:#252525;--border:rgba(255,255,255,0.07);--line:rgba(255,255,255,0.14);
+  --text:#ece9f3;--muted:#a3a3a3;--accent:#6b21a8;--accent-h:#5b21b6;--accent-soft:rgba(147,51,234,.16);--accent-text:#c4a1f5;
+  --sb:env(safe-area-inset-bottom,0px);--r:3px
 }
+body.light{--bg:#f1f3f7;--surface:#fff;--raised:#f3f5f8;--border:rgba(0,0,0,0.08);--line:rgba(15,23,42,0.18);--text:#0f172a;--muted:#475569;--accent-soft:rgba(107,33,168,.1);--accent-text:#6b21a8}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:14.5px;line-height:1.55;min-height:100vh;-webkit-font-smoothing:antialiased}
+dp-topbar{display:block;position:sticky;top:0;width:100%;z-index:1000;background:var(--bg)}
+.muted{color:var(--muted);font-size:13px}
+:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
 
-*{box-sizing:border-box}
-html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+/* ---------- layout ---------- */
+.page{max-width:1120px;margin:0 auto;padding:28px 24px 72px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.sec{padding:18px 20px}
+.side{position:sticky;top:76px;display:flex;flex-direction:column;gap:16px}
+.side-title{margin:0 0 12px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 
-body {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 0;
-}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 16px;border-radius:var(--r);border:1px solid var(--accent);background:var(--accent);color:#fff;text-decoration:none;font-weight:600;font-size:14px;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover{background:var(--accent-h);border-color:var(--accent-h)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;border-color:rgba(128,128,128,.28);color:var(--text);width:auto;padding:10px 16px}
+.btn.ghost:hover{border-color:var(--muted);background:transparent}
+.btn.primary{width:auto;padding:10px 16px}
 
-/* === BUGFIX: topbar must stay fixed at the top while scrolling, never
-   scroll away together with the posts feed === */
-dp-topbar {
-  position: sticky;
-  top: 0;
-  left: 0;
-  width: 100%;
-  margin: 0;
-  display: block;
-  flex-shrink: 0;
-  z-index: 1000;
-  background: var(--bg);
-}
+/* ---------- feed header / toolbar ---------- */
+.feed-head{display:flex;align-items:center;gap:16px;padding:16px 20px;border-bottom:1px solid var(--border);background:var(--raised)}
+.feed-title{display:flex;align-items:baseline;gap:10px;margin:0;font-family:Inter,sans-serif;font-size:17px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;flex:0 0 auto}
+.feed-count{font-family:Inter,sans-serif;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted);background:var(--bg);border:1px solid var(--border);padding:1px 8px;border-radius:var(--r)}
+.search{position:relative;flex:1 1 auto;min-width:0}
+.search svg{position:absolute;left:10px;top:50%;width:18px;height:18px;transform:translateY(-50%);fill:var(--muted);pointer-events:none}
+.search input{width:100%;height:38px;padding:0 44px 0 36px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);outline:0;font-size:14px;transition:border-color .15s,box-shadow .15s}
+.search input::placeholder{color:var(--muted)}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.search kbd{position:absolute;right:8px;top:50%;transform:translateY(-50%);font:600 11px Inter,sans-serif;color:var(--muted);border:1px solid var(--line);border-bottom-width:2px;padding:0 6px;border-radius:2px;pointer-events:none}
+.search input:focus ~ kbd{display:none}
+.seg{display:flex;flex:0 0 auto;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;background:var(--bg)}
+.seg button{height:36px;padding:0 14px;border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
+.seg button+button{border-left:1px solid var(--border)}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--accent);color:#fff}
 
-.container{
-  width:100%;
-  max-width:none;
-  border-left:none;
-  border-right:none;
-  min-height: 100vh;
-}
+/* ---------- avatar (circle + frame overlay) ---------- */
+.avatar{position:relative;display:block;width:48px;height:48px;min-width:48px;flex:0 0 auto;border-radius:50%;overflow:hidden;background:var(--raised);aspect-ratio:1/1;border:1px solid var(--line)}
+.avatar img{width:100%;height:100%;display:block;object-fit:cover}
+.profile-pic-frame{position:absolute;inset:0;border-radius:50%;background-size:cover;background-position:center;background-repeat:no-repeat;pointer-events:none}
 
-/* header (kept for compatibility, no visual footprint needed) */
-.header{
-  display:flex; align-items:center; justify-content:space-between; gap:12px;
-}
-.page-title{
-  font-family: 'Orbitron', system-ui, sans-serif;
-  font-size:22px; letter-spacing:0.6px; margin:0;
-  color:var(--text);
-}
+/* ---------- post rows ---------- */
+.post-card{border-bottom:1px solid var(--border);padding:20px 24px 16px;position:relative;cursor:pointer;transition:background .15s;box-shadow:inset 3px 0 0 transparent}
+.post-card:last-child{border-bottom:0}
+.post-card:hover{background:rgba(128,128,128,.055);box-shadow:inset 3px 0 0 var(--accent)}
+.post-card[hidden]{display:none}
+.post-row{display:flex;gap:16px;align-items:flex-start;min-width:0}
+.post-main{flex:1 1 auto;min-width:0}
+.post-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0}
+.post-header-text{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;overflow:hidden;row-gap:0}
+.display-name{font-weight:700;font-size:15px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px;display:inline-flex;align-items:center;gap:4px}
+.handle{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.dot{color:var(--muted);font-size:13px}
+.post-date{font-size:13px;color:var(--muted);white-space:nowrap}
+.verified-badge{width:16px;height:16px;display:inline-block;background:url('/assets/verified.png') center/contain no-repeat;flex:0 0 auto}
 
-/* ===== Compose prompt (top "Create new post" bar, X-like) ===== */
-.compose-card{
-  text-align:left;
-  border-bottom:1px solid var(--border);
-  padding:14px 16px;
-}
-.compose-card a{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  width:100%;
-  color:var(--bg);
-  background:var(--text);
-  text-decoration:none;
-  font-size:15px;
-  font-weight:800;
-  border-radius:999px;
-  padding:12px 16px;
-  transition: opacity .12s ease;
-}
-.compose-card a:hover{ opacity:0.9; }
+.post-meta{position:relative;display:none;align-items:center;gap:2px;flex:0 0 auto}
+.menu-btn{width:30px;height:30px;border-radius:var(--r);border:0;background:transparent;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px}
+.menu-btn:hover{background:rgba(128,128,128,.16);color:var(--text)}
+.post-menu{position:absolute;top:34px;right:0;min-width:190px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 12px 32px rgba(0,0,0,.4);display:none;flex-direction:column;padding:4px;z-index:50}
+.post-menu.open{display:flex}
+.post-menu button{width:100%;padding:9px 12px;text-align:left;border:0;border-radius:2px;background:transparent;color:var(--text);cursor:pointer;font-size:13.5px}
+.post-menu button:hover:not([disabled]){background:rgba(128,128,128,.16)}
+.post-menu button[disabled]{opacity:.4;cursor:not-allowed}
 
-/* ===== Avatar (single consolidated definition, fixes the duplicate/
-   conflicting rules and keeps a perfect circle at every breakpoint) ===== */
-.avatar{
-  position:relative;
-  display:block;
-  width:48px;
-  height:48px;
-  min-width:48px;
-  flex:0 0 auto;
-  border-radius:50%;
-  overflow:hidden;
-  background-repeat:no-repeat;
-  background-size:cover;
-  background-position:center;
-  aspect-ratio:1/1;
-  border:2px solid var(--border);
-  object-fit:cover;
-}
-.avatar img{
-  width:100%;
-  height:100%;
-  display:block;
-  object-fit:cover;
-}
-@media (min-width:701px){
-  .avatar{ width:52px; height:52px; min-width:52px; }
-}
-@media (max-width:360px){
-  .avatar{ width:40px; height:40px; min-width:40px; }
-}
+.post-text{margin-top:6px;font-size:15.5px;color:var(--text);line-height:1.6;overflow-wrap:anywhere}
+.post-text rich-markdown{display:block}
 
-/* profile picture frame overlay - always matches the avatar's current size
-   because it's positioned with inset:0 instead of a hardcoded pixel size */
-.profile-pic-frame{
-  position:absolute;
-  inset:0;
-  border-radius:50%;
-  background-size:cover;
-  background-position:center;
-  background-repeat:no-repeat;
-  object-fit:cover;
-  pointer-events:none;
-}
+.post-images{margin-top:14px;display:grid;grid-template-columns:repeat(2,1fr);gap:3px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--line)}
+.post-images:has(> :only-child){grid-template-columns:1fr}
+.post-images img{width:100%;height:100%;max-height:260px;object-fit:cover;display:block;transition:filter .2s}
+.post-images:has(> :only-child) img{max-height:420px}
+.post-card:hover .post-images img{filter:brightness(1.06)}
+.video-preview{position:relative;display:block;width:100%;height:100%;overflow:hidden}
+.video-preview .preview-video{display:block;width:100%;height:100%;max-height:260px;object-fit:cover;pointer-events:none;user-select:none}
+.post-images:has(> :only-child) .preview-video{max-height:420px}
+.video-preview .play-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:auto}
+.video-preview .play-overlay svg{width:52px;height:52px}
+.video-preview:focus{outline:2px solid var(--accent-h)}
 
-/* ===== post card, X-style: flat, separated by a bottom border, subtle
-   hover highlight instead of its own background box ===== */
-.post-card{
-  border-bottom:1px solid var(--border);
-  padding:12px 16px;
-  position: relative;
-  transition: background-color .12s ease;
-  cursor: pointer;
-}
-.post-card:hover{
-  background-color: rgba(255,255,255,0.025);
-}
+/* ---------- actions ---------- */
+.actions-row{display:flex;align-items:center;gap:8px;margin-top:14px}
+.icon-btn{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:var(--r);background:transparent;border:1px solid var(--border);color:var(--muted);cursor:pointer;font-size:13px;font-weight:600;transition:background .15s,color .15s,border-color .15s}
+.icon-btn:hover{background:rgba(128,128,128,.14);color:var(--text);border-color:var(--line)}
+.icon-btn:disabled,.icon-btn.disabled{opacity:.5;cursor:not-allowed}
+.icon-btn .lbl{font-size:13px}
+.icon-btn svg{width:18px;height:18px;fill:currentColor;flex:0 0 auto}
+.icon-btn.liked{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-text)}
+.actions-spacer{flex:1}
+.like-count{font-size:13px;color:inherit;min-width:1ch}
 
-.post-row{ display:flex; gap:12px; align-items:flex-start; min-width:0; }
-.post-main{ flex:1 1 auto; min-width:0; }
+/* ---------- empty / skeleton ---------- */
+.state{padding:56px 20px;text-align:center;color:var(--muted)}
+.state svg{width:44px;height:44px;fill:var(--line);display:block;margin:0 auto 12px}
+.sk{display:flex;gap:16px;padding:20px 24px;border-bottom:1px solid var(--border)}
+.sk i{display:block;background:linear-gradient(90deg,var(--raised) 25%,rgba(128,128,128,.18) 50%,var(--raised) 75%);background-size:200% 100%;animation:sk 1.3s linear infinite;border-radius:var(--r)}
+.sk .a{width:48px;height:48px;border-radius:50%;flex:0 0 auto}
+.sk .b{flex:1;display:flex;flex-direction:column;gap:10px}
+.sk .b i:nth-child(1){height:14px;width:30%}.sk .b i:nth-child(2){height:12px;width:90%}.sk .b i:nth-child(3){height:12px;width:65%}
+@keyframes sk{to{background-position:-200% 0}}
 
-.post-header{
-  display:flex;
-  align-items:flex-start;
-  justify-content:space-between;
-  gap:8px;
-  min-width:0;
-}
-.post-header-text{
-  display:flex;
-  align-items:center;
-  gap:4px;
-  flex-wrap:wrap;
-  min-width:0;
-  overflow:hidden;
-}
-.display-name{
-  font-weight:700;
-  font-size:15px;
-  color:var(--text);
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  max-width:42vw;
-  display:inline-flex;
-  align-items:center;
-  gap:4px;
-}
-.handle{
-  font-size:14px;
-  color:var(--muted);
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  max-width:42vw;
-}
-.dot{ color:var(--muted); font-size:13px; }
-.post-date{ font-size:14px; color:var(--muted); white-space:nowrap; }
+/* ---------- sidebar widgets ---------- */
+.acct{display:flex;align-items:center;gap:12px;margin-bottom:16px;min-width:0}
+.acct .avatar{width:44px;height:44px;min-width:44px}
+.acct-name{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct-mail{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct>div{min-width:0}
+.stats{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:var(--r);margin-bottom:16px}
+.stats div{padding:10px 12px}
+.stats div+div{border-left:1px solid var(--border)}
+.stats b{display:block;font-family:Inter,sans-serif;font-size:20px;line-height:1.2}
+.stats span{font-size:12px;color:var(--muted)}
+.hint{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.hint kbd{font:600 11px Inter,sans-serif;border:1px solid var(--line);border-bottom-width:2px;padding:0 6px;border-radius:2px;color:var(--text)}
 
-.verified-badge{ width:16px; height:16px; display:inline-block; background-image:url('/assets/verified.png'); background-size:contain; background-repeat:no-repeat; flex:0 0 auto; flex-shrink:0; }
+/* FAB (mobile only) */
+.fab-compose{display:none}
 
-.post-meta{ position:relative; display:none; align-items:center; gap:2px; flex:0 0 auto; }
-.menu-btn{ width:30px; height:30px; border-radius:50%; border:none; background:transparent; color:var(--muted); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:16px; }
-.menu-btn:hover{ background: rgba(255,255,255,0.08); color:var(--text); }
-.post-menu{ position:absolute; top:32px; right:0; min-width:180px; background:var(--bg); border:1px solid var(--border); border-radius:12px; box-shadow:0 14px 40px rgba(0,0,0,0.5); display:none; flex-direction:column; padding:6px 0; z-index:50; }
-.post-menu.open{ display:flex; }
-.post-menu button{ width:100%; padding:10px 14px; text-align:left; border:none; background:transparent; color:var(--text); cursor:pointer; font-size:14px; }
-.post-menu button:hover:not([disabled]){ background: rgba(255,255,255,0.08); }
-.post-menu button[disabled]{ opacity:0.4; cursor:not-allowed; }
+/* toast + dialog (replace alert/confirm) */
+.dp-toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);padding:10px 16px;border-radius:var(--r);font-weight:600;font-size:14px;display:none;z-index:99999;color:#fff;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.dp-toast.show{display:block}.dp-toast.purple{background:var(--accent-h)}.dp-toast.red{background:#c0392b}.dp-toast.yellow{background:#e6b800;color:#222}
+.dp-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99990;align-items:center;justify-content:center;padding:16px}
+.dp-ov.open{display:flex}
+.dp-md{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);width:100%;max-width:420px;padding:22px}
+.dp-md p{margin:0 0 18px;font-size:15px;line-height:1.5}
+.dp-ma{display:flex;gap:8px;justify-content:flex-end}
 
-/* post content - no white-space:pre-wrap here anymore: that was fighting
-   with the rich-markdown component's own rendered layout (paragraphs,
-   line breaks, lists, etc.) and is part of the rich-text bug fix */
-.post-text{ margin-top:2px; font-size:15px; color:var(--text); line-height:1.45; word-wrap:break-word; }
-.post-text rich-markdown{ display:block; }
+/* ---------- narrower desktops / tablets ---------- */
+@media(max-width:1020px) and (min-width:861px){.page{grid-template-columns:minmax(0,1fr) 250px;padding-inline:16px}.seg button{padding:0 10px}}
 
-.post-images{
-  margin-top:10px;
-  display:grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap:4px;
-  border-radius:14px;
-  overflow:hidden;
-  border:1px solid var(--border);
-}
-.post-images:has(> :only-child){ grid-template-columns: 1fr; }
-.post-images img{ width:100%; height:100%; max-height:300px; object-fit:cover; display:block; }
-
-/* Video preview styles: show a non-playable preview with a centered play-overlay */
-.video-preview{ position:relative; display:block; width:100%; height:100%; overflow:hidden; }
-.video-preview .preview-video{ display:block; width:100%; height:100%; max-height:300px; object-fit:cover; pointer-events:none; user-select:none; }
-.video-preview .play-overlay{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:auto; }
-.video-preview .play-overlay svg{ width:48px; height:48px; }
-.video-preview:focus{ outline:2px solid rgba(255,255,255,0.06); }
-
-/* ===== actions row, X-style: evenly spaced, pill hover, no boxed buttons ===== */
-.actions-row{ display:flex; align-items:center; justify-content:space-between; max-width:320px; margin-top:8px; }
-.icon-btn{
-  display:inline-flex; align-items:center; gap:6px; padding:6px 10px; margin-left:-10px; border-radius:999px; background:transparent; border:none;
-  color:var(--muted); cursor:pointer; transition: background .12s ease, color .12s ease;
-}
-.icon-btn:first-child{ margin-left:-10px; }
-.icon-btn:hover{ background: rgba(255,255,255,0.08); color:var(--text); }
-.icon{ width:18px; height:18px; display:inline-block; vertical-align:middle; fill:currentColor; opacity:0.95; }
-.like-count{ font-size:13px; color:inherit; }
-
-/* like active */
-.icon-btn.liked{ background:linear-gradient(90deg,var(--accent-1),var(--accent-2)); color:var(--text); border-color:transparent; }
-
-/* ===== Mobile-only design: edge-to-edge feed + floating compose button,
-   distinct from the desktop layout rather than just a scaled-down version ===== */
-.fab-compose{
-  display:none;
-}
-@media (max-width:700px){
-  .container{
-    border-left:none;
-    border-right:none;
-  }
-  .post-card{ padding:10px 12px; }
-  .compose-card{ display:none; }
-  .fab-compose{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    position:fixed;
-    bottom:20px;
-    right:18px;
-    width:56px;
-    height:56px;
-    border-radius:50%;
-    background:var(--text);
-    color:var(--bg);
-    text-decoration:none;
-    font-size:28px;
-    font-weight:700;
-    box-shadow:0 8px 24px rgba(0,0,0,0.5);
-    z-index:900;
-    line-height:0;
-  }
-  .display-name, .handle{ max-width:none; }
-  .post-images img, .post-images .video-preview, .post-images .preview-video{ max-height:220px; }
-}
-
-@media (max-width:360px){
-  .display-name, .handle{ max-width:28vw; }
-}
-
-/* small helpers */
-.muted{ color:var(--muted); font-size:13px; }
-
-/* accessibility: prefers-reduced-motion */
-@media (prefers-reduced-motion: reduce){
-  .post-card, .icon-btn{ transition:none; animation:none; transform:none; }
-}
+/* ---------- mobile ---------- */
+@media(max-width:860px){
+.page{grid-template-columns:1fr;padding:0 0 calc(84px + var(--sb));gap:0}
+.card{border-radius:0;border-left:0;border-right:0}
+.side{display:none}
+.feed-head{flex-wrap:wrap;gap:10px;padding:12px 14px}
+.search{order:3;flex:1 1 100%}
+.search kbd{display:none}
+.feed-title{font-size:15px}
+.seg{margin-left:auto}
+.post-card{padding:14px 14px 12px}
+.post-row{gap:12px}
+.display-name,.handle{max-width:none}
+.post-text{font-size:15px}
+.post-images img,.post-images .video-preview,.post-images .preview-video{max-height:240px}
+.post-images:has(> :only-child) img,.post-images:has(> :only-child) .preview-video{max-height:300px}
+.icon-btn .lbl.hide-m{display:none}
+.fab-compose{display:flex;align-items:center;justify-content:center;position:fixed;bottom:calc(20px + var(--sb));right:18px;width:52px;height:52px;border-radius:var(--r);background:var(--accent);color:#fff;text-decoration:none;font-size:28px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:900;line-height:0}
+.dp-ov{align-items:flex-end;padding:0}.dp-md{max-width:100%;border-radius:var(--r) var(--r) 0 0;padding-bottom:calc(22px + var(--sb))}}
+@media(max-width:360px){.avatar{width:40px;height:40px;min-width:40px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
   <dp-topbar></dp-topbar>
 
-  <div class="container">
-    <div class="header"></div>
+  <div class="page container">
+    <main class="card feed">
+      <header class="feed-head">
+        <h1 class="feed-title"><span data-i18n="feedTitle">Posts</span><span id="feedCount" class="feed-count">0</span></h1>
+        <label class="search">
+          <svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>
+          <input id="searchInput" type="search" autocomplete="off" spellcheck="false" data-i18n-ph="searchPlaceholder" placeholder="Search posts or people…" />
+          <kbd>/</kbd>
+        </label>
+        <div class="seg" role="group" aria-label="Sort">
+          <button type="button" class="on" data-sort="new" data-i18n="sortNew">Newest</button>
+          <button type="button" data-sort="top" data-i18n="sortTop">Top</button>
+        </div>
+      </header>
+      <div id="postsList" class="posts-list" aria-live="polite">
+        <div class="sk"><i class="a"></i><div class="b"><i></i><i></i><i></i></div></div>
+        <div class="sk"><i class="a"></i><div class="b"><i></i><i></i><i></i></div></div>
+        <div class="sk"><i class="a"></i><div class="b"><i></i><i></i><i></i></div></div>
+      </div>
+    </main>
 
-    <div class="post-card compose-card">
-      <a id="composeLink" href="/createpost">Crear nueva publicación</a>
-    </div>
-
-    <div id="postsList" class="posts-list" aria-live="polite"></div>
+    <aside class="side">
+      <div class="card"><div class="sec">
+        <div class="acct">
+          <div class="avatar"><img id="acctPic" src="/org-owner.jpg" alt="" /></div>
+          <div><div id="acctName" class="acct-name" data-i18n="guest">Guest</div><div id="acctMail" class="acct-mail"></div></div>
+        </div>
+        <div class="stats">
+          <div><b id="statPosts">0</b><span data-i18n="statPosts">Posts</span></div>
+          <div><b id="statLikes">0</b><span data-i18n="statLikes">Likes</span></div>
+        </div>
+        <a id="composeLink" class="btn" href="/createpost">Create new post</a>
+      </div></div>
+      <div class="card"><div class="sec">
+        <p class="side-title">Shortcuts</p>
+        <div class="hint"><kbd>/</kbd><span data-i18n="hint">Press / to search</span></div>
+      </div></div>
+    </aside>
   </div>
 
-  <a id="fabCompose" href="/createpost" class="fab-compose" aria-label="Crear nueva publicación">+</a>
+  <a id="fabCompose" href="/createpost" class="fab-compose" aria-label="Create new post">+</a>
+
+  <div id="dpToast" class="dp-toast" role="status" aria-live="polite"></div>
+  <div id="dpDialog" class="dp-ov" aria-hidden="true">
+    <div class="dp-md" role="alertdialog" aria-modal="true" aria-labelledby="dpMsg">
+      <p id="dpMsg"></p>
+      <div class="dp-ma">
+        <button id="dpCancel" class="btn ghost" type="button"></button>
+        <button id="dpOk" class="btn primary" type="button"></button>
+      </div>
+    </div>
+  </div>
 
 <script>
+/* custom dialogs: never use alert()/confirm() */
+const DPL={en:['Cancel','Confirm'],es:['Cancelar','Confirmar'],de:['Abbrechen','Bestätigen'],ru:['Отмена','Подтвердить'],ja:['キャンセル','確認']};
+let dpToastT;
+function dpToast(msg,kind){const el=document.getElementById('dpToast');el.textContent=msg;el.className='dp-toast show '+(kind||'purple');clearTimeout(dpToastT);dpToastT=setTimeout(()=>{el.className='dp-toast'},3200)}
+function dpConfirm(msg){
+  return new Promise(res=>{
+    const box=document.getElementById('dpDialog'),ok=document.getElementById('dpOk'),no=document.getElementById('dpCancel');
+    const L=DPL[(document.documentElement.lang||'en').slice(0,2)]||DPL.en;
+    document.getElementById('dpMsg').textContent=msg;no.textContent=L[0];ok.textContent=L[1];
+    box.classList.add('open');box.setAttribute('aria-hidden','false');no.focus();
+    function done(v){box.classList.remove('open');box.setAttribute('aria-hidden','true');ok.removeEventListener('click',y);no.removeEventListener('click',n);box.removeEventListener('click',bg);document.removeEventListener('keydown',kd);res(v)}
+    const y=()=>done(true),n=()=>done(false),bg=e=>{if(e.target===box)done(false)},kd=e=>{if(e.key==='Escape')done(false)};
+    ok.addEventListener('click',y);no.addEventListener('click',n);box.addEventListener('click',bg);document.addEventListener('keydown',kd);
+  });
+}
 /* Firebase init */
 const firebaseConfig = {
   apiKey: "AIzaSyCAPZF2zwU6z5rhikrIVZ4TVxf1tS5aTbA",
@@ -337,8 +282,8 @@ const POST_TRANSLATIONS = {
     removeFromWall: 'Remove from my wall',
     like: 'Like',
     unlike: 'Unlike',
-    likeUnavailable: 'Likes unavailable',
-    deleteConfirm: 'Delete this post? This action cannot be undone.',
+    likeUnavailable: 'Like unavailable',
+    deleteConfirm: 'Delete this post? This cannot be undone.',
     deleteFailed: 'Failed to delete post.',
     pinConfirm: 'Pin this post?',
     unpinConfirm: 'Unpin this post?',
@@ -346,14 +291,17 @@ const POST_TRANSLATIONS = {
     unpinSuccess: 'Post unpinned.',
     pinFailed: 'Failed to update pin state.',
     removeWallConfirm: 'Remove this post from your wall?',
-    removeWallSuccess: 'Removed from wall.',
+    removeWallSuccess: 'Removed from your wall.',
     removeWallFailed: 'Failed to remove from wall.',
-    signInToLike: 'Please sign in to like posts.',
-    likeFailed: 'Failed to update like. Please try again.'
+    signInToLike: 'You must sign in to like posts.',
+    likeFailed: 'Could not update like. Try again.',
+    feedTitle: 'Posts', searchPlaceholder: 'Search posts or people…', sortNew: 'Newest', sortTop: 'Top',
+    pinned: 'Pinned', copyLink: 'Copy link', linkCopied: 'Link copied.', copyFailed: 'Could not copy link.',
+    noResults: 'No posts match your search.', guest: 'Guest', statPosts: 'Posts', statLikes: 'Likes', hint: 'Press / to search'
   },
   es: {
-    createNewPost: 'Crear nueva publicación',
-    noPostsYet: 'No hay publicaciones aún.',
+    createNewPost: 'Crear una nueva publicación',
+    noPostsYet: 'Todavía no hay publicaciones.',
     report: 'Reportar',
     postActions: 'Acciones de la publicación',
     deletePost: 'Eliminar publicación',
@@ -363,7 +311,7 @@ const POST_TRANSLATIONS = {
     like: 'Me gusta',
     unlike: 'Quitar me gusta',
     likeUnavailable: 'Me gusta no disponible',
-    deleteConfirm: '¿Eliminar esta publicación? Esta acción no se puede deshacer.',
+    deleteConfirm: '¿Eliminar esta publicación? Esto no se puede deshacer.',
     deleteFailed: 'No se pudo eliminar la publicación.',
     pinConfirm: '¿Fijar esta publicación?',
     unpinConfirm: '¿Desfijar esta publicación?',
@@ -373,8 +321,11 @@ const POST_TRANSLATIONS = {
     removeWallConfirm: '¿Quitar esta publicación de tu muro?',
     removeWallSuccess: 'Se quitó del muro.',
     removeWallFailed: 'No se pudo quitar del muro.',
-    signInToLike: 'Inicia sesión para dar me gusta.',
-    likeFailed: 'No se pudo actualizar el me gusta. Inténtalo de nuevo.'
+    signInToLike: 'Debes iniciar sesión para dar me gusta.',
+    likeFailed: 'No se pudo actualizar el me gusta. Inténtalo de nuevo.',
+    feedTitle: 'Publicaciones', searchPlaceholder: 'Buscar publicaciones o personas…', sortNew: 'Recientes', sortTop: 'Populares',
+    pinned: 'Fijada', copyLink: 'Copiar enlace', linkCopied: 'Enlace copiado.', copyFailed: 'No se pudo copiar el enlace.',
+    noResults: 'Ninguna publicación coincide con tu búsqueda.', guest: 'Invitado', statPosts: 'Publicaciones', statLikes: 'Me gusta', hint: 'Pulsa / para buscar'
   },
   ru: {
     createNewPost: 'Создать новый пост',
@@ -399,7 +350,10 @@ const POST_TRANSLATIONS = {
     removeWallSuccess: 'Удалено со стены.',
     removeWallFailed: 'Не удалось удалить со стены.',
     signInToLike: 'Чтобы ставить лайки, нужно войти в систему.',
-    likeFailed: 'Не удалось обновить лайк. Попробуйте ещё раз.'
+    likeFailed: 'Не удалось обновить лайк. Попробуйте ещё раз.',
+    feedTitle: 'Посты', searchPlaceholder: 'Поиск постов или людей…', sortNew: 'Новые', sortTop: 'Топ',
+    pinned: 'Закреплён', copyLink: 'Копировать ссылку', linkCopied: 'Ссылка скопирована.', copyFailed: 'Не удалось скопировать ссылку.',
+    noResults: 'Нет постов по вашему запросу.', guest: 'Гость', statPosts: 'Посты', statLikes: 'Лайки', hint: 'Нажмите /, чтобы искать'
   },
   de: {
     createNewPost: 'Neuen Beitrag erstellen',
@@ -424,7 +378,10 @@ const POST_TRANSLATIONS = {
     removeWallSuccess: 'Von der Wand entfernt.',
     removeWallFailed: 'Konnte nicht von der Wand entfernt werden.',
     signInToLike: 'Du musst dich anmelden, um Beiträge zu liken.',
-    likeFailed: 'Das Liken konnte nicht aktualisiert werden. Bitte versuche es erneut.'
+    likeFailed: 'Das Liken konnte nicht aktualisiert werden. Bitte versuche es erneut.',
+    feedTitle: 'Beiträge', searchPlaceholder: 'Beiträge oder Personen suchen…', sortNew: 'Neueste', sortTop: 'Top',
+    pinned: 'Angeheftet', copyLink: 'Link kopieren', linkCopied: 'Link kopiert.', copyFailed: 'Link konnte nicht kopiert werden.',
+    noResults: 'Keine Beiträge gefunden.', guest: 'Gast', statPosts: 'Beiträge', statLikes: 'Likes', hint: 'Drücke /, um zu suchen'
   },
   ja: {
     createNewPost: '新しい投稿を作成',
@@ -449,7 +406,10 @@ const POST_TRANSLATIONS = {
     removeWallSuccess: 'ウォールから削除しました。',
     removeWallFailed: 'ウォールから削除できませんでした。',
     signInToLike: 'いいねするにはログインする必要があります。',
-    likeFailed: 'いいねの更新に失敗しました。もう一度お試しください。'
+    likeFailed: 'いいねの更新に失敗しました。もう一度お試しください。',
+    feedTitle: '投稿', searchPlaceholder: '投稿や人を検索…', sortNew: '新着', sortTop: '人気',
+    pinned: '固定済み', copyLink: 'リンクをコピー', linkCopied: 'リンクをコピーしました。', copyFailed: 'リンクをコピーできませんでした。',
+    noResults: '一致する投稿はありません。', guest: 'ゲスト', statPosts: '投稿', statLikes: 'いいね', hint: '/ キーで検索'
   }
 };
 
@@ -469,14 +429,7 @@ function getBrowserLocale() {
   return normalizeLocale(source) || LOCALE_FALLBACK;
 }
 
-function getPathLocale() {
-  const match = window.location.pathname.match(/^\/([a-z]{2})(\/|$)/);
-  return normalizeLocale(match && match[1]);
-}
-
 function getPreferredLocale(userDocData) {
-  const pathLocale = getPathLocale();
-  if (pathLocale) return pathLocale;
   const accountLang = normalizeLocale(userDocData && (userDocData.lang || userDocData.language));
   return accountLang || getBrowserLocale();
 }
@@ -490,26 +443,19 @@ function getStrings(locale) {
 async function getUserDoc(email){
   if(!email) return null;
   const lower = String(email).toLowerCase();
-  // 1) direct doc
   try{
     let snap = await db.collection('user_data').doc(lower).get();
     if(snap.exists) return { id: snap.id, data: snap.data() };
-    // 2) encoded key
     snap = await db.collection('user_data').doc(encodeURIComponent(lower)).get();
     if(snap.exists) return { id: snap.id, data: snap.data() };
-    // 3) fallback query
     const q = await db.collection('user_data').where('email','==', lower).limit(1).get();
     if(!q.empty) return { id: q.docs[0].id, data: q.docs[0].data() };
-    // nothing
     return null;
   }catch(err){
     console.warn('getUserDoc error', err);
     return null;
   }
 }
-
-/* Small helper to safely escape text content for insertion into DOM elements (we use textContent so it's usually safe) */
-function safeText(s){ return (s === undefined || s === null) ? '' : String(s); }
 
 // Convert Firestore timestamps + unix ms/seconds into JS ms
 function toMillis(value){
@@ -531,32 +477,21 @@ function formatPostDate(value){
   const d = new Date(ms);
   const pad = v => String(v).padStart(2,'0');
   const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const hours = pad(d.getHours());
-  const mins = pad(d.getMinutes());
-  const day = pad(d.getDate());
-  const month = monthNames[d.getMonth()] || '';
   const year = String(d.getFullYear()).slice(-2);
-  return `${hours}:${mins} - ${day} ${month}, ${year}`;
+  return `${pad(d.getHours())}:${pad(d.getMinutes())} - ${pad(d.getDate())} ${monthNames[d.getMonth()] || ''}, ${year}`;
 }
 
-/* Icon SVGs */
+/* Icon SVGs (currentColor so they follow button state) */
 const ICONS = {
   heart: function(filled){
-    filled = filled || false; // fallback for plain JS
-    if(filled){
-      return `<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#B7B7B7"><path d="m480-120-58-52q-101-91-167-157T150-447.5Q111-500 95.5-544T80-634q0-94 63-157t157-63q52 0 99 22t81 62q34-40 81-62t99-22q94 0 157 63t63 157q0 46-15.5 90T810-447.5Q771-395 705-329T538-172l-58 52Z"/></svg>`;
-    } else {
-      return `<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#B7B7B7"><path d="m480-120-58-52q-101-91-167-157T150-447.5Q111-500 95.5-544T80-634q0-94 63-157t157-63q52 0 99 22t81 62q34-40 81-62t99-22q94 0 157 63t63 157q0 46-15.5 90T810-447.5Q771-395 705-329T538-172l-58 52Zm0-108q96-86 158-147.5t98-107q36-45.5 50-81t14-70.5q0-60-40-100t-100-40q-47 0-87 26.5T518-680h-76q-15-41-55-67.5T300-774q-60 0-100 40t-40 100q0 35 14 70.5t50 81q36 45.5 98 107T480-228Zm0-273Z"/></svg>`;
-    }
+    return filled
+      ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="m480-120-58-52q-101-91-167-157T150-447.5Q111-500 95.5-544T80-634q0-94 63-157t157-63q52 0 99 22t81 62q34-40 81-62t99-22q94 0 157 63t63 157q0 46-15.5 90T810-447.5Q771-395 705-329T538-172l-58 52Z"/></svg>`
+      : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="m480-120-58-52q-101-91-167-157T150-447.5Q111-500 95.5-544T80-634q0-94 63-157t157-63q52 0 99 22t81 62q34-40 81-62t99-22q94 0 157 63t63 157q0 46-15.5 90T810-447.5Q771-395 705-329T538-172l-58 52Zm0-108q96-86 158-147.5t98-107q36-45.5 50-81t14-70.5q0-60-40-100t-100-40q-47 0-87 26.5T518-680h-76q-15-41-55-67.5T300-774q-60 0-100 40t-40 100q0 35 14 70.5t50 81q36 45.5 98 107T480-228Zm0-273Z"/></svg>`;
   },
-
-  flag: `<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#B7B7B7"><path d="M200-120v-680h360l16 80h224v400H520l-16-80H280v280h-80Zm300-440Zm86 160h134v-240H510l-16-80H280v240h290l16 80Z"/></svg>`,
-
-  open: `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M14 3h7v7" stroke="currentColor" stroke-width="1.6" fill="none"/>
-    <path d="M10 14L21 3" stroke="currentColor" stroke-width="1.6" fill="none"/>
-    <path d="M21 21H3V3" stroke="currentColor" stroke-width="1.2" fill="none"/>
-  </svg>`
+  flag: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="M200-120v-680h360l16 80h224v400H520l-16-80H280v280h-80Zm300-440Zm86 160h134v-240H510l-16-80H280v240h290l16 80Z"/></svg>`,
+  link: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="M440-280H280q-83 0-141.5-58.5T80-480q0-83 58.5-141.5T280-680h160v80H280q-50 0-85 35t-35 85q0 50 35 85t85 35h160v80ZM320-440v-80h320v80H320Zm200 160v-80h160q50 0 85-35t35-85q0-50-35-85t-85-35H520v-80h160q83 0 141.5 58.5T880-480q0 83-58.5 141.5T680-280H520Z"/></svg>`,
+  pin: `<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="m640-480 80 80v80H520v240l-40 40-40-40v-240H240v-80l80-80v-280h-40v-80h400v80h-40v280Z"/></svg>`,
+  empty: `<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M240-400h320v-80H240v80Zm0-120h480v-80H240v80Zm0-120h480v-80H240v80ZM80-80v-720q0-33 23.5-56.5T160-880h640q33 0 56.5 23.5T880-800v480q0 33-23.5 56.5T800-240H240L80-80Z"/></svg>`
 };
 
 /* Play button SVG */
@@ -582,7 +517,6 @@ function renderMediaItems(images){
   }).join('')}</div>`;
 }
 
-
 /* Render a single post card DOM element */
 function createPostCard({ postId, editorEmail, displayName, profilePic, verified, text, images, likedBy, createdAt, towall, pinnedByOwner, canLike = true }, currentUserEmail, strings){
   const userLiked = currentUserEmail ? likedBy.map(e=>String(e).toLowerCase()).includes(currentUserEmail) : false;
@@ -592,23 +526,18 @@ function createPostCard({ postId, editorEmail, displayName, profilePic, verified
   card.className = 'post-card';
   card.id = `post-${postId}`;
 
-  // header
   const avatarUrl = profilePic || '/org-owner.jpg';
-  const safeDisplayName = escapeHtml(displayName);
-      const verifiedHtml = verified ? `<span class="verified-badge" title="Verificado"></span>` : '';
+  const verifiedHtml = verified ? `<span class="verified-badge" title="Verified"></span>` : '';
   const dateLabel = formatPostDate(createdAt);
   const isOwner = currentUserEmail && editorEmail && currentUserEmail === String(editorEmail).toLowerCase();
   const canRemoveFromWall = currentUserEmail && towall && currentUserEmail === String(towall).toLowerCase();
   let isPinned = Boolean(pinnedByOwner);
 
-  // NOTE: rich-markdown receives the raw markdown text (escaped only so it
-  // survives being placed inside an HTML template - the browser's HTML
-  // parser decodes the entities back to the original characters when it
-  // builds the text node, so the component still sees real markdown source).
+  // rich-markdown receives the raw markdown via its `text` attribute (set below).
   card.innerHTML = `
     <div class="post-row">
       <div class="avatar" title="${escapeHtml(displayName)}">
-        <img src="${encodeURI(avatarUrl)}" alt="${escapeHtml(displayName)}" style="width:100%;height:100%;object-fit:cover;display:block;" />
+        <img src="${encodeURI(avatarUrl)}" alt="${escapeHtml(displayName)}" />
       </div>
 
       <div class="post-main">
@@ -616,8 +545,7 @@ function createPostCard({ postId, editorEmail, displayName, profilePic, verified
           <div class="post-header-text">
             <span class="display-name">${escapeHtml(displayName)} ${verifiedHtml}</span>
             <span class="handle">${escapeHtml(editorEmail)}</span>
-            ${dateLabel ? `<span class="dot">·</span><span class="post-date">${escapeHtml(dateLabel)}</span>` : ''}
-          </div>
+            ${dateLabel ? `<span class="dot">·</span><span class="post-date">${escapeHtml(dateLabel)}</span>` : ''}          </div>
 
           <div class="post-meta">
             <button class="menu-btn" type="button" aria-haspopup="true" aria-expanded="false" title="${escapeHtml(strings.postActions)}">⋮</button>
@@ -636,11 +564,14 @@ function createPostCard({ postId, editorEmail, displayName, profilePic, verified
 
         <div class="actions-row">
           <button class="icon-btn like-btn ${userLiked ? 'liked' : ''}" aria-pressed="${userLiked}" title="${canLike ? (userLiked ? strings.unlike : strings.like) : strings.likeUnavailable}" ${canLike ? '' : 'disabled'}>
-            ${ICONS.heart(userLiked)} <span class="like-count">${likeCount}</span>
+            ${ICONS.heart(userLiked)}<span class="like-count">${likeCount}</span>
           </button>
-
+          <button class="icon-btn copy-btn" type="button" title="${escapeHtml(strings.copyLink)}">
+            ${ICONS.link}<span class="lbl hide-m">${escapeHtml(strings.copyLink)}</span>
+          </button>
+          <span class="actions-spacer"></span>
           <button class="icon-btn report-btn" title="${escapeHtml(strings.report)}">
-            ${ICONS.flag} <span class="muted" style="font-size:13px">${escapeHtml(strings.report)}</span>
+            ${ICONS.flag}<span class="lbl hide-m">${escapeHtml(strings.report)}</span>
           </button>
         </div>
       </div>
@@ -654,7 +585,6 @@ function createPostCard({ postId, editorEmail, displayName, profilePic, verified
   const removeWallBtn = card.querySelector('.remove-wall');
   const markdownEl = card.querySelector('.post-text rich-markdown');
   const likeBtn = card.querySelector('.like-btn');
-  const reportBtn = card.querySelector('.report-btn');
 
   if (markdownEl) {
     markdownEl.setAttribute('text', text);
@@ -668,14 +598,23 @@ function createPostCard({ postId, editorEmail, displayName, profilePic, verified
     window.location.href = `/posts?post=${encodeURIComponent(postId)}`;
   });
 
-  function closeMenu() {
-    if (menu) menu.classList.remove('open');
-    if (menuBtn) menuBtn.setAttribute('aria-expanded','false');
-    document.removeEventListener('click', onDocumentClick);
-  }
+  // copy permalink
+  card.querySelector('.copy-btn').addEventListener('click', async (e) => {
+    e.stopPropagation();
+    const url = `${location.origin}/posts?post=${encodeURIComponent(postId)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      dpToast(strings.linkCopied, 'purple');
+    } catch (err) {
+      dpToast(strings.copyFailed, 'red');
+    }
+  });
 
   function onDocumentClick(e) {
-    if (!card.contains(e.target)) closeMenu();
+    if (card.contains(e.target)) return;
+    menu.classList.remove('open');
+    menuBtn.setAttribute('aria-expanded','false');
+    document.removeEventListener('click', onDocumentClick);
   }
 
   if (menuBtn && menu) {
@@ -683,11 +622,8 @@ function createPostCard({ postId, editorEmail, displayName, profilePic, verified
       e.stopPropagation();
       const open = menu.classList.toggle('open');
       menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (open) {
-        document.addEventListener('click', onDocumentClick);
-      } else {
-        document.removeEventListener('click', onDocumentClick);
-      }
+      if (open) document.addEventListener('click', onDocumentClick);
+      else document.removeEventListener('click', onDocumentClick);
     });
   }
 
@@ -699,13 +635,13 @@ function createPostCard({ postId, editorEmail, displayName, profilePic, verified
   if (deleteBtn) {
     deleteBtn.addEventListener('click', async () => {
       if (!isOwner) return;
-      if (!confirm(strings.deleteConfirm)) return;
+      if (!(await dpConfirm(strings.deleteConfirm))) return;
       try {
         await db.collection('posts').doc(postId).delete();
         window.location.href = '/ugc/posts';
       } catch (err) {
         console.error('delete post', err);
-        alert(strings.deleteFailed);
+        dpToast(strings.deleteFailed, 'red');
       }
     });
   }
@@ -714,21 +650,17 @@ function createPostCard({ postId, editorEmail, displayName, profilePic, verified
     pinBtn.addEventListener('click', async () => {
       if (!isOwner) return;
       const willUnpin = isPinned;
-      if (!confirm(willUnpin ? strings.unpinConfirm : strings.pinConfirm)) return;
+      if (!(await dpConfirm(willUnpin ? strings.unpinConfirm : strings.pinConfirm))) return;
       try {
-        if (willUnpin) {
-          await db.collection('posts').doc(postId).update({ pinnedByOwner: firebase.firestore.FieldValue.delete() });
-          pinBtn.textContent = strings.pinPost;
-          isPinned = false;
-        } else {
-          await db.collection('posts').doc(postId).update({ pinnedByOwner: true });
-          pinBtn.textContent = strings.unpinPost;
-          isPinned = true;
-        }
-        alert(willUnpin ? strings.unpinSuccess : strings.pinSuccess);
+        await db.collection('posts').doc(postId).update({
+          pinnedByOwner: willUnpin ? firebase.firestore.FieldValue.delete() : true
+        });
+        isPinned = !willUnpin;
+        pinBtn.textContent = isPinned ? strings.unpinPost : strings.pinPost;
+        dpToast(willUnpin ? strings.unpinSuccess : strings.pinSuccess, 'purple');
       } catch (err) {
         console.error('pin post', err);
-        alert(strings.pinFailed);
+        dpToast(strings.pinFailed, 'red');
       }
     });
   }
@@ -736,14 +668,14 @@ function createPostCard({ postId, editorEmail, displayName, profilePic, verified
   if (removeWallBtn) {
     removeWallBtn.addEventListener('click', async () => {
       if (!canRemoveFromWall) return;
-      if (!confirm(strings.removeWallConfirm)) return;
+      if (!(await dpConfirm(strings.removeWallConfirm))) return;
       try {
         await db.collection('posts').doc(postId).update({ towall: firebase.firestore.FieldValue.delete() });
-        alert(strings.removeWallSuccess);
+        dpToast(strings.removeWallSuccess, 'purple');
         removeWallBtn.disabled = true;
       } catch (err) {
         console.error('remove from wall', err);
-        alert(strings.removeWallFailed);
+        dpToast(strings.removeWallFailed, 'red');
       }
     });
   }
@@ -751,45 +683,109 @@ function createPostCard({ postId, editorEmail, displayName, profilePic, verified
   return card;
 }
 
-/* Escape helper for attributes/text inserted as textContent */
+/* Escape helper for attributes/text inserted into HTML templates */
 function escapeHtml (unsafe) {
   return String(unsafe || '').replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; });
 }
 
-/* main: load posts */
+/* ---------- feed view state: search + sort (client-side, inline) ---------- */
 const postsListEl = document.getElementById('postsList');
+const searchInput = document.getElementById('searchInput');
+const feedCount = document.getElementById('feedCount');
+const view = { q: '', sort: 'new', noResultsText: '' };
 
+function applyView(){
+  const cards = Array.from(postsListEl.querySelectorAll('.post-card'));
+  const q = view.q.trim().toLowerCase();
+
+  cards.sort((a, b) => {
+    if (view.sort === 'top') return (Number(b.dataset.likes) - Number(a.dataset.likes)) || (Number(b.dataset.ts) - Number(a.dataset.ts));
+    return Number(b.dataset.ts) - Number(a.dataset.ts);
+  });
+
+  let shown = 0;
+  cards.forEach(c => {
+    const match = !q || c.dataset.search.includes(q);
+    c.hidden = !match;
+    if (match) shown++;
+    postsListEl.appendChild(c); // re-append = reorder
+  });
+  feedCount.textContent = shown;
+
+  let empty = postsListEl.querySelector('.no-results');
+  if (cards.length && !shown) {
+    if (!empty) {
+      empty = document.createElement('div');
+      empty.className = 'state no-results';
+      empty.innerHTML = `${ICONS.empty}<div></div>`;
+      postsListEl.appendChild(empty);
+    }
+    empty.lastChild.textContent = view.noResultsText;
+  } else if (empty) {
+    empty.remove();
+  }
+}
+
+searchInput.addEventListener('input', () => { view.q = searchInput.value; applyView(); });
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+  view.sort = b.dataset.sort;
+  document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b));
+  applyView();
+}));
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) {
+    e.preventDefault(); searchInput.focus();
+  } else if (e.key === 'Escape' && document.activeElement === searchInput) {
+    searchInput.value = ''; view.q = ''; searchInput.blur(); applyView();
+  }
+});
+
+/* main: load posts */
 auth.onAuthStateChanged(async user => {
-  postsListEl.innerHTML = ''; // clear
   const currentUserEmail = user?.email?.toLowerCase?.() || null;
-  let locale = getPathLocale() || getBrowserLocale();
+  let locale = getBrowserLocale();
   let strings = getStrings(locale);
 
   try{
     const userDoc = currentUserEmail ? await getUserDoc(currentUserEmail) : null;
     locale = getPreferredLocale(userDoc?.data || {});
     strings = getStrings(locale);
+    document.documentElement.lang = locale;
+    view.noResultsText = strings.noResults;
 
+    // static UI text
+    document.querySelectorAll('[data-i18n]').forEach(el => { if (strings[el.dataset.i18n]) el.textContent = strings[el.dataset.i18n]; });
+    document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = strings[el.dataset.i18nPh]; });
     const composeLink = document.getElementById('composeLink');
     const fabCompose = document.getElementById('fabCompose');
     if (composeLink) composeLink.textContent = strings.createNewPost;
     if (fabCompose) fabCompose.setAttribute('aria-label', strings.createNewPost);
-    document.documentElement.lang = locale;
+
+    // sidebar account card
+    if (currentUserEmail) {
+      const ud = userDoc?.data || {};
+      document.getElementById('acctName').textContent = ud['display name'] || ud.displayName || ud.name || currentUserEmail;
+      document.getElementById('acctMail').textContent = currentUserEmail;
+      document.getElementById('acctPic').src = encodeURI(ud.profile_picture || ud.avatar || '/org-owner.jpg');
+    }
+
     const snapshot = await db.collection('posts').orderBy('timestamp','desc').get();
+    postsListEl.innerHTML = ''; // clear skeletons
     if(snapshot.empty){
-      postsListEl.innerHTML = `<div class="muted" style="padding:18px; text-align:center">${escapeHtml(strings.noPostsYet)}</div>`;
+      feedCount.textContent = '0';
+      postsListEl.innerHTML = `<div class="state">${ICONS.empty}<div>${escapeHtml(strings.noPostsYet)}</div></div>`;
       return;
     }
+
+    let myPosts = 0, myLikes = 0;
 
     for(const doc of snapshot.docs){
       const postData = doc.data();
       const postId = doc.id;
-      const editorEmailRaw = postData.editor || '';
-      const editorEmail = String(editorEmailRaw).toLowerCase();
-
+      const editorEmail = String(postData.editor || '').toLowerCase();
       if(!editorEmail) continue;
 
-      // attempt to fetch author data robustly
+      // author data, tried by a few keys for robustness
       const userDocSnapshot = await (async ()=>{
         try{
           let snap = await db.collection('user_data').doc(editorEmail).get();
@@ -805,7 +801,6 @@ auth.onAuthStateChanged(async user => {
         }
       })();
 
-      // derive author info with fallbacks
       let displayName = editorEmail;
       let profilePic = '/org-owner.jpg';
       let verified = false;
@@ -824,7 +819,6 @@ auth.onAuthStateChanged(async user => {
       // respect block lists: if author blocked current user, skip
       if(currentUserEmail && blockedUsers.includes(currentUserEmail)) continue;
 
-      // prepare post properties
       const text = postData.text || '';
       const images = Array.isArray(postData.images) ? postData.images : [];
       const likedBy = Array.isArray(postData.likedBy) ? postData.likedBy : [];
@@ -832,99 +826,75 @@ auth.onAuthStateChanged(async user => {
       const towall = postData.towall || '';
       const pinnedByOwner = postData.pinnedByOwner || postData.pinned_by_owner || postData.pinned || false;
 
-      // create card
       const canLike = Boolean(userDocSnapshot && userDocSnapshot.exists);
       const card = createPostCard({ postId, editorEmail, displayName, profilePic, verified, text, images, likedBy, createdAt, towall, pinnedByOwner, canLike }, currentUserEmail, strings);
+
+      // data used by search / sort
+      card.dataset.ts = toMillis(createdAt) || 0;
+      card.dataset.likes = likedBy.length;
+      card.dataset.search = `${displayName} ${editorEmail} ${text}`.toLowerCase();
       postsListEl.appendChild(card);
 
-      // BUGFIX (rich text not rendering): the previous code re-set
-      // rich-markdown's textContent *after* the element was already
-      // attached to the document. By that point the component had already
-      // upgraded/rendered from its initial content, so forcing textContent
-      // again wiped out the rendered rich content and left raw markdown
-      // text on screen instead. The markup above already gives the
-      // component its raw markdown source at creation time, so no further
-      // action is needed here - we simply don't touch it again.
+      if (currentUserEmail && editorEmail === currentUserEmail) { myPosts++; myLikes += likedBy.length; }
 
-      // wire video preview behavior: ensure videos cannot be played here and overlay handles clicks
-      const videoPreviews = card.querySelectorAll('.video-preview');
-      videoPreviews.forEach(vp => {
+      // video previews: never playable here; overlay swallows clicks
+      card.querySelectorAll('.video-preview').forEach(vp => {
         const video = vp.querySelector('video');
-        const overlay = vp.querySelector('.play-overlay');
-        if(video){
-          // Stop any programmatic or user-initiated play
-          video.addEventListener('play', ()=>{ try{ video.pause(); }catch(e){} });
-          // Prevent clicks directly on the underlying video element
-          video.addEventListener('click', (ev)=>{ ev.preventDefault(); ev.stopPropagation(); try{ video.pause(); }catch(e){} });
-        }
-        // Capture all activation attempts on the preview container
-        vp.addEventListener('click', (ev)=>{ ev.preventDefault(); ev.stopPropagation(); if(video){ try{ video.pause(); }catch(e){} } });
-        vp.addEventListener('keydown', (ev)=>{ if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); ev.stopPropagation(); if(video){ try{ video.pause(); }catch(e){} } } });
+        const stop = ev => { ev.preventDefault(); ev.stopPropagation(); try{ video && video.pause(); }catch(e){} };
+        if(video) video.addEventListener('play', ()=>{ try{ video.pause(); }catch(e){} });
+        if(video) video.addEventListener('click', stop);
+        vp.addEventListener('click', stop);
+        vp.addEventListener('keydown', ev => { if(ev.key === 'Enter' || ev.key === ' ') stop(ev); });
       });
 
-      // frame overlay if provided. BUGFIX: previously this hardcoded a
-      // fixed 56px size inline, which didn't match the avatar's actual
-      // size on mobile breakpoints (40/48/52px), causing a misaligned
-      // frame. Now it only sets the background image and lets the
-      // `.profile-pic-frame { inset:0 }` CSS rule track the avatar's real
-      // size automatically at every breakpoint.
+      // avatar frame overlay (sized by CSS inset:0, so it tracks every breakpoint)
       if(frameUrl){
-        const avatarEl = card.querySelector('.avatar');
         const frameEl = document.createElement('div');
         frameEl.className = 'profile-pic-frame';
         frameEl.style.backgroundImage = `url('${encodeURI(frameUrl)}')`;
-        avatarEl.appendChild(frameEl);
+        card.querySelector('.avatar').appendChild(frameEl);
       }
 
-      // wire actions
+      // like (atomic update)
       const likeBtn = card.querySelector('.like-btn');
       const likeCountEl = card.querySelector('.like-count');
-      const reportBtn = card.querySelector('.report-btn');
-
-      // Like handler (atomic update)
       likeBtn.addEventListener('click', async ()=>{
-        if(!currentUserEmail){
-          alert(strings.signInToLike);
-          return;
-        }
+        if(!currentUserEmail){ dpToast(strings.signInToLike, 'yellow'); return; }
         likeBtn.disabled = true;
         const postRef = db.collection('posts').doc(postId);
         try{
           const already = likeBtn.classList.contains('liked');
-          if(already){
-            await postRef.update({ likedBy: firebase.firestore.FieldValue.arrayRemove(currentUserEmail) });
-            likeBtn.classList.remove('liked');
-            likeBtn.setAttribute('aria-pressed','false');
-            // update count locally (decrement)
-            let n = Math.max(0, Number(likeCountEl.textContent || 0) - 1);
-            likeCountEl.textContent = n;
-          } else {
-            await postRef.update({ likedBy: firebase.firestore.FieldValue.arrayUnion(currentUserEmail) });
-            likeBtn.classList.add('liked');
-            likeBtn.setAttribute('aria-pressed','true');
-            let n = Math.max(0, Number(likeCountEl.textContent || 0) + 1);
-            likeCountEl.textContent = n;
-          }
+          await postRef.update({ likedBy: already
+            ? firebase.firestore.FieldValue.arrayRemove(currentUserEmail)
+            : firebase.firestore.FieldValue.arrayUnion(currentUserEmail) });
+          likeBtn.classList.toggle('liked', !already);
+          likeBtn.setAttribute('aria-pressed', String(!already));
+          likeBtn.querySelector('svg').outerHTML = ICONS.heart(!already);
+          const n = Math.max(0, Number(likeCountEl.textContent || 0) + (already ? -1 : 1));
+          likeCountEl.textContent = n;
+          card.dataset.likes = n;
         }catch(err){
           console.error('like failed', err);
-          alert(strings.likeFailed);
+          dpToast(strings.likeFailed, 'red');
         }finally{
           likeBtn.disabled = false;
         }
       });
 
-      // Report handler
-      reportBtn.addEventListener('click', (event)=>{
+      // report
+      card.querySelector('.report-btn').addEventListener('click', (event)=>{
         event.stopPropagation();
-        // navigate to report page with reporting param
         window.location.href = `/reportabuse?reporting=${encodeURIComponent(editorEmail)}`;
       });
-
     } // end for each post
+
+    document.getElementById('statPosts').textContent = myPosts;
+    document.getElementById('statLikes').textContent = myLikes;
+    applyView();
 
   }catch(err){
     console.error('load posts failed', err);
-    postsListEl.innerHTML = `<div class="muted" style="padding:18px; text-align:center; color:#ff6b6b">No se pudieron cargar las publicaciones.</div>`;
+    postsListEl.innerHTML = `<div class="state" style="color:#ff6b6b">Error loading posts.</div>`;
   }
 });
 </script>

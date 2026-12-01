@@ -1,7 +1,10 @@
-/* sendgift.js  (v3)
+/* sendgift.js  (v4)
    Reusable bottom sheet for sending UGC gifts.
    Requires Firebase compat globals: firebase.auth(), firebase.firestore()
    Optional: /uploader.js (window.CatboxUploader) to upload the gift image from a file.
+
+   Item search works like discover.html: Firestore collectionGroup (store-items + development-items)
+   merged with the market JSON, ranked with the fuzzy Matcher. "term: someone@email.com" searches one author only.
 
    Sending goes through the backend function (send-gift.mjs):
      POST <endpoint>   Authorization: Bearer <Firebase ID token>
@@ -53,11 +56,11 @@
       noAccount: "No signed-in account was found.",
       missingData: "Missing data",
       missingDataMsg: "Open this screen with a valid recipient or selected item.",
-      chooseGiftHint: "Tap to pick an approved UGC",
-      approvedUgc: "Approved UGCs",
-      approvedHint: "Pick one from the approved list.",
-      loadingApproved: "Loading approved UGCs...",
-      approvedEmpty: "No approved UGCs were found.",
+      chooseGiftHint: "Tap to pick an item",
+      approvedUgc: "Items",
+      approvedHint: "Pick one from the list.",
+      loadingApproved: "Loading items...",
+      approvedEmpty: "No items were found.",
       itemNotFound: "Gift could not be loaded.",
       notForSale: "Not for sale",
       price: "Price",
@@ -83,10 +86,10 @@
       duplicateGift: "That same gift was already sent to this recipient.",
       blockedSending: "You cannot send gifts to blocked users.",
       tos: "By sending a gift, you agree to the site's gifting rules.",
-      searchApproved: "Search approved UGCs",
+      searchApproved: "Search items (term: author@email.com)",
       subtype: "Type",
       author: "Author",
-      chooseApproved: "Choose approved UGC",
+      chooseApproved: "Choose item",
       selected: "Selected",
       loaded: "Loaded",
       giftDescription: "Gift sent to {name}",
@@ -112,11 +115,11 @@
       noAccount: "No se encontró una cuenta iniciada.",
       missingData: "Faltan datos",
       missingDataMsg: "Abre esta pantalla con un destinatario válido o un objeto seleccionado.",
-      chooseGiftHint: "Toca para elegir un UGC aprobado",
-      approvedUgc: "UGCs aprobados",
-      approvedHint: "Elige uno de la lista aprobada.",
-      loadingApproved: "Cargando UGCs aprobados...",
-      approvedEmpty: "No se encontraron UGCs aprobados.",
+      chooseGiftHint: "Toca para elegir un objeto",
+      approvedUgc: "Objetos",
+      approvedHint: "Elige uno de la lista.",
+      loadingApproved: "Cargando objetos...",
+      approvedEmpty: "No se encontraron objetos.",
       itemNotFound: "No se pudo cargar el regalo.",
       notForSale: "No está a la venta",
       price: "Precio",
@@ -142,10 +145,10 @@
       duplicateGift: "Ese mismo regalo ya se envió a este destinatario.",
       blockedSending: "No puedes enviar regalos a usuarios bloqueados.",
       tos: "Al enviar un regalo, aceptas las reglas de regalos del sitio.",
-      searchApproved: "Buscar UGCs aprobados",
+      searchApproved: "Buscar objetos (término: autor@correo.com)",
       subtype: "Tipo",
       author: "Autor",
-      chooseApproved: "Elegir UGC aprobado",
+      chooseApproved: "Elegir objeto",
       selected: "Seleccionado",
       loaded: "Cargado",
       giftDescription: "Regalo enviado a {name}",
@@ -171,11 +174,11 @@
       noAccount: "Kein angemeldetes Konto gefunden.",
       missingData: "Fehlende Daten",
       missingDataMsg: "Öffne diese Ansicht mit einem gültigen Empfänger oder ausgewählten Objekt.",
-      chooseGiftHint: "Tippe, um ein freigegebenes UGC auszuwählen",
-      approvedUgc: "Freigegebene UGCs",
-      approvedHint: "Wähle eines aus der freigegebenen Liste.",
-      loadingApproved: "Freigegebene UGCs werden geladen...",
-      approvedEmpty: "Keine freigegebenen UGCs gefunden.",
+      chooseGiftHint: "Tippe, um ein Objekt auszuwählen",
+      approvedUgc: "Objekte",
+      approvedHint: "Wähle eines aus der Liste.",
+      loadingApproved: "Objekte werden geladen...",
+      approvedEmpty: "Keine Objekte gefunden.",
       itemNotFound: "Geschenk konnte nicht geladen werden.",
       notForSale: "Nicht zum Verkauf",
       price: "Preis",
@@ -201,10 +204,10 @@
       duplicateGift: "Dasselbe Geschenk wurde diesem Empfänger bereits gesendet.",
       blockedSending: "An blockierte Benutzer können keine Geschenke gesendet werden.",
       tos: "Mit dem Senden eines Geschenks akzeptierst du die Geschenkrichtlinien der Seite.",
-      searchApproved: "Freigegebene UGCs suchen",
+      searchApproved: "Objekte suchen (Begriff: autor@mail.com)",
       subtype: "Typ",
       author: "Autor",
-      chooseApproved: "Freigegebenes UGC wählen",
+      chooseApproved: "Objekt wählen",
       selected: "Ausgewählt",
       loaded: "Geladen",
       giftDescription: "Geschenk gesendet an {name}",
@@ -230,11 +233,11 @@
       noAccount: "サインイン中のアカウントが見つかりません。",
       missingData: "データ不足",
       missingDataMsg: "有効な受信者または選択済みアイテムで開いてください。",
-      chooseGiftHint: "タップして承認済みUGCを選ぶ",
-      approvedUgc: "承認済みUGC",
-      approvedHint: "承認リストから1つ選んでください。",
-      loadingApproved: "承認済みUGCを読み込み中...",
-      approvedEmpty: "承認済みUGCが見つかりません。",
+      chooseGiftHint: "タップしてアイテムを選ぶ",
+      approvedUgc: "アイテム",
+      approvedHint: "リストから1つ選んでください。",
+      loadingApproved: "アイテムを読み込み中...",
+      approvedEmpty: "アイテムが見つかりません。",
       itemNotFound: "ギフトを読み込めませんでした。",
       notForSale: "販売不可",
       price: "価格",
@@ -260,10 +263,10 @@
       duplicateGift: "同じギフトはこの受信者にすでに送信されています。",
       blockedSending: "ブロックしたユーザーにはギフトを送れません。",
       tos: "ギフトを送信すると、サイトのギフト規則に同意したことになります。",
-      searchApproved: "承認済みUGCを検索",
+      searchApproved: "アイテムを検索（用語: 作者@メール）",
       subtype: "種類",
       author: "作者",
-      chooseApproved: "承認済みUGCを選ぶ",
+      chooseApproved: "アイテムを選ぶ",
       selected: "選択済み",
       loaded: "読み込み完了",
       giftDescription: "{name} にギフトを送信",
@@ -289,11 +292,11 @@
       noAccount: "Не найдено вошедшего аккаунта.",
       missingData: "Недостаточно данных",
       missingDataMsg: "Откройте это окно с действительным получателем или выбранным предметом.",
-      chooseGiftHint: "Нажмите, чтобы выбрать одобренный UGC",
-      approvedUgc: "Одобренные UGC",
-      approvedHint: "Выберите один из одобренного списка.",
-      loadingApproved: "Загрузка одобренных UGC...",
-      approvedEmpty: "Одобренные UGC не найдены.",
+      chooseGiftHint: "Нажмите, чтобы выбрать предмет",
+      approvedUgc: "Предметы",
+      approvedHint: "Выберите один из списка.",
+      loadingApproved: "Загрузка предметов...",
+      approvedEmpty: "Предметы не найдены.",
       itemNotFound: "Не удалось загрузить подарок.",
       notForSale: "Не продается",
       price: "Цена",
@@ -319,10 +322,10 @@
       duplicateGift: "Этот подарок уже был отправлен этому получателю.",
       blockedSending: "Нельзя отправлять подарки заблокированным пользователям.",
       tos: "Отправляя подарок, вы соглашаетесь с правилами подарков сайта.",
-      searchApproved: "Поиск одобренных UGC",
+      searchApproved: "Поиск предметов (термин: автор@почта)",
       subtype: "Тип",
       author: "Автор",
-      chooseApproved: "Выбрать одобренный UGC",
+      chooseApproved: "Выбрать предмет",
       selected: "Выбрано",
       loaded: "Загружено",
       giftDescription: "Подарок отправлен пользователю {name}",
@@ -518,7 +521,7 @@
     plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M12 5v14M5 12h14"/></svg>',
     chevron: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M9 5l7 7-7 7"/></svg>',
     arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
-    verified: '<svg viewBox="0 0 24 24"><path fill="#7c3aed" d="M12 1.8l2.6 1.9 3.2-.1 1 3 2.6 1.9-1 3 1 3-2.6 1.9-1 3-3.2-.1L12 22.2l-2.6-1.9-3.2.1-1-3-2.6-1.9 1-3-1-3 2.6-1.9 1-3 3.2.1z"/><path d="M8.2 12.2l2.6 2.6 5-5.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    verified: '<img src="/assets/verified.png" alt="" draggable="false">'
   };
 
   const CSS = `
@@ -722,7 +725,7 @@
     .sg-pinfo { min-width: 0; flex: 1; }
     .sg-pname { display: flex; align-items: center; gap: 6px; font: 700 14px/1.2 Inter, system-ui, sans-serif; }
     .sg-pname span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .sg-pname svg { width: 16px; height: 16px; flex: none; }
+    .sg-pname svg, .sg-pname img { width: 16px; height: 16px; flex: none; object-fit: contain; }
     .sg-pmail { margin-top: 3px; font: 500 12.5px/1.2 Inter, system-ui, sans-serif; color: var(--mu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .sg-pick-empty, .sg-pick-tile {
@@ -779,6 +782,11 @@
     .sg-pcheck { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 4px; display: grid; place-items: center; background: var(--a2); color: #fff; }
     .sg-pcheck svg { width: 14px; height: 14px; }
     .sg-pskel { aspect-ratio: .8; border-radius: 8px; }
+    .sg-pmeta .n, .sg-pmeta .s { display: flex; align-items: center; gap: 4px; }
+    .sg-pmeta .n span, .sg-pmeta .s span, .sg-pt-name span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sg-vb { display: inline-flex; flex: none; width: 14px; height: 14px; }
+    .sg-vb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .sg-pt-name { display: flex; align-items: center; gap: 5px; }
     .sg-empty { grid-column: 1 / -1; padding: 40px 10px; text-align: center; color: var(--mu); font: 500 14px/1.5 Inter, system-ui, sans-serif; }
 
     /* ---------- footer + buttons ---------- */
@@ -1263,6 +1271,7 @@
       s.blockedUsers = new Set(Array.isArray(raw) ? raw.filter((x) => typeof x === "string").map((x) => x.toLowerCase()) : []);
     } catch (err) {
       if (state !== s) return;
+      console.warn("[SendGiftSheet] profile data load failed", err);
       s.currentCoinsError = (err && err.message) || "Failed to load data.";
       s.currentCoins = 0;
       s.blockedUsers = new Set();
@@ -1361,22 +1370,252 @@
     }
   }
 
+  // ---------------------------------------------------------------------------
+  // item search (same approach as discover.html)
+  //   data:   Firestore collectionGroup(store-items + development-items) merged with the market JSON
+  //   match:  fuzzy Matcher (accent-insensitive, 1-typo tolerance) + score ranking
+  //   author: "term: someone@email.com" searches only that author's items
+  // ---------------------------------------------------------------------------
+  const NAME_KEYS = ["name", "title", "Name"];
+  const DESC_KEYS = ["description", "desc", "Description"];
+  const SECTION_MAX = 60;
+  const EMAIL_RE = /^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+  const MARKS = /\p{Mn}+/gu;
+  const NON_WORD = /[^\p{L}\p{N}]+/gu;
+
+  function norm(s) {
+    if (!s) return "";
+    s = String(s);
+    let out = "";
+    for (const ch of s) out += ch.codePointAt(0) < 0x250 ? ch.normalize("NFD") : ch;
+    return out.toLowerCase().replace(MARKS, "").replace(NON_WORD, " ").trim();
+  }
+
+  function near(a, b) {
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0, j = 0, edits = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { i++; j++; }
+      else {
+        if (++edits > 1) return false;
+        if (a.length > b.length) i++;
+        else if (a.length < b.length) j++;
+        else { i++; j++; }
+      }
+    }
+    return edits + (a.length - i) + (b.length - j) <= 1;
+  }
+
+  function Matcher(raw) {
+    this.q = norm(raw);
+    this.tokens = this.q.split(" ").filter(Boolean);
+    this.isEmpty = this.tokens.length === 0;
+  }
+  Matcher.prototype.scoreText = function (t) {
+    if (!t) return 0;
+    const q = this.q;
+    if (t === q) return 1000;
+    if (t.indexOf(q) === 0) return 800;
+    if (t.indexOf(" " + q) !== -1) return 600;
+    if (t.indexOf(q) !== -1) return 400;
+    let fuzzy = false, words = null;
+    for (const tok of this.tokens) {
+      if (t.indexOf(tok) !== -1) continue;
+      if (tok.length >= 4) {
+        if (!words) words = t.split(" ");
+        if (words.some((w) => near(w, tok) || (w.length > tok.length && near(w.slice(0, tok.length), tok)))) { fuzzy = true; continue; }
+      }
+      return 0;
+    }
+    return fuzzy ? 100 : 300;
+  };
+  Matcher.prototype.scoreN = function (primary, ...rest) {
+    if (this.isEmpty) return 0;
+    let best = this.scoreText(primary);
+    for (const s of rest) if (s) best = Math.max(best, Math.floor(this.scoreText(s) / 2));
+    return best;
+  };
+
+  function rankItems(items, m, score) {
+    const key = (x) => x.name.toLowerCase();
+    const byName = (a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0);
+    if (m.isEmpty) return items.slice().sort(byName);
+    const scored = [];
+    items.forEach((it) => { const s = score(it); if (s > 0) scored.push([s, it]); });
+    scored.sort((a, b) => b[0] - a[0] || byName(a[1], b[1]));
+    return scored.map((p) => p[1]);
+  }
+
+  function searchItems(items, raw) {
+    const q = String(raw || "").trim();
+    const i = q.indexOf(":");
+    if (i >= 0) {
+      const term = q.slice(0, i).trim();
+      const author = q.slice(i + 1).trim();
+      if (EMAIL_RE.test(author)) {
+        const m = new Matcher(term);
+        return rankItems(items.filter((e) => e.author.toLowerCase() === author.toLowerCase()), m, (e) => m.scoreN(e.nName, e.nExtra));
+      }
+    }
+    const m = new Matcher(q);
+    return rankItems(items, m, (e) => m.scoreN(e.nName, e.nExtra, authorNormOf(e)));
+  }
+
+  function mkItem(o) {
+    o.nName = norm(o.name);
+    o.nExtra = norm(o.id + " " + (o.description || "") + " " + (o.extra || ""));
+    return o;
+  }
+
+  function parseUgcDoc(doc, type, authorOverride) {
+    const d = doc.data() || {};
+    if (d.hidden === true || d.off_sale === true || d.on_sale === false) return null;
+    let name = "";
+    for (const k of NAME_KEYS) if (typeof d[k] === "string") { name = d[k].trim(); break; }
+    if (!name || name.toLowerCase() === "[content deleted]") return null;
+    let author = authorOverride;
+    if (!author) {
+      const authorDoc = doc.ref.parent && doc.ref.parent.parent;
+      const rootCol = authorDoc && authorDoc.parent;
+      if (!rootCol || rootCol.id !== "ugc") return null;
+      author = authorDoc.id;
+    }
+    let description = "";
+    for (const k of DESC_KEYS) if (typeof d[k] === "string") { description = d[k]; break; }
+    const tags = Array.isArray(d.tags) ? d.tags.join(" ") : (typeof d.tags === "string" ? d.tags : "");
+    const category = typeof d.category === "string" ? d.category : "";
+    return mkItem({
+      id: doc.id, name, description,
+      icon: typeof d.image === "string" ? d.image : "",
+      author, type, subtype: category,
+      extra: tags + " " + category,
+      verified: d.verified === true,
+      authorVerifiedHint: false
+    });
+  }
+
+  async function loadUgcGroup(collection, type) {
+    const db = getFirestore();
+    try {
+      const snap = await db.collectionGroup(collection).get();
+      return snap.docs.map((d) => parseUgcDoc(d, type)).filter(Boolean);
+    } catch (e) {
+      console.warn("[SendGiftSheet] collectionGroup(" + collection + ") failed, falling back per author", e);
+      const authors = await db.collection("ugc").get();
+      const lists = await Promise.all(authors.docs.map((a) =>
+        a.ref.collection(collection).get()
+          .then((s) => s.docs.map((d) => parseUgcDoc(d, type, a.id)).filter(Boolean))
+          .catch((err) => { console.warn("[SendGiftSheet] ugc load failed for", a.id, err); return []; })
+      ));
+      return [].concat(...lists);
+    }
+  }
+
+  async function loadMarketJson() {
+    const res = await fetch(APPROVED_JSON_URL, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    return Array.isArray(data && data.marketplace && data.marketplace.items) ? data.marketplace.items : [];
+  }
+
+  // ---- author profiles (display name + verified badge), resolved from user_data like discover.html ----
+  const DISPLAY_NAME_KEYS = ["display name", "display_name", "displayName", "username"];
+  const AUTHOR_CHUNK = 25;
+  const authorCache = new Map(); // email(lower) -> { name, nName, verified }
+  const authorPending = new Set();
+
+  const authorOf = (email) => authorCache.get(String(email || "").toLowerCase()) || null;
+  const authorNameOf = (it) => {
+    const a = authorOf(it.author);
+    return (a && a.name) || String(it.author || "").split("@")[0];
+  };
+  const authorVerifiedOf = (it) => {
+    const a = authorOf(it.author);
+    return !!(a && a.verified) || it.authorVerifiedHint === true;
+  };
+  const authorNormOf = (it) => {
+    const a = authorOf(it.author);
+    return a && a.nName ? a.nName : norm(String(it.author || "").split("@")[0]);
+  };
+
+  function parseAuthorDoc(d) {
+    let name = "";
+    for (const k of DISPLAY_NAME_KEYS) if (typeof d[k] === "string") { name = d[k].trim(); break; }
+    const low = name.toLowerCase();
+    if (low === "[content deleted]" || low === "[contenido eliminado]" || low.indexOf("https://") === 0) name = "";
+    return { name, nName: norm(name), verified: d.is_verified === true };
+  }
+
+  async function resolveAuthors(items, onProgress) {
+    const seen = new Set();
+    const missing = [];
+    for (const it of items) {
+      const k = String(it.author || "").toLowerCase();
+      if (!k || seen.has(k) || authorCache.has(k) || authorPending.has(k)) continue;
+      seen.add(k); missing.push(it.author);
+    }
+    if (!missing.length) return;
+    missing.forEach((e) => authorPending.add(e.toLowerCase()));
+    const db = getFirestore();
+    for (let i = 0; i < missing.length; i += AUTHOR_CHUNK) {
+      await Promise.all(missing.slice(i, i + AUTHOR_CHUNK).map(async (email) => {
+        const k = email.toLowerCase();
+        try {
+          const snap = await db.collection("user_data").doc(email).get();
+          authorCache.set(k, snap.exists ? parseAuthorDoc(snap.data() || {}) : { name: "", nName: "", verified: false });
+        } catch (err) {
+          if (err && err.code === "permission-denied") authorCache.set(k, { name: "", nName: "", verified: false });
+          else console.warn("[SendGiftSheet] author lookup failed", email, err);
+        } finally {
+          authorPending.delete(k);
+        }
+      }));
+      if (onProgress) onProgress();
+    }
+  }
+
+  // Name kept for compatibility: now loads ALL items (Firestore + JSON), cached per page.
   async function loadApprovedItems() {
     if (approvedCachePromise) return approvedCachePromise;
     approvedCachePromise = (async () => {
       try {
-        const res = await fetch(APPROVED_JSON_URL, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const items = Array.isArray(data && data.marketplace && data.marketplace.items) ? data.marketplace.items : [];
-        return items.map((item) => ({
-          id: String(item.id || ""),
-          name: String(item.name || ""),
-          icon: String(item.icon || ""),
-          author: String(item.author || ""),
-          type: Number.isFinite(Number(item.type)) ? Number(item.type) : 1,
-          subtype: String(item.subtype || "")
-        })).filter((x) => x.id && x.name && x.author).sort((a, b) => a.name.localeCompare(b.name));
+        const [fs, js] = await Promise.allSettled([
+          Promise.all([loadUgcGroup("store-items", 0), loadUgcGroup("development-items", 1)]),
+          loadMarketJson()
+        ]);
+        if (js.status === "rejected") console.warn("[SendGiftSheet] market JSON failed", js.reason);
+        const jsonItems = js.status === "fulfilled" ? js.value : [];
+        const typeOf = (j) => (Number(j.type) === 0 ? 0 : 1);
+        const key = (a, tp, id) => `${String(a).toLowerCase()}|${Number(tp)}|${id}`;
+        const fromJson = (j) => mkItem({
+          id: String(j.id || ""), name: String(j.name || ""), description: "", icon: String(j.icon || ""),
+          author: String(j.author || ""), type: typeOf(j), subtype: String(j.subtype || ""), extra: "",
+          verified: !!j.itemverified, authorVerifiedHint: !!j.authorverified
+        });
+
+        let items;
+        if (fs.status === "fulfilled") {
+          items = fs.value[0].concat(fs.value[1]);
+          const have = new Set(items.map((e) => key(e.author, e.type, e.id)));
+          const jmap = new Map(jsonItems.map((j) => [key(j.author || "", typeOf(j), j.id), j]));
+          items.forEach((e) => {
+            const j = jmap.get(key(e.author, e.type, e.id));
+            if (!j) return;
+            if (!e.icon && j.icon) e.icon = String(j.icon);
+            e.verified = e.verified || !!j.itemverified;
+            e.authorVerifiedHint = !!j.authorverified;
+          });
+          jsonItems.forEach((j) => {
+            const e = fromJson(j);
+            if (e.id && e.name && e.author && !have.has(key(e.author, e.type, e.id))) items.push(e);
+          });
+        } else if (js.status === "fulfilled") {
+          console.warn("[SendGiftSheet] Firestore items failed, using JSON only", fs.reason);
+          items = jsonItems.map(fromJson).filter((e) => e.id && e.name && e.author);
+        } else {
+          throw fs.reason;
+        }
+        return items.sort((a, b) => a.name.localeCompare(b.name));
       } catch (err) {
         approvedCachePromise = null;
         throw err;
@@ -1488,7 +1727,7 @@
       html = `
         <button type="button" class="sg-pick-tile" data-action="open-picker">
           <div class="sg-thumb">${gift.image ? `<img src="${escapeHtml(gift.image)}" alt="" referrerpolicy="no-referrer">` : ICON.gift}</div>
-          <div class="sg-pt-main"><div class="sg-pt-name">${escapeHtml(gift.name || "")}</div><div>${priceChipHtml(gift.price)}</div></div>
+          <div class="sg-pt-main"><div class="sg-pt-name"><span>${escapeHtml(gift.name || "")}</span>${gift.verified ? `<i class="sg-vb">${ICON.verified}</i>` : ""}</div><div>${priceChipHtml(gift.price)}</div></div>
           <span class="sg-chip btn">${escapeHtml(tt("change"))}</span>
         </button>`;
     } else {
@@ -1610,24 +1849,26 @@
     const s = state;
     const list = $("#sg-picker-list");
     if (!list) return;
-    const q = String(s.filters.q || "").trim().toLowerCase();
     let html;
     if (s.loadingApproved) {
       html = Array.from({ length: 8 }, () => `<div class="sg-skel sg-pskel"></div>`).join("");
     } else if (s.approvedError) {
       html = `<div class="sg-empty">${escapeHtml(s.approvedError)}</div>`;
     } else {
-      const items = (s.approvedItems || []).filter((it) => !q || [it.name, it.author, it.subtype, it.id].some((v) => String(v || "").toLowerCase().includes(q)));
-      if (!items.length) {
+      const all = searchItems(s.approvedItems || [], s.filters.q);
+      const items = all.slice(0, SECTION_MAX);
+      if (!all.length) {
         html = `<div class="sg-empty">${escapeHtml(s.approvedItems.length ? tt("noResults") : tt("approvedEmpty"))}</div>`;
       } else {
         const sel = s.selectedGiftRef;
         html = items.map((it) => {
           const isSel = !!(sel && sel.ugcId === it.id && sel.author === it.author);
+          const authorName = authorNameOf(it);
+          const vb = `<i class="sg-vb">${ICON.verified}</i>`;
           return `
-            <button type="button" class="sg-pcard${isSel ? " sel" : ""}" data-action="pick" data-key="${escapeHtml(it.author + "::" + it.id)}">
+            <button type="button" class="sg-pcard${isSel ? " sel" : ""}" data-action="pick" data-key="${escapeHtml(it.author + "::" + it.type + "::" + it.id)}">
               <div class="sg-pimg">${it.icon ? `<img src="${escapeHtml(it.icon)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ICON.gift}</div>
-              <div class="sg-pmeta"><div class="n">${escapeHtml(it.name)}</div><div class="s">${escapeHtml([it.subtype, it.author].filter(Boolean).join(" · "))}</div></div>
+              <div class="sg-pmeta"><div class="n"><span>${escapeHtml(it.name)}</span>${it.verified ? vb : ""}</div><div class="s"><span>${escapeHtml([it.subtype, authorName].filter(Boolean).join(" · "))}</span>${authorVerifiedOf(it) ? vb : ""}</div></div>
               ${isSel ? `<span class="sg-pcheck">${ICON.check}</span>` : ""}
             </button>`;
         }).join("");
@@ -1655,8 +1896,12 @@
         if (state !== s) return;
         s.approvedItems = items;
         if (!items.length) s.approvedError = tt("approvedEmpty");
+        resolveAuthors(items, () => { if (state === s) render(); })
+          .then(() => { if (state === s) render(); })
+          .catch((err) => console.warn("[SendGiftSheet] author resolve failed", err));
       } catch (err) {
         if (state !== s) return;
+        console.warn("[SendGiftSheet] item load failed", err);
         s.approvedError = (err && err.message) || tt("approvedEmpty");
       } finally {
         if (state === s) { s.loadingApproved = false; render(); }
@@ -1674,7 +1919,7 @@
 
   function pickItem(key) {
     const s = state;
-    const item = (s.approvedItems || []).find((it) => `${it.author}::${it.id}` === key);
+    const item = (s.approvedItems || []).find((it) => `${it.author}::${it.type}::${it.id}` === key);
     if (!item) return;
     s.selectedGiftRef = { ugcId: item.id, author: item.author, typeId: item.type === 0 ? 0 : 1 };
     s.selectedGift = null;
@@ -1703,7 +1948,8 @@
     // the uploader shows its own dialogs/spinner on the page (z-index max, appended later): let them sit above the sheet
     hostEl.style.zIndex = Z_UPLOADING;
     let result = null;
-    try { result = await root.CatboxUploader.upload(file); } catch (_) { result = null; }
+    try { result = await root.CatboxUploader.upload(file); }
+    catch (err) { console.warn("[SendGiftSheet] upload threw", err); result = null; }
     if (hostEl) hostEl.style.zIndex = Z_TOP;
     if (state !== s) return;
 

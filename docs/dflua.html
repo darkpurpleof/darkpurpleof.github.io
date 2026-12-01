@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DarkPurpleOF's Website Scripting for Plugins</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; border-radius: 0 !important; }
+  html, body { height: 100%; width: 100%; overflow-x: hidden; }
+  img { max-width: 100%; display: block; }
+
+  :root{
+    --bg: #121315;
+    --panel: #161719;
+    --card: #1a1b1e;
+    --card-2: #1a1b1e;
+    --muted: #9a9ea6;
+    --text: #e4e6ea;
+    --accent: #8f86b8;
+    --accent-strong: #3b3558;
+    --border: #2a2c31;
+    --border-strong: #3a3d44;
+    --soft: #1e1f23;
+    --redeem: #5b8db8;
+    --redeem-strong: #4a7aa3;
+    --moderation: #564059;
+    --watchdog: #a04848;
+    --community: #7aa2d6;
+    --community-hover: #9bbbe6;
+    --radius: 0;
+    --mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  }
+
+  body.light {
+    --bg: #ffffff;
+    --panel: #f6f6f7;
+    --card: #ffffff;
+    --card-2: #f6f6f7;
+    --muted: #55595f;
+    --text: #15171a;
+    --accent: #3d3566;
+    --accent-strong: #3d3566;
+    --border: #d4d6da;
+    --border-strong: #b4b8be;
+    --soft: #f0f0f2;
+    --community: #1f4f8f;
+  }
+
+  body {
+    margin: 0;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: inherit; }
+  code, pre, kbd { font-family: var(--mono); }
+
+  /* ---------- Layout ---------- */
+  main.container {
+    max-width: 1320px; width: 100%; margin: 0 auto; padding: 0 20px;
+    display: grid; grid-template-columns: 250px minmax(0,1fr) 210px;
+    gap: 0; align-items: start;
+    border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+  }
+  @media (max-width: 1180px) { main.container { grid-template-columns: 230px minmax(0,1fr); } .toc-col { display: none; } }
+  @media (max-width: 860px) { main.container { grid-template-columns: 1fr; padding: 0; border: none; } .side-col { display: none; } }
+
+  /* ---------- Left sidebar ---------- */
+  .side-col { position: sticky; top: 60px; align-self: start; height: calc(100vh - 60px); overflow-y: auto; padding: 20px 16px 40px 0; border-right: 1px solid var(--border); background: var(--bg); }
+  .side-col::-webkit-scrollbar { width: 6px; }
+  .side-col::-webkit-scrollbar-thumb { background: var(--border-strong); }
+  .side-search { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border-strong); padding: 7px 10px; margin-bottom: 22px; }
+  .side-search svg { width: 14px; height: 14px; color: var(--muted); flex-shrink: 0; }
+  .side-search input { background: none; border: none; outline: none; color: var(--text); font-size: 13px; width: 100%; font-family: inherit; }
+  .side-search input::placeholder { color: var(--muted); }
+  .side-search:focus-within { border-color: var(--accent); }
+
+  .nav-group { margin-bottom: 22px; }
+  .nav-group-title { font-family: var(--mono); font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); padding: 0 10px 6px; margin-bottom: 6px; border-bottom: 1px solid var(--border); }
+  .nav-group a { display: block; font-size: 13px; color: var(--muted); text-decoration: none; padding: 5px 10px; border-left: 2px solid transparent; margin-bottom: 0; }
+  .nav-group a:hover { color: var(--text); background: var(--soft); }
+  .nav-group a.active { color: var(--text); background: var(--soft); border-left-color: var(--accent); font-weight: 600; }
+
+  /* ---------- Right mini-TOC ---------- */
+  .toc-col { position: sticky; top: 60px; align-self: start; height: calc(100vh - 60px); overflow-y: auto; padding: 20px 0 40px 18px; border-left: 1px solid var(--border); margin-left: -1px; }
+  .toc-label { font-family: var(--mono); font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  .toc-col a { display: block; font-size: 12.5px; color: var(--muted); text-decoration: none; padding: 4px 0 4px 10px; border-left: 2px solid transparent; }
+  .toc-col a:hover, .toc-col a.active { color: var(--text); border-left-color: var(--accent); }
+
+  /* ---------- Content ---------- */
+  .content { min-width: 0; padding: 0 36px 90px 36px; }
+  @media (max-width: 860px) { .content { padding: 0 16px 80px 16px; } }
+
+  .hero { padding: 40px 0 28px 0; border-bottom: 2px solid var(--text); margin-bottom: 40px; }
+  .hero::before { content: "DEVELOPER REFERENCE  /  .DPPLUGIN  /  PLUGIN SPECIFICATION"; display: block; font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: .12em; color: var(--muted); margin-bottom: 18px; }
+  .hero-eyebrow { display: inline-flex; font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .1em; border: 1px solid var(--border-strong); padding: 4px 8px; margin-bottom: 16px; }
+  .hero h1 { margin: 0 0 14px 0; font-size: 30px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.2; }
+  .hero p { margin: 0; font-size: 14.5px; line-height: 1.7; color: var(--muted); max-width: 680px; }
+  .hero p code { font-family: var(--mono); font-size: 12.5px; color: var(--text); background: var(--soft); border: 1px solid var(--border-strong); padding: 1px 5px; }
+  .hero-tags { display: flex; gap: 0; flex-wrap: wrap; margin-top: 20px; }
+  .hero-tag { font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--muted); border: 1px solid var(--border-strong); margin: 0 -1px -1px 0; padding: 4px 9px; }
+
+  section.doc-section { margin-bottom: 56px; scroll-margin-top: 76px; padding-top: 22px; border-top: 1px solid var(--border-strong); }
+  .doc-section h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 8px 0; display: flex; align-items: baseline; gap: 12px; }
+  .doc-section h2 .num { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--bg); background: var(--text); padding: 2px 6px; letter-spacing: .04em; }
+  .doc-kicker { color: var(--muted); font-size: 14px; margin: 0 0 22px 0; line-height: 1.7; max-width: 740px; }
+  .doc-section h3 { font-size: 15px; font-weight: 700; margin: 32px 0 10px 0; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  .doc-section h4 { font-size: 13.5px; font-weight: 700; margin: 20px 0 8px 0; color: var(--text); }
+  .doc-section p { font-size: 14px; line-height: 1.75; color: var(--muted); margin: 0 0 14px 0; max-width: 780px; }
+  .doc-section p code, li code, .doc-kicker code { background: var(--soft); border: 1px solid var(--border-strong); padding: 1px 5px; font-size: 12px; color: var(--text); }
+  .doc-section ul, .doc-section ol { font-size: 14px; line-height: 1.75; color: var(--muted); padding-left: 20px; margin: 0 0 16px 0; max-width: 780px; }
+  .doc-section ul { list-style: square; }
+  .doc-section li { margin-bottom: 6px; }
+  .doc-section li::marker { color: var(--accent); }
+  .doc-section li strong, .doc-section p strong { color: var(--text); font-weight: 600; }
+  .doc-section a.inline-link { color: var(--community); text-decoration: underline; }
+
+  /* callouts */
+  .callout { display: flex; gap: 12px; padding: 12px 16px; margin: 20px 0; border: 1px solid var(--border-strong); border-left-width: 4px; background: var(--soft); max-width: 780px; }
+  .callout svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 2px; fill: currentColor !important; }
+  .callout-title { font-family: var(--mono); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+  .callout-body { font-size: 13px; line-height: 1.65; color: var(--muted); }
+  .callout-body code { background: var(--bg); border: 1px solid var(--border-strong); padding: 1px 5px; font-size: 12px; color: var(--text); }
+  .callout.info { border-left-color: var(--redeem); }
+  .callout.info svg, .callout.info .callout-title { color: var(--redeem); }
+  .callout.warn { border-left-color: var(--watchdog); }
+  .callout.warn svg, .callout.warn .callout-title { color: #c97a7a; }
+  body.light .callout.warn svg, body.light .callout.warn .callout-title { color: #8a2f2f; }
+  .callout.note { border-left-color: var(--accent); }
+  .callout.note svg, .callout.note .callout-title { color: var(--text); }
+
+  /* code blocks */
+  .code-block { position: relative; background: #0d0e10; border: 1px solid var(--border-strong); margin: 18px 0; overflow: hidden; max-width: 780px; }
+  body.light .code-block { background: #f6f6f7; }
+  .code-block-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; border-bottom: 1px solid var(--border-strong); background: var(--soft); }
+  .code-block-lang { font-family: var(--mono); font-size: 10.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .copy-btn { font-family: var(--mono); font-size: 10.5px; font-weight: 600; color: var(--muted); background: transparent; border: 1px solid var(--border-strong); padding: 3px 8px; cursor: pointer; text-transform: uppercase; letter-spacing: .06em; }
+  .copy-btn:hover { color: var(--text); border-color: var(--text); }
+  .code-block pre { margin: 0; padding: 16px; overflow-x: auto; font-size: 12.5px; line-height: 1.65; color: var(--text); }
+  .code-block pre::-webkit-scrollbar { height: 6px; }
+  .code-block pre::-webkit-scrollbar-thumb { background: var(--border-strong); }
+  .tok-key { color: #9db4d6; } .tok-str { color: #d9a66b; } .tok-num { color: #c7a0f0; } .tok-kw { color: #c792d6; } .tok-com { color: var(--muted); font-style: italic; } .tok-punc { color: var(--muted); }
+  body.light .tok-key { color: #1f4f8f; } body.light .tok-str { color: #9a5a10; } body.light .tok-num { color: #6a3fb0; } body.light .tok-kw { color: #8a2f8a; }
+
+  /* tables */
+  .table-wrap { overflow-x: auto; margin: 18px 0; border: 1px solid var(--border-strong); }
+  table.doc-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 560px; }
+  table.doc-table th { text-align: left; background: var(--soft); color: var(--text); font-family: var(--mono); font-weight: 600; padding: 9px 14px; border-bottom: 2px solid var(--border-strong); border-right: 1px solid var(--border); white-space: nowrap; font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; }
+  table.doc-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); color: var(--muted); vertical-align: top; line-height: 1.6; }
+  table.doc-table th:last-child, table.doc-table td:last-child { border-right: none; }
+  table.doc-table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--soft) 55%, transparent); }
+  table.doc-table tr:last-child td { border-bottom: none; }
+  table.doc-table td:first-child, table.doc-table td code { color: var(--text); }
+  table.doc-table code { font-family: var(--mono); font-size: 12px; background: var(--bg); border: 1px solid var(--border-strong); padding: 1px 5px; white-space: nowrap; }
+  .badge { display: inline-block; font-family: var(--mono); font-size: 10px; font-weight: 600; padding: 2px 6px; text-transform: uppercase; letter-spacing: .06em; border: 1px solid; }
+  .badge.req { border-color: var(--watchdog); color: #c97a7a; }
+  .badge.opt { border-color: var(--redeem); color: #8fb4d6; }
+
+  /* step list */
+  .steps { counter-reset: step; list-style: none; padding-left: 0; margin: 20px 0; border-left: 1px solid var(--border-strong); }
+  .steps li { counter-increment: step; position: relative; padding: 0 0 0 48px; margin-bottom: 22px; font-size: 14px; color: var(--muted); line-height: 1.7; }
+  .steps li::before { content: counter(step, decimal-leading-zero); position: absolute; left: -1px; top: 0; width: 34px; height: 24px; background: var(--bg); border: 1px solid var(--border-strong); color: var(--text); font-family: var(--mono); font-weight: 600; font-size: 11.5px; display: grid; place-items: center; }
+  .steps li strong { color: var(--text); }
+
+  .pill-row { display: flex; gap: 0; flex-wrap: wrap; margin: 14px 0; }
+  .pill { font-family: var(--mono); font-size: 11.5px; font-weight: 500; color: var(--text); border: 1px solid var(--border-strong); margin: 0 -1px -1px 0; padding: 4px 10px; }
+
+  .image-placeholder { margin: 16px 0; border: 1px solid var(--border-strong); background: var(--soft); overflow: hidden; }
+  .image-placeholder-frame { aspect-ratio: 16/8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--muted); padding: 20px; text-align: center; }
+  .image-placeholder-frame svg { width: 30px; height: 30px; opacity: .6; }
+  .image-placeholder-frame span { font-family: var(--mono); font-size: 11.5px; font-weight: 500; }
+  .image-placeholder-frame code { background: var(--bg); border: 1px solid var(--border-strong); padding: 1px 5px; font-size: 11.5px; }
+
+  hr.sep { border: none; border-top: 1px solid var(--border-strong); margin: 40px 0; }
+
+  #toast { position: fixed; top: 74px; left: 50%; transform: translateX(-50%); padding: 9px 14px; font-family: var(--mono); font-weight: 600; font-size: 12px; display: none; z-index: 999; border: 1px solid var(--border-strong); background: var(--text); color: var(--bg); }
+
+  @media (max-width: 600px) { .hero h1 { font-size: 24px; } .hero::before { font-size: 9.5px; } }
+
+  /* ===== additions ===== */
+  :root { --code-bg: #0d0e10; }
+  body.light { --code-bg: #f6f6f7; }
+  .code-block { background: var(--code-bg) !important; }
+
+  kbd { font-family: var(--mono); font-size: 10.5px; color: var(--muted); border: 1px solid var(--border-strong); padding: 0 5px; line-height: 16px; background: var(--bg); flex-shrink: 0; }
+
+  #progress { position: fixed; top: 60px; left: 0; height: 2px; width: 0; background: var(--accent); z-index: 140; }
+  #backTop { position: fixed; right: 20px; bottom: 20px; width: 36px; height: 36px; display: none; align-items: center; justify-content: center; background: var(--bg); color: var(--text); border: 1px solid var(--border-strong); font-family: var(--mono); font-size: 14px; cursor: pointer; z-index: 140; }
+  #backTop:hover { border-color: var(--text); }
+  #backTop.show { display: flex; }
+
+  /* spec grid in hero */
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--border-strong); border: 1px solid var(--border-strong); margin: 26px 0 0 0; max-width: 780px; }
+  .meta-cell { background: var(--bg); padding: 10px 14px; }
+  .meta-cell dt { font-family: var(--mono); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 4px; }
+  .meta-cell dd { margin: 0; font-family: var(--mono); font-size: 13px; color: var(--text); }
+
+  /* heading anchors */
+  .doc-section h2 a.anchor { margin-left: auto; font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--muted); text-decoration: none; opacity: 0; padding: 0 4px; }
+  .doc-section h2:hover a.anchor, .doc-section h2 a.anchor:focus { opacity: 1; }
+  .doc-section h2 a.anchor:hover { color: var(--text); }
+  .doc-section h2 { max-width: 780px; }
+
+  /* tabs */
+  .code-tabs { margin: 18px 0; max-width: 780px; }
+  .tab-list { display: flex; border: 1px solid var(--border-strong); border-bottom: none; background: var(--soft); overflow-x: auto; }
+  .tab-btn { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .04em; padding: 8px 16px; background: transparent; border: none; border-right: 1px solid var(--border-strong); color: var(--muted); cursor: pointer; white-space: nowrap; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { background: var(--code-bg); color: var(--text); box-shadow: inset 0 2px 0 var(--accent); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .code-tabs .code-block { margin: 0; }
+
+  /* checklist */
+  .doc-section ul.checklist { list-style: none; padding: 0; margin: 14px 0 18px; border: 1px solid var(--border-strong); max-width: 780px; }
+  .checklist li { margin: 0; border-bottom: 1px solid var(--border); }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist label { display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px; cursor: pointer; font-size: 13.5px; }
+  .checklist label:hover { background: var(--soft); }
+  .checklist input { appearance: none; -webkit-appearance: none; width: 15px; height: 15px; margin: 3px 0 0; border: 1px solid var(--border-strong); background: var(--bg); flex-shrink: 0; cursor: pointer; position: relative; }
+  .checklist input:checked { background: var(--accent); border-color: var(--accent); }
+  .checklist input:checked::after { content: ""; position: absolute; left: 4px; top: 0px; width: 4px; height: 9px; border: solid var(--bg); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .checklist input:checked + span { color: var(--text); }
+
+  /* FAQ */
+  .faq { margin: 16px 0; max-width: 780px; }
+  .faq details { border: 1px solid var(--border-strong); margin-bottom: -1px; }
+  .faq summary { cursor: pointer; padding: 11px 14px; font-weight: 600; font-size: 13.5px; color: var(--text); list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; font-family: var(--mono); color: var(--muted); }
+  .faq details[open] summary::after { content: "\2212"; }
+  .faq details[open] summary { background: var(--soft); border-bottom: 1px solid var(--border); }
+  .faq-body { padding: 12px 14px 14px; font-size: 13.5px; line-height: 1.7; color: var(--muted); }
+  .faq-body code { background: var(--soft); border: 1px solid var(--border-strong); padding: 1px 5px; font-size: 12px; color: var(--text); }
+
+  /* status chips used in tables */
+  .chip { display: inline-block; font-family: var(--mono); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; padding: 2px 6px; border: 1px solid var(--border-strong); color: var(--muted); white-space: nowrap; }
+  .chip.block { border-color: var(--watchdog); color: #c97a7a; }
+  .chip.warn { border-color: #b0883a; color: #d4b074; }
+  body.light .chip.block { color: #8a2f2f; } body.light .chip.warn { color: #7a5a14; }
+
+  /* footer */
+  .doc-footer { border-top: 2px solid var(--text); margin-top: 20px; padding-top: 14px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .04em; }
+  .doc-footer a { color: var(--muted); text-decoration: none; }
+  .doc-footer a:hover { color: var(--text); }
+
+  /* ===== plugin-doc specific ===== */
+  .file-tree { background: var(--code-bg); border: 1px solid var(--border-strong); padding: 16px 18px; font-family: var(--mono); font-size: 12.5px; line-height: 1.9; color: var(--text); margin: 18px 0; overflow-x: auto; max-width: 780px; }
+  .file-tree .dim { color: var(--muted); }
+  .file-tree .hl { color: #c792d6; }
+
+  .method-card { border: 1px solid var(--border-strong); background: var(--bg); margin: 18px 0; overflow: hidden; max-width: 780px; border-left: 3px solid var(--accent); }
+  .method-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid var(--border-strong); background: var(--soft); }
+  .method-sig { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--text); }
+  .method-sig .fn { color: #9db4d6; }
+  body.light .method-sig .fn { color: #1f4f8f; }
+  .method-tag { font-family: var(--mono); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; padding: 2px 7px; border: 1px solid var(--border-strong); margin-left: auto; }
+  .method-tag.async { border-color: var(--redeem); color: #8fb4d6; }
+  .method-tag.sync { border-color: var(--accent); color: var(--accent); }
+  body.light .method-tag.async { color: #1f4f8f; }
+  .method-body { padding: 12px 14px; }
+  .method-body p { margin: 0 0 10px 0; font-size: 13px; line-height: 1.7; }
+  .method-params { font-size: 12.5px; padding-left: 0 !important; list-style: none !important; border-top: 1px solid var(--border); padding-top: 10px; }
+  .method-params li { list-style: none; margin: 0 0 6px 0; padding-left: 0; }
+  .method-params code { color: var(--text); }
+
+  .runtime-note { margin: -6px 0 18px; font-size: 13px; line-height: 1.6; color: var(--muted); max-width: 780px; }
+
+  .download-pending { display: flex; align-items: center; gap: 12px; background: var(--soft); border: 1px solid var(--border-strong); border-left: 4px solid var(--accent); padding: 12px 16px; margin: 18px 0; text-decoration: none; color: var(--text); cursor: default; max-width: 780px; }
+  .download-pending svg { width: 18px; height: 18px; color: var(--accent); flex-shrink: 0; fill: currentColor; }
+  .download-pending-title { display: block; font-weight: 600; font-size: 13.5px; }
+  .download-pending-sub { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .download-pending-badge { margin-left: auto; font-family: var(--mono); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; border: 1px solid var(--redeem); color: #8fb4d6; padding: 3px 8px; flex-shrink: 0; }
+  body.light .download-pending-badge { color: #1f4f8f; }
+
+  .end-card { display: flex; align-items: center; gap: 14px; border: 1px solid var(--border-strong); border-left: 4px solid var(--accent); background: var(--soft); padding: 14px 18px; color: var(--text); margin-top: 20px; max-width: 780px; }
+  .end-card svg { width: 22px; height: 22px; flex-shrink: 0; }
+  .end-card-title { font-weight: 600; font-size: 14.5px; }
+  .end-card-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+  .image-placeholder { max-width: 780px; }
+  .image-placeholder img { background: var(--soft) !important; }
+
+  .hero::before { content: "DEVELOPER REFERENCE  /  DFLUA  /  PLUGIN SCRIPTING"; }
+  html { scrollbar-width: thin; scrollbar-color: var(--border-strong) var(--bg); }
+  * { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+  *::-webkit-scrollbar { width: 8px; height: 8px; background: transparent; }
+  *::-webkit-scrollbar-track { background: transparent; }
+  *::-webkit-scrollbar-thumb { background: var(--border-strong); border: 2px solid var(--bg); }
+  *::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+  *::-webkit-scrollbar-corner { background: transparent; }
+  .side-col, .toc-col { scrollbar-width: none; }
+  .side-col::-webkit-scrollbar, .toc-col::-webkit-scrollbar { display: none; }
+  .code-block pre::-webkit-scrollbar, .table-wrap::-webkit-scrollbar, .file-tree::-webkit-scrollbar { height: 6px; }
+  .doc-section h3 + .table-wrap { margin-top: 10px; } .meta-grid { grid-template-columns: repeat(3, 1fr); }
+</style>
+</head><body>
+<dp-docs-topbar id="docsTopbar"></dp-docs-topbar>
+<div id="progress"></div><button id="backTop" type="button" aria-label="Back to top">&uarr;</button><div id="toast"></div>
+<main class="container">
+<aside class="side-col" id="sideCol">
+<div class="side-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="text" placeholder="Search docs…"><kbd>/</kbd></div>
+<div class="nav-group"><div class="nav-group-title">Getting started</div><a href="#overview">What is DFLua</a><a href="#quickstart">Quick start</a></div><div class="nav-group"><div class="nav-group-title">Language</div><a href="#language">Syntax basics</a><a href="#functions">Functions & tables</a><a href="#metatables">Metatables & objects</a><a href="#errors">Error handling</a></div><div class="nav-group"><div class="nav-group-title">Building</div><a href="#scripts">Script types</a><a href="#commands">Adding console commands</a><a href="#cmdbook">Command cookbook</a><a href="#luadefs2">Extending the API</a><a href="#sandbox">Sandbox & privileges</a></div><div class="nav-group"><div class="nav-group-title">Reference</div><a href="#stdlib">Standard library</a><a href="#patterns">Patterns & formatting</a><a href="#hostapi">Host API</a></div><div class="nav-group"><div class="nav-group-title">Guides</div><a href="#hostex">Host API in practice</a><a href="#cookbook">Recipes</a><a href="#console">Console & editor</a><a href="#editor">Using the editor</a></div><div class="nav-group"><div class="nav-group-title">Packaging</div><a href="#packaging">Packaging your scripts</a><a href="#troubleshooting">Troubleshooting</a><a href="#practices">Best practices</a></div>
+</aside>
+<div class="content">
+<div class="hero"><h1>DarkPurpleOF's Website Scripting for Plugins</h1>
+<p>DFLua is the Lua-style scripting language for plugins. This reference covers the syntax, the standard library, every built-in namespace, how to make console commands and extend the API, the sandbox, and the console and editor.</p>
+<dl class="meta-grid"><div class="meta-cell"><dt>Language</dt><dd>DFLua 1.1</dd></div><div class="meta-cell"><dt>Syntax</dt><dd>Lua-style</dd></div><div class="meta-cell"><dt>Files</dt><dd>.lua in .dpplugin</dd></div><div class="meta-cell"><dt>Scripts</dt><dd>init · luadefs · cli</dd></div><div class="meta-cell"><dt>Needs</dt><dd>plugin: lua</dd></div><div class="meta-cell"><dt>Sandbox</dt><dd>plugins/&lt;id&gt;/data</dd></div></dl></div>
+<section class="doc-section" id="overview"><h2><span class="num">01</span> What is DFLua</h2><p class="doc-kicker">DFLua is the scripting language for DarkPurpleOF's Website plugins. It looks and feels like Lua, so if you know Lua you already know most of it. Plugins use it to add console commands, extend the scripting API and run code at startup, with no native code needed.</p><p>Every script runs in its own fresh environment. It starts with:</p>
+<ol><li>The standard library (<code>string</code>, <code>table</code>, <code>math</code>, <code>os</code> and the base functions), see §12.</li>
+<li>The <strong>host API</strong>: ready-made namespaces such as <code>Net</code>, <code>Storage</code>, <code>Plugin</code> and <code>ReadFile</code>, see §14.</li>
+<li>Namespaces added by other plugins through <code>luadefs.lua</code>, see §07.</li></ol>
+<div class="pill-row"><span class="pill">Lua-style syntax</span><span class="pill">_VERSION = DFLua 1.1</span><span class="pill">numbers are doubles</span><span class="pill">sandboxed per plugin</span><span class="pill">runs in the console too</span></div>
+<div class="callout info"><svg viewBox="0 -960 960 960" fill="currentColor"><path d="M440-280h80v-240h-80v240Zm40-320q17 0 28.500-11.500T520-640q0-17-11.500-28.500T480-680q-17 0-28.500 11.500T440-640q0 17 11.500 28.500T480-600Zm0 520q-83 0-156-31.500T197-197q-54-54-85.500-127T80-480q0-83 31.500-156T197-763q54-54 127-85.500T480-880q83 0 156 31.500T763-763q54 54 85.500 127T880-480q0 83-31.500 156T763-197q-54 54-127 85.500T480-80Z"/></svg><div><div class="callout-title">Needs the lua plugin</div><div class="callout-body">Plugin scripts (<code>init.lua</code>, <code>luadefs.lua</code>, <code>clicommands/</code>) only run while the plugin with id <code>lua</code> is installed and enabled. Declare it in <code>requires=</code> in your manifest.</div></div></div>
+<h3>Your first script</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>local name = &quot;world&quot;
+print(&quot;Hello, &quot; .. name)
+CreateSnackbar:Show(&quot;Hello from DFLua!&quot;)</pre></div><p>Paste it into the <strong>Editor</strong> tab of the DFLua console and press Run, or save it as <code>clicommands/hello.lua</code> in your plugin to make it a command.</p></section>
+<section class="doc-section" id="quickstart"><h2><span class="num">02</span> Quick start</h2><p class="doc-kicker">Build, run and package a working command in about five minutes. Everything here is explained in depth later; this is the shortest path from nothing to a command in the console.</p><h3>1. Try it in the editor</h3><p>Open the DFLua console, switch to the <strong>Editor</strong> tab, paste this and press <strong>Run</strong>. Nothing is saved to a plugin yet, it is just a scratchpad.</p><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>local items = { &quot;apples&quot;, &quot;pears&quot;, &quot;plums&quot; }
+for i, name in ipairs(items) do
+  print(i .. &quot;. &quot; .. name)
+end
+print(&quot;total: &quot; .. #items)</pre></div><div class="code-block"><div class="code-block-head"><span class="code-block-lang">console</span><button class="copy-btn" type="button">Copy</button></div><pre>1. apples
+2. pears
+3. plums
+total: 3</pre></div><h3>2. Turn it into a command</h3><p>Create a plugin folder with a manifest and one file in <code>clicommands/</code>. The command name is the file name.</p><div class="code-block"><div class="code-block-head"><span class="code-block-lang">ini</span><button class="copy-btn" type="button">Copy</button></div><pre># manifest.ini
+id=fruitbox
+name=Fruit Box
+author=you@example.com
+version=1.0.0
+requires=lua[*]</pre></div><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>-- clicommands/fruits.lua
+-- description: Lists fruit
+-- usage: fruits [count]
+local items = { &quot;apples&quot;, &quot;pears&quot;, &quot;plums&quot;, &quot;figs&quot; }
+local n = tonumber(args[1]) or #items
+for i = 1, math.min(n, #items) do
+  print(i .. &quot;. &quot; .. items[i])
+end</pre></div><h3>3. Package, install and run</h3><ol class="steps"><li><strong>Zip</strong> the folder contents so <code>manifest.ini</code> is at the root. Rename the zip to <code>fruitbox.dpplugin</code>.</li><li><strong>Install</strong> the plugin and make sure both it and the <code>lua</code> plugin are enabled (<code>/plugin list</code>).</li><li><strong>Run</strong> <code>/fruits 2</code> in the console. Run <code>/help fruits</code> to see the description and usage you wrote.</li></ol><div class="code-block"><div class="code-block-head"><span class="code-block-lang">console</span><button class="copy-btn" type="button">Copy</button></div><pre>&gt; fruits 2
+1. apples
+2. pears
+&gt; help fruits
+fruits
+  Lists fruit
+  usage: fruits [count]
+  plugin: fruitbox (Fruit Box)</pre></div><div class="callout note"><svg viewBox="0 -960 960 960" fill="currentColor"><path d="M440-280h80v-240h-80v240Zm40-320q17 0 28.500-11.500T520-640q0-17-11.500-28.500T480-680q-17 0-28.500 11.500T440-640q0 17 11.500 28.500T480-600Zm0 520q-83 0-156-31.500T197-197q-54-54-85.500-127T80-480q0-83 31.500-156T197-763q54-54 127-85.500T480-880q83 0 156 31.500T763-763q54 54 85.500 127T880-480q0 83-31.500 156T763-197q-54 54-127 85.500T480-80Z"/></svg><div><div class="callout-title">The edit loop</div><div class="callout-body">Develop in the Editor tab, because it runs instantly and shows errors with line numbers. Only when the script works, move it into <code>clicommands/</code>. In a command file the globals <code>args</code> and <code>command</code> exist; in the editor they do not, so test with a hard-coded table such as <code>local args = {&quot;2&quot;}</code>.</div></div></div></section>
+<section class="doc-section" id="language"><h2><span class="num">03</span> Syntax basics</h2><p class="doc-kicker">DFLua reads like Lua 5.x with a few conveniences added and several features deliberately removed. This chapter is the complete syntax tour; if you already know Lua, skim the "Additions" and "Not available" tables.</p><h3>Comments</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>-- single line comment
+--[[ block comment
+     over several lines ]]
+--[==[ block comment with level 2, can contain ]] safely ]==]</pre></div><h3>Variables and scope</h3><p>Variables are <strong>global by default</strong>. Use <code>local</code> to limit a variable to the block it is declared in. Always prefer <code>local</code>: globals are shared by the whole script and are flagged by the console safety guard when you mutate <code>_G</code>.</p><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>local a, b = 1, 2        -- two locals
+local x                    -- nil
+count = 10                 -- global (avoid)
+do
+  local inner = &quot;only here&quot;
+end
+print(inner)               -- nil
+a, b = b, a                -- swap, values are evaluated first</pre></div><h3>Types</h3><div class="table-wrap"><table class="doc-table"><thead><tr><th>Type</th><th><code>type()</code> result</th><th>Notes</th></tr></thead><tbody><tr><td>nil</td><td><code>&quot;nil&quot;</code></td><td>The absence of a value. Setting a table field to nil removes it.</td></tr><tr><td>boolean</td><td><code>&quot;boolean&quot;</code></td><td><code>true</code> / <code>false</code>.</td></tr><tr><td>number</td><td><code>&quot;number&quot;</code></td><td>Always a 64-bit double. No separate integer type. Integers are exact up to 2^53−1 (<code>math.maxinteger</code>).</td></tr><tr><td>string</td><td><code>&quot;string&quot;</code></td><td>Immutable text. Indexed from 1 by the <code>string</code> functions.</td></tr><tr><td>table</td><td><code>&quot;table&quot;</code></td><td>The only data structure: arrays, maps, objects and namespaces.</td></tr><tr><td>function</td><td><code>&quot;function&quot;</code></td><td>First-class values, closures, host methods and plugin methods.</td></tr></tbody></table></div><p><strong>Truthiness:</strong> only <code>nil</code> and <code>false</code> are false. <code>0</code>, <code>&quot;&quot;</code> and empty tables are all <strong>true</strong>.</p><h3>Numbers and strings</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>print(10 / 4)        -- 2.5   (always float division)
+print(10 // 4)       -- 2     (floor division)
+print(10 % 4)        -- 2
+print(2 ^ 10)        -- 1024
+print(7 // 2 * 2)    -- 6
+print(tostring(3))   -- &quot;3&quot;  (whole doubles print without &quot;.0&quot;)
+print(tonumber(&quot;0x10&quot;), tonumber(&quot;ff&quot;, 16), tonumber(&quot;12abc&quot;))  -- 16  255  nil
+print(&quot;a&quot; .. 1 .. 2)  -- &quot;a12&quot;  numbers are converted by ..</pre></div><p>Strings can use <code>&quot;double&quot;</code> or <code>&#x27;single&#x27;</code> quotes, or long brackets <code>[[ ... ]]</code> which do not process escapes. Supported escapes: <code>\n \t \r \\ \&quot; \&#x27;</code>, hex <code>\xNN</code>, and others as in Lua. An unknown escape is a syntax error.</p><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>local s = &quot;line1\nline2\ttabbed&quot;
+local raw = [[C:\path\no escapes here]]
+print(#s)            -- length in characters
+print(s:upper())     -- method call on a string</pre></div><h3>Operators</h3><div class="table-wrap"><table class="doc-table"><thead><tr><th>Group</th><th>Operators</th><th>Notes</th></tr></thead><tbody><tr><td>Arithmetic</td><td><code>+  -  *  /  //  %  ^</code></td><td><code>//</code> is floor division. <code>^</code> is right-associative and binds tighter than unary minus.</td></tr><tr><td>Comparison</td><td><code>==  ~=  !=  &lt;  &gt;  &lt;=  &gt;=</code></td><td><code>!=</code> is an alias of <code>~=</code>. Comparing different types with <code>&lt;</code> raises an error.</td></tr><tr><td>Logical</td><td><code>and  or  not</code></td><td>Short-circuit. <code>a and b or c</code> is the usual ternary idiom.</td></tr><tr><td>String</td><td><code>..</code></td><td>Concatenation. Works on strings and numbers.</td></tr><tr><td>Length</td><td><code>#</code></td><td>Length of a string, or of the contiguous 1..n part of a table.</td></tr><tr><td>Compound</td><td><code>+=  -=  *=  /=  ..=</code></td><td>DFLua addition: <code>x += 1</code> means <code>x = x + 1</code>.</td></tr></tbody></table></div><p>Precedence from lowest to highest: <code>or</code>, <code>and</code>, comparison, <code>..</code>, <code>+ -</code>, <code>* / // %</code>, unary (<code>not # -</code>), <code>^</code>.</p><h3>Control flow</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>if score &gt;= 90 then
+  print(&quot;A&quot;)
+elseif score &gt;= 80 then
+  print(&quot;B&quot;)
+else
+  print(&quot;keep going&quot;)
+end
+
+local n = 3
+while n &gt; 0 do n -= 1 end
+
+repeat
+  n += 1
+until n &gt;= 3
+
+for i = 1, 10, 2 do print(i) end       -- 1 3 5 7 9
+for i = 3, 1, -1 do print(i) end       -- 3 2 1
+
+for i, v in ipairs({&quot;a&quot;, &quot;b&quot;}) do print(i, v) end        -- array part, in order
+for k, v in pairs({x = 1, y = 2}) do print(k, v) end     -- all entries</pre></div><p><code>break</code> leaves the nearest loop. <strong>DFLua adds <code>continue</code></strong>, which jumps to the next iteration:</p><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>for i = 1, 10 do
+  if i % 2 == 0 then continue end
+  total = (total or 0) + i
+end</pre></div><h3>Additions to Lua</h3><div class="table-wrap"><table class="doc-table"><thead><tr><th>Syntax</th><th>Meaning</th></tr></thead><tbody><tr><td><code>x += 1</code>  <code>x -= 1</code>  <code>x *= 2</code>  <code>x /= 2</code></td><td>Compound assignment.</td></tr><tr><td><code>s ..= &quot;text&quot;</code></td><td>Compound concatenation.</td></tr><tr><td><code>continue</code></td><td>Skips to the next loop iteration.</td></tr><tr><td><code>a != b</code></td><td>Alias of <code>~=</code>.</td></tr><tr><td><code>a // b</code></td><td>Floor division operator.</td></tr></tbody></table></div><h3>Not available</h3><ul><li><code>coroutine</code>, <code>io</code>, <code>debug</code>, <code>utf8</code>, <code>require</code>, <code>dofile</code> and <code>goto</code> do not exist.</li><li>There are no threads or timers. A script runs start to finish on one background thread and blocks while it waits for network or files.</li><li><code>os.execute</code>, <code>os.remove</code>, <code>os.rename</code>, <code>os.tmpname</code> and <code>os.exit</code> exist as names but throw &quot;unavailable inside the plugin sandbox&quot;. Use <code>ReadFile</code> / <code>WriteFile</code> / <code>DeleteFile</code> instead.</li></ul></section>
+<section class="doc-section" id="functions"><h2><span class="num">04</span> Functions & tables</h2><p class="doc-kicker">Functions and tables are everything in DFLua. This chapter covers definitions, varargs, multiple returns, closures, and the table patterns you will use every day.</p><h3>Defining functions</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>local function square(n) return n * n end
+local add = function(a, b) return a + b end
+
+function greet(name, greeting)         -- global function
+  greeting = greeting or &quot;Hello&quot;       -- default argument idiom
+  return greeting .. &quot;, &quot; .. name
+end
+
+print(square(4), add(1, 2), greet(&quot;Ada&quot;))   -- 16  3  Hello, Ada</pre></div><h3>Multiple returns and varargs</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>local function minmax(t)
+  local lo, hi = math.huge, -math.huge
+  for _, v in ipairs(t) do
+    lo = math.min(lo, v); hi = math.max(hi, v)
+  end
+  return lo, hi
+end
+local lo, hi = minmax({4, 9, 1})        -- 1  9
+
+local function sum(...)
+  local total = 0
+  for _, v in ipairs({...}) do total += v end
+  return total, select(&quot;#&quot;, ...)
+end
+print(sum(1, 2, 3))                      -- 6  3
+print((minmax({4, 9, 1})))               -- extra parentheses keep only the first value</pre></div><h3>Closures</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>local function counter()
+  local n = 0
+  return function() n += 1; return n end
+end
+local c = counter()
+print(c(), c(), c())    -- 1 2 3</pre></div><h3>Tables</h3><p>A table holds any mix of values. Arrays are tables with keys <code>1..n</code>. <strong>Indexes start at 1.</strong></p><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>local arr = { &quot;a&quot;, &quot;b&quot;, &quot;c&quot; }
+local map = { name = &quot;Ada&quot;, age = 36, [&quot;odd key&quot;] = true }
+print(arr[1], map.name, map[&quot;odd key&quot;], #arr)    -- a  Ada  true  3
+
+table.insert(arr, &quot;d&quot;)           -- append
+table.insert(arr, 1, &quot;z&quot;)        -- insert at position 1
+local last = table.remove(arr)   -- pop last
+map.age += 1
+map.name = nil                    -- delete a field
+
+local nested = { user = { tags = { &quot;x&quot;, &quot;y&quot; } } }
+print(nested.user.tags[2])        -- y</pre></div><div class="callout warn"><svg viewBox="0 -960 960 960" fill="currentColor"><path d="M440-280h80v-240h-80v240Zm40-320q17 0 28.500-11.500T520-640q0-17-11.500-28.500T480-680q-17 0-28.500 11.500T440-640q0 17 11.500 28.500T480-600Zm0 520q-83 0-156-31.500T197-197q-54-54-85.500-127T80-480q0-83 31.500-156T197-763q54-54 127-85.500T480-880q83 0 156 31.500T763-763q54 54 85.500 127T880-480q0 83-31.500 156T763-197q-54 54-127 85.500T480-80Z"/></svg><div><div class="callout-title">Length and holes</div><div class="callout-body"><code>#t</code> counts the contiguous run <code>1..n</code> only. If you set <code>t[5] = x</code> on a 3-item array, <code>#t</code> stays 3. Do not leave holes in arrays you iterate with <code>ipairs</code>; use <code>pairs</code> and string keys for sparse data.</div></div></div><h3>Iteration order</h3><p><code>ipairs</code> walks <code>1, 2, 3...</code> in order and stops at the first nil. <code>pairs</code> visits every entry in <strong>insertion order</strong>, but do not rely on that for logic; sort the keys when you need a stable order:</p><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>local keys = {}
+for k in pairs(map) do keys[#keys + 1] = tostring(k) end
+table.sort(keys)
+for _, k in ipairs(keys) do print(k, map[k]) end</pre></div><h3>Copying and comparing</h3><p>Assigning a table copies the <strong>reference</strong>. <code>table.clone(t)</code> makes a shallow copy (it also keeps the metatable). For deep copies write a small recursive function:</p><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>local function deepcopy(v)
+  if type(v) ~= &quot;table&quot; then return v end
+  local out = {}
+  for k, x in pairs(v) do out[k] = deepcopy(x) end
+  return setmetatable(out, getmetatable(v))
+end</pre></div><h3>Methods and the colon</h3><p><code>obj:method(a)</code> is shorthand for <code>obj.method(obj, a)</code>. Host namespaces accept both <code>Storage:Get(&quot;k&quot;)</code> and <code>Storage.Get(&quot;k&quot;)</code>; the implicit self is dropped for you.</p></section>
+<section class="doc-section" id="metatables"><h2><span class="num">05</span> Metatables & objects</h2><p class="doc-kicker">Metatables change how a table behaves. They are how you build classes, default values, read-only tables and custom operators.</p><h3>Supported metamethods</h3><div class="table-wrap"><table class="doc-table"><thead><tr><th>Metamethod</th><th>Triggered by</th></tr></thead><tbody><tr><td><code>__index</code></td><td>Reading a missing key. A table (inheritance) or a function <code>(t, key)</code>.</td></tr><tr><td><code>__newindex</code></td><td>Assigning a missing key. A table or a function <code>(t, key, value)</code>.</td></tr><tr><td><code>__call</code></td><td>Calling the table like a function.</td></tr><tr><td><code>__tostring</code></td><td><code>tostring(t)</code> and <code>print(t)</code>.</td></tr><tr><td><code>__eq</code>  <code>__lt</code>  <code>__le</code></td><td><code>==</code>, <code>&lt;</code>, <code>&lt;=</code> between tables.</td></tr><tr><td><code>__len</code>  <code>__unm</code>  <code>__concat</code></td><td><code>#t</code>, <code>-t</code>, <code>t .. x</code>.</td></tr><tr><td><code>__add  __sub  __mul  __div  __mod  __idiv  __pow</code></td><td>Arithmetic operators.</td></tr><tr><td><code>__metatable</code></td><td>Value returned by <code>getmetatable</code> instead of the real metatable.</td></tr></tbody></table></div><h3>A small class</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>local Account = {}
+Account.__index = Account
+
+function Account.new(owner, balance)
+  return setmetatable({ owner = owner, balance = balance or 0 }, Account)
+end
+function Account:deposit(n)
+  if n &lt;= 0 then error(&quot;deposit must be positive&quot;, 0) end
+  self.balance += n
+  return self
+end
+function Account:__tostring()
+  return self.owner .. &quot;: &quot; .. self.balance
+end
+
+local a = Account.new(&quot;Ada&quot;, 10):deposit(5)
+print(a)         -- Ada: 15</pre></div><h3>Inheritance</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>local Savings = setmetatable({}, { __index = Account })
+Savings.__index = Savings
+function Savings.new(owner)
+  local o = Account.new(owner, 0)
+  o.rate = 0.02
+  return setmetatable(o, Savings)
+end
+function Savings:interest() return self.balance * self.rate end</pre></div><h3>Default values and read-only tables</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>local defaults = setmetatable({}, { __index = function() return 0 end })
+print(defaults.missing)            -- 0
+
+local function readonly(t)
+  return setmetatable({}, {
+    __index = t,
+    __newindex = function() error(&quot;table is read-only&quot;, 2) end,
+    __metatable = &quot;locked&quot;,
+  })
+end
+local cfg = readonly({ debug = false })
+print(pcall(function() cfg.debug = true end))   -- false  ...table is read-only</pre></div><h3>Operator overloading</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>local V = {}
+V.__index = V
+local function vec(x, y) return setmetatable({ x = x, y = y }, V) end
+V.__add = function(a, b) return vec(a.x + b.x, a.y + b.y) end
+V.__eq = function(a, b) return a.x == b.x and a.y == b.y end
+V.__tostring = function(v) return &quot;(&quot; .. v.x .. &quot;, &quot; .. v.y .. &quot;)&quot; end
+print(vec(1, 2) + vec(3, 4))   -- (4, 6)</pre></div><p><code>rawget</code>, <code>rawset</code>, <code>rawequal</code> and <code>rawlen</code> bypass metamethods when you need the underlying value.</p></section>
+<section class="doc-section" id="errors"><h2><span class="num">06</span> Error handling</h2><p class="doc-kicker">Errors in DFLua are values. You can raise them, catch them, and decide what the user sees.</p><h3>Raising errors</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>error(&quot;something broke&quot;)           -- message gets a position prefix: chunk:line: something broke
+error(&quot;something broke&quot;, 0)        -- level 0: message exactly as written
+error({ code = 404, msg = &quot;nf&quot; })  -- any value can be an error
+assert(tonumber(args[1]), &quot;need a number&quot;)   -- error if the first value is false/nil</pre></div><div class="callout info"><svg viewBox="0 -960 960 960" fill="currentColor"><path d="M440-280h80v-240h-80v240Zm40-320q17 0 28.500-11.500T520-640q0-17-11.500-28.500T480-680q-17 0-28.500 11.500T440-640q0 17 11.500 28.500T480-600Zm0 520q-83 0-156-31.500T197-197q-54-54-85.500-127T80-480q0-83 31.500-156T197-763q54-54 127-85.500T480-880q83 0 156 31.500T763-763q54 54 85.500 127T880-480q0 83-31.500 156T763-197q-54 54-127 85.500T480-80Z"/></svg><div><div class="callout-title">Position prefix</div><div class="callout-body">When the error message is a string, DFLua prepends the chunk name and line (for a command: <code>plugin-id/clicommands/name.lua:6:</code>). For user-facing messages, pass level <strong>0</strong> so the console shows only your text.</div></div></div><h3>Catching errors</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>local ok, err = pcall(function()
+  local data = Json:Decode(&quot;{ not json&quot;)
+  return data
+end)
+if not ok then
+  print(&quot;could not parse: &quot; .. tostring(err))
+end
+
+-- xpcall lets you transform the error with a handler
+local ok2, msg = xpcall(function() error(&quot;boom&quot;, 0) end, function(e) return &quot;handled: &quot; .. e end)
+print(ok2, msg)     -- false  handled: boom</pre></div><h3>Conventions in the host API</h3><ul><li>Methods that talk to the outside world (<code>Net</code>, <code>ReadFile</code>, <code>WriteFile</code>, <code>Plugin</code>) <strong>return</strong> <code>false, message</code> or <code>nil, message</code> on failure instead of throwing. Always check the first value.</li><li>Programming mistakes (wrong argument type, unknown method, forbidden path, privileged method from a normal plugin) <strong>throw</strong> and can be caught with <code>pcall</code>.</li><li>A command that throws has its error text shown as the result and counts as failed.</li></ul><h3>What <code>pcall</code> cannot catch</h3><p>Hitting the step limit or pressing Stop ends the script immediately. This is by design so that a script cannot swallow its own kill switch. Keep loops bounded and avoid <code>while true</code> without a <code>break</code>; the console safety guard warns about it.</p><h3>Warnings</h3><p><code>warn(&quot;text&quot;)</code> prints <code>[Lua warning] text</code> to the output and the log without stopping the script. Use it for recoverable problems.</p></section>
+<section class="doc-section" id="scripts"><h2><span class="num">07</span> Script types</h2><p class="doc-kicker">A plugin can contribute three kinds of Lua files. All are read straight from the plugin package, bundled or installed, and run with that plugin's id and sandbox.</p><div class="pill-row"><span class="pill">init.lua</span><span class="pill">luadefs.lua</span><span class="pill">clicommands/*.lua</span></div><div class="file-tree">
+your-plugin/<br>
+├── manifest.ini<br>
+├── init.lua <span class="dim">// runs once per process at startup</span><br>
+├── luadefs.lua <span class="dim">// returns a table of namespaces you add to DFLua</span><br>
+└── clicommands/<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── hello.lua <span class="dim">// becomes the command "hello" and "your-plugin:hello"</span>
+</div>
+<h3>init.lua</h3>
+<p>Executed once each time the app starts, the first time DFLua is used. Errors are logged to the console log and never crash the app.</p><h3>luadefs.lua</h3><p>Must <code>return</code> a table of namespaces. Each function inside becomes callable as <code>Namespace:Method(args)</code> from every script. Methods receive their arguments without the implicit <code>self</code>. An existing namespace (built in or from another plugin) is extended, <strong>never overwritten</strong>: a method name already taken is skipped. Each method keeps the sandbox of the plugin that defined it.</p><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>-- luadefs.lua
+return {
+  Greeter = {
+    Hello = function(name) return &quot;Hello &quot; .. name end,
+  },
+}
+
+-- anywhere else:
+print(Greeter:Hello(&quot;world&quot;))</pre></div><h3>clicommands</h3><p>Every <code>clicommands/&lt;name&gt;.lua</code> registers as <code>plugin-id:name</code>, and also as plain <code>name</code> when no earlier plugin took that short name. Inside the file two globals exist: <code>args</code> (table of strings) and <code>command</code> (the name). Anything printed plus a returned value becomes the output. A leading <code>/</code> is always accepted.</p><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>-- description: Greets someone
+-- description_ru: Здоровается
+-- usage: hello [name]
+local who = args[1] or &quot;world&quot;
+print(&quot;Hello, &quot; .. who)</pre></div><p>The comment block at the top of the file feeds <code>/help</code>. It must start at line 1; it ends at the first non-comment line. Keys: <code>description</code> / <code>desc</code> and <code>usage</code>, with an optional language suffix (<code>description_ru</code>, <code>usage-es</code>). The device-language variant wins, then the unsuffixed one.</p></section>
+<section class="doc-section" id="commands"><h2><span class="num">08</span> Adding console commands</h2><p class="doc-kicker">Any plugin can add commands that run from the DFLua console. A command is just a Lua file in your plugin's clicommands folder: no registration code, no manifest entry.</p><h3>How it works</h3>
+<ol class="steps"><li><strong>Create the file.</strong> Add <code>clicommands/&lt;name&gt;.lua</code> to your plugin. The file name (without <code>.lua</code>) is the command name.</li>
+<li><strong>Read arguments.</strong> The global table <code>args</code> holds each argument as a <em>string</em> (<code>args[1]</code>, <code>args[2]</code>, ...). The global <code>command</code> holds the command name.</li>
+<li><strong>Produce output.</strong> Everything you <code>print</code> is shown in the console. If the script also <code>return</code>s a value, it is appended as a last line.</li>
+<li><strong>Run it.</strong> Type <code>/name</code> or just <code>name</code> in the console, with arguments after it.</li></ol>
+<div class="file-tree">
+my-plugin/<br>
+├── manifest.ini<br>
+└── clicommands/<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── hello.lua <span class="dim">// /hello  or  /my-plugin:hello</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── add.lua<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── notes.lua<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── plugins.lua
+</div>
+<div class="callout note"><svg viewBox="0 -960 960 960" fill="currentColor"><path d="M440-280h80v-240h-80v240Zm40-320q17 0 28.500-11.500T520-640q0-17-11.500-28.500T480-680q-17 0-28.500 11.500T440-640q0 17 11.500 28.500T480-600Zm0 520q-83 0-156-31.500T197-197q-54-54-85.500-127T80-480q0-83 31.500-156T197-763q54-54 127-85.500T480-880q83 0 156 31.500T763-763q54 54 85.500 127T880-480q0 83-31.500 156T763-197q-54 54-127 85.500T480-80Z"/></svg><div><div class="callout-title">Requirements</div><div class="callout-body">The plugin with id <code>lua</code> must be installed and <em>enabled</em>, and your own plugin must be enabled too. After installing or enabling a plugin the command list refreshes automatically.</div></div></div>
+<h3>Naming and calling</h3><div class="table-wrap"><table class="doc-table"><thead><tr><th>Rule</th><th>Details</th></tr></thead><tbody><tr><td>Two names</td><td>Every command is registered as <code>plugin-id:name</code>. It also gets the short <code>name</code> if no earlier plugin already took it.</td></tr><tr><td>Leading slash</td><td><code>/hello</code> and <code>hello</code> are the same. A bare word is treated as a command unless the line continues like Lua, such as <code>hello = 1</code> or <code>hello(...)</code>.</td></tr><tr><td>Quoting</td><td>Split on spaces. Wrap text in double quotes to keep it as one argument: <code>hello &quot;big world&quot;</code> gives <code>args[1] = &quot;big world&quot;</code>.</td></tr><tr><td>Built-ins</td><td><code>help</code>, <code>clear</code>, <code>login</code>, <code>plugin</code> and <code>exit</code> exist already. A plugin command with the same name replaces the built-in.</td></tr><tr><td>Errors</td><td>Call <code>error(&quot;message&quot;, 0)</code> to fail. Level 0 prints your message exactly; without it a chunk:line prefix is added. The command counts as failed.</td></tr><tr><td>Stop</td><td>Long commands can be stopped from the console; a stopped or over-long script cannot be caught by <code>pcall</code>.</td></tr></tbody></table></div><h3>Describe your command</h3><p>Put comment lines at the very top of the file. <code>/help</code> lists them, and <code>/help &lt;name&gt;</code> shows the usage. Add a language suffix for translations; the device language is used when it matches.</p><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>-- description: Adds two numbers
+-- description_es: Suma dos numeros
+-- usage: add &lt;a&gt; &lt;b&gt;</pre></div><h3>Example commands</h3><h4>1. Hello with an optional argument</h4><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>-- clicommands/hello.lua
+-- description: Greets someone
+-- usage: hello [name]
+local who = args[1] or &quot;world&quot;
+print(&quot;Hello, &quot; .. who .. &quot;!&quot;)</pre></div><div class="code-block"><div class="code-block-head"><span class="code-block-lang">console</span><button class="copy-btn" type="button">Copy</button></div><pre>&gt; hello
+Hello, world!
+&gt; hello &quot;Dark Purple&quot;
+Hello, Dark Purple!</pre></div><h4>2. Validate input and fail with an error</h4><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>-- clicommands/add.lua
+-- description: Adds two numbers
+-- usage: add &lt;a&gt; &lt;b&gt;
+local a, b = tonumber(args[1]), tonumber(args[2])
+if not a or not b then
+  error(&quot;usage: add &lt;a&gt; &lt;b&gt;&quot;, 0)
+end
+return a + b            -- the returned value is printed as the last line</pre></div><div class="code-block"><div class="code-block-head"><span class="code-block-lang">console</span><button class="copy-btn" type="button">Copy</button></div><pre>&gt; add 2 40
+42
+&gt; add 2
+usage: add &lt;a&gt; &lt;b&gt;</pre></div><h4>3. Sub-commands with persistent storage</h4><p><code>Storage</code> keeps data between runs, per plugin. Note: typing words such as <em>delete</em> or <em>remove</em> in a console line triggers the safety guard, so the user may need to confirm.</p><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>-- clicommands/notes.lua
+-- description: Keep short notes
+-- usage: notes &lt;add|list|clear&gt; [text]
+local sub = args[1]
+local notes = Storage:Get(&quot;notes&quot;) or {}
+
+if sub == &quot;add&quot; then
+  if not args[2] then error(&quot;usage: notes add &lt;text&gt;&quot;, 0) end
+  table.insert(notes, args[2])
+  Storage:Set(&quot;notes&quot;, notes)
+  print(&quot;saved (&quot; .. #notes .. &quot; total)&quot;)
+elseif sub == &quot;list&quot; then
+  if #notes == 0 then print(&quot;no notes yet&quot;) end
+  for i, n in ipairs(notes) do print(i .. &quot;. &quot; .. n) end
+elseif sub == &quot;clear&quot; then
+  Storage:Delete(&quot;notes&quot;)
+  print(&quot;cleared&quot;)
+else
+  error(&quot;usage: notes &lt;add|list|clear&gt; [text]&quot;, 0)
+end</pre></div><h4>4. Clickable output and host data</h4><p>Printing the console markup makes tappable text. This command lists installed plugins and lets the user tap an entry to copy its id or run <code>/help</code> on it.</p><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>-- clicommands/plugins.lua
+-- description: Lists installed plugins with tappable ids
+local list = Plugin:List()
+print(&quot;Installed plugins (&quot; .. #list .. &quot;):&quot;)
+for _, p in ipairs(list) do
+  local tag = p.bundled and &quot; [built-in]&quot; or &quot;&quot;
+  print(&quot; - {{copy:&quot; .. p.id .. &quot;|&quot; .. p.name .. &quot;|Tap to copy the id}}&quot; .. tag)
+end
+print(&quot;{{suggest:help |Show help|Puts help in the input box}}&quot;)</pre></div><h4>5. Calling another command</h4><p><code>Commands:Run</code> returns <code>ok, output</code>. A plugin can only call its own commands, built-ins, or commands from plugins it lists in <code>requires=</code>.</p><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>-- clicommands/status.lua
+-- description: Shows the date and the list of commands
+print(&quot;Date: &quot; .. os.date(&quot;%Y-%m-%d %H:%M&quot;))
+local ok, out = Commands:Run(&quot;help&quot;)
+print(ok and out or (&quot;help failed: &quot; .. out))</pre></div><h3>Tips</h3><ul><li>Use <code>pcall</code> around risky calls (network, JSON decoding) and print a friendly message on failure.</li><li><code>Net:Get</code> also streams the response body into the command output, so you usually do not need to print it again.</li><li>Keep commands fast. A script is stopped after a fixed number of steps (see §21).</li><li>Test in the console <em>Editor</em> tab first, then move the code into <code>clicommands/</code>.</li></ul></section>
+<section class="doc-section" id="cmdbook"><h2><span class="num">09</span> Command cookbook</h2><p class="doc-kicker">Ready-to-use patterns for real commands: argument parsing, sub-commands, flags, tables, persistence, networking, localization and calling other commands.</p><h3>Usage strings that autocomplete</h3><p>The console reads your <code>-- usage:</code> line to build its suggestion panel. The first word is the command; every following token becomes an argument chip. <code>&lt;x&gt;</code> is required, <code>[x]</code> is optional, and <code>a|b|c</code> <strong>without spaces</strong> inside one token becomes a list of choices.</p><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>-- usage: notes &lt;add|list|clear&gt; [text]
+-- usage: roll [sides]
+-- usage: greet &lt;name&gt; [greeting]</pre></div><div class="callout note"><svg viewBox="0 -960 960 960" fill="currentColor"><path d="M440-280h80v-240h-80v240Zm40-320q17 0 28.500-11.500T520-640q0-17-11.500-28.500T480-680q-17 0-28.500 11.500T440-640q0 17 11.500 28.500T480-600Zm0 520q-83 0-156-31.500T197-197q-54-54-85.500-127T80-480q0-83 31.500-156T197-763q54-54 127-85.500T480-880q83 0 156 31.500T763-763q54 54 85.500 127T880-480q0 83-31.500 156T763-197q-54 54-127 85.500T480-80Z"/></svg><div><div class="callout-title">No spaces around |</div><div class="callout-body"><code>notes add | list</code> is three separate tokens. Write <code>&lt;add|list|clear&gt;</code> as one token to get a choice list.</div></div></div><h3>A sub-command dispatcher</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>-- clicommands/todo.lua
+-- description: A tiny to-do list
+-- usage: todo &lt;add|done|list|clear&gt; [text|number]
+local sub = args[1]
+local items = Storage:Get(&quot;items&quot;) or {}
+
+local handlers = {}
+function handlers.add()
+  local text = table.concat(args, &quot; &quot;, 2)
+  if text == &quot;&quot; then error(&quot;usage: todo add &lt;text&gt;&quot;, 0) end
+  items[#items + 1] = { text = text, done = false }
+  Storage:Set(&quot;items&quot;, items)
+  print(&quot;added #&quot; .. #items)
+end
+function handlers.done()
+  local i = tonumber(args[2])
+  if not i or not items[i] then error(&quot;no such item&quot;, 0) end
+  items[i].done = true
+  Storage:Set(&quot;items&quot;, items)
+  print(&quot;done: &quot; .. items[i].text)
+end
+function handlers.list()
+  if #items == 0 then print(&quot;nothing to do&quot;) return end
+  for i, it in ipairs(items) do
+    print(string.format(&quot;%2d [%s] %s&quot;, i, it.done and &quot;x&quot; or &quot; &quot;, it.text))
+  end
+end
+function handlers.clear()
+  Storage:Delete(&quot;items&quot;)
+  print(&quot;cleared&quot;)
+end
+
+local fn = handlers[sub or &quot;list&quot;]
+if not fn then error(&quot;unknown sub-command &#x27;&quot; .. tostring(sub) .. &quot;&#x27;&quot;, 0) end
+fn()</pre></div><div class="code-block"><div class="code-block-head"><span class="code-block-lang">console</span><button class="copy-btn" type="button">Copy</button></div><pre>&gt; todo add buy milk
+added #1
+&gt; todo add &quot;call mom&quot;
+added #2
+&gt; todo done 1
+done: buy milk
+&gt; todo list
+ 1 [x] buy milk
+ 2 [ ] call mom</pre></div><h3>Flags such as --verbose</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>-- clicommands/greet.lua
+-- description: Greets someone, optionally loudly
+-- usage: greet &lt;name&gt; [--shout] [--times N]
+local opts, positional = { times = 1 }, {}
+local i = 1
+while i &lt;= #args do
+  local a = args[i]
+  if a == &quot;--shout&quot; then opts.shout = true
+  elseif a == &quot;--times&quot; then i += 1; opts.times = tonumber(args[i]) or 1
+  else positional[#positional + 1] = a end
+  i += 1
+end
+local name = positional[1]
+if not name then error(&quot;usage: greet &lt;name&gt; [--shout] [--times N]&quot;, 0) end
+local msg = &quot;Hello, &quot; .. name .. &quot;!&quot;
+if opts.shout then msg = msg:upper() end
+for _ = 1, math.min(opts.times, 5) do print(msg) end</pre></div><h3>Formatted tables</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>-- clicommands/plist.lua
+-- description: Aligned list of installed plugins
+local rows, w = {}, 0
+for _, p in ipairs(Plugin:List()) do
+  rows[#rows + 1] = p
+  w = math.max(w, #p.id)
+end
+table.sort(rows, function(a, b) return a.id &lt; b.id end)
+for _, p in ipairs(rows) do
+  print(string.format(&quot;%-&quot; .. w .. &quot;s  %s%s&quot;, p.id, p.name, p.bundled and &quot;  (built-in)&quot; or &quot;&quot;))
+end</pre></div><h3>Calling the network safely</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>-- clicommands/zen.lua
+-- description: Fetches a line of wisdom from GitHub
+local ok, body = Net:Get(&quot;https://api.github.com/zen&quot;, 8000)
+if not ok then error(&quot;network error: &quot; .. tostring(body), 0) end
+-- Net:Get already streamed the body into the output, nothing more to print.</pre></div><h3>JSON in, JSON out</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>-- clicommands/jsonpretty.lua
+-- description: Validates JSON text and shows a few facts
+-- usage: jsonpretty &lt;json&gt;
+local text = args[1] or error(&quot;usage: jsonpretty &lt;json&gt;&quot;, 0)
+local ok, data = pcall(Json.Decode, Json, text)
+if not ok then error(&quot;invalid JSON: &quot; .. tostring(data), 0) end
+print(&quot;type: &quot; .. type(data))
+if type(data) == &quot;table&quot; then
+  local n = 0
+  for _ in pairs(data) do n += 1 end
+  print(&quot;entries: &quot; .. n)
+end
+print(&quot;re-encoded: &quot; .. Json:Encode(data))</pre></div><h3>Randomness</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>-- clicommands/roll.lua
+-- description: Rolls dice
+-- usage: roll [sides] [count]
+local sides = math.clamp(tonumber(args[1]) or 6, 2, 1000)
+local count = math.clamp(tonumber(args[2]) or 1, 1, 20)
+local rolls, total = {}, 0
+for i = 1, count do
+  rolls[i] = math.random(1, sides)
+  total += rolls[i]
+end
+print(table.concat(rolls, &quot;, &quot;) .. &quot;  =  &quot; .. total)</pre></div><h3>Reading and writing files</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>-- clicommands/log.lua
+-- description: Appends a timestamped line to log.txt and shows the last lines
+-- usage: log [text]
+if args[1] then
+  WriteFile:Append(&quot;log.txt&quot;, os.date(&quot;%Y-%m-%d %H:%M:%S&quot;) .. &quot;  &quot; .. table.concat(args, &quot; &quot;) .. &quot;\n&quot;)
+end
+local lines = ReadFile:Lines(&quot;log.txt&quot;)
+if not lines then print(&quot;log is empty&quot;) return end
+for i = math.max(1, #lines - 4), #lines do print(lines[i]) end</pre></div><h3>Localized output</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>-- clicommands/hi.lua
+-- description: Says hello in your language
+-- description_es: Saluda en tu idioma
+-- description_ru: Здоровается на вашем языке
+local lang = App:Language():sub(1, 2)     -- &quot;es-MX&quot; -&gt; &quot;es&quot;
+local words = { en = &quot;Hello&quot;, es = &quot;Hola&quot;, ru = &quot;Привет&quot;, de = &quot;Hallo&quot; }
+print((words[lang] or words.en) .. &quot;, &quot; .. (args[1] or &quot;friend&quot;) .. &quot;!&quot;)</pre></div><h3>Calling another command</h3><p>Use <code>Commands:Run(name, ...)</code>. It returns <code>ok, output</code>. Your plugin may call its own commands and built-ins; to call another plugin&#x27;s command, list that plugin in <code>requires=</code>.</p><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>local ok, out = Commands:Run(&quot;plugin&quot;, &quot;list&quot;, &quot;enabled&quot;)
+print(ok and out or (&quot;failed: &quot; .. out))
+if not Commands:Exists(&quot;fruits&quot;) then print(&quot;fruitbox is not installed&quot;) end</pre></div><h3>Clickable output patterns</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>print(&quot;Pick one:&quot;)
+print(&quot;  {{run:fruits 2|show two fruits|Runs the command}}&quot;)
+print(&quot;  {{copy:fruitbox|copy plugin id}}&quot;)
+print(&quot;  {{url:https://example.com/docs|open docs|Opens the browser}}&quot;)
+print(&quot;  {{tip:hover me|This is a tooltip}}&quot;)
+print(&quot;  {{suggest:todo add |add a todo|Fills the input box}}&quot;)
+print(&quot;literal pipe in a label: {{copy:a\\|b|a\\|b}}&quot;)</pre></div></section>
+<section class="doc-section" id="luadefs2"><h2><span class="num">10</span> Extending the API</h2><p class="doc-kicker">`luadefs.lua` lets a plugin add its own namespaces to DFLua. Other plugins, commands and the editor can then call your code as if it were built in.</p><h3>A utility library</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>-- mylib/luadefs.lua
+local function pad(s, n) return s .. string.rep(&quot; &quot;, n - #s) end
+
+return {
+  Util = {
+    Pad = function(s, n) return pad(tostring(s), n) end,
+    Join = function(t, sep) return table.concat(t, sep or &quot;, &quot;) end,
+    Clamp = function(v, lo, hi) return math.max(lo, math.min(hi, v)) end,
+    Keys = function(t)
+      local out = {}
+      for k in pairs(t) do out[#out + 1] = k end
+      table.sort(out, function(a, b) return tostring(a) &lt; tostring(b) end)
+      return out
+    end,
+  },
+}</pre></div><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>-- any script, any plugin:
+print(Util:Pad(&quot;id&quot;, 8) .. &quot;|&quot;)
+print(Util:Join({ &quot;a&quot;, &quot;b&quot;, &quot;c&quot; }, &quot; / &quot;))</pre></div><h3>Rules</h3><ul><li>Return a <strong>table of tables</strong>: the outer keys are namespace names, the inner keys are method names.</li><li>Only <strong>functions</strong> are exported. Other values (numbers, strings) are ignored.</li><li>Methods are called with a colon or a dot. The implicit <code>self</code> is dropped, so write <code>function(arg)</code> not <code>function(self, arg)</code>.</li><li>An existing namespace is <strong>extended</strong>, never replaced. If a method name already exists (built-in or from an earlier plugin) yours is skipped, so choose distinctive names.</li><li>Built-in namespaces (<code>Net</code>, <code>Storage</code>, <code>System</code>, ...) can be extended with new methods but their existing methods cannot be overridden.</li><li>Each exported method runs with <strong>the sandbox of the plugin that defined it</strong>. A helper from plugin A that writes a file writes into A&#x27;s data folder, no matter who calls it.</li><li>While <code>luadefs.lua</code> itself runs, other plugins&#x27; definitions are not available yet. Do not call extension namespaces at the top level of this file.</li></ul><h3>Wrapping host methods</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>-- Add a safer download helper that always verifies a hash
+return {
+  Net = {
+    SafeFetch = function(url, dest, sha)
+      if not sha or sha == &quot;&quot; then return false, &quot;a sha256 is required&quot; end
+      return Net:Fetch(url, dest, sha)
+    end,
+  },
+}</pre></div><h3>Versioning your API</h3><p>Because a missing method is just <code>nil</code>, scripts can feature-test before calling:</p><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>if Util and Util.Pad then
+  print(Util:Pad(&quot;ok&quot;, 6))
+else
+  print(&quot;install the mylib plugin first&quot;)
+end</pre></div><div class="callout note"><svg viewBox="0 -960 960 960" fill="currentColor"><path d="M440-280h80v-240h-80v240Zm40-320q17 0 28.500-11.500T520-640q0-17-11.500-28.500T480-680q-17 0-28.500 11.500T440-640q0 17 11.500 28.500T480-600Zm0 520q-83 0-156-31.500T197-197q-54-54-85.500-127T80-480q0-83 31.500-156T197-763q54-54 127-85.500T480-880q83 0 156 31.500T763-763q54 54 85.500 127T880-480q0 83-31.500 156T763-197q-54 54-127 85.500T480-80Z"/></svg><div><div class="callout-title">Dependencies</div><div class="callout-body">Declare plugins whose API or commands you use in <code>requires=</code> in your manifest. It documents the dependency and is what allows cross-plugin <code>Commands:Run</code> calls.</div></div></div></section>
+<section class="doc-section" id="sandbox"><h2><span class="num">11</span> Sandbox & privileges</h2><p class="doc-kicker">Scripts are sandboxed per plugin. A small set of methods is further restricted to privileged scripts.</p><h3>File sandbox</h3>
+<p>Every path given to <code>ReadFile</code>, <code>WriteFile</code>, <code>DeleteFile</code>, <code>Net:Download</code> and friends is resolved relative to <code>plugins/&lt;id&gt;/data/</code>. Backslashes become slashes, a leading slash is trimmed and any <code>..</code> segment throws <code>path escapes the plugin data folder</code>. Uninstalling a plugin deletes everything <em>except</em> its <code>data/</code> folder.</p>
+<h3>Privilege levels</h3><div class="table-wrap"><table class="doc-table"><thead><tr><th>Script source</th><th>System / NoConfirm methods</th><th>Notes</th></tr></thead><tbody><tr><td>Your plugin's scripts</td><td><span class="badge opt">no</span></td><td>Normal sandboxed plugin.</td></tr><tr><td>Console Editor tab</td><td><span class="chip warn">System only</span></td><td>Scripts run from the editor may call <code>System:</code> for testing.</td></tr><tr><td>Console / app scripts</td><td><span class="badge req">yes</span></td><td>Run by the user, not by a plugin.</td></tr></tbody></table></div><div class="callout warn"><svg viewBox="0 -960 960 960" fill="currentColor"><path d="M440-280h80v-240h-80v240Zm40-320q17 0 28.500-11.500T520-640q0-17-11.500-28.500T480-680q-17 0-28.500 11.500T440-640q0 17 11.500 28.500T480-600Zm0 520q-83 0-156-31.500T197-197q-54-54-85.500-127T80-480q0-83 31.500-156T197-763q54-54 127-85.500T480-880q83 0 156 31.500T763-763q54 54 85.500 127T880-480q0 83-31.500 156T763-197q-54 54-127 85.500T480-80Z"/></svg><div><div class="callout-title">Privileged-only methods</div><div class="callout-body"><code>Plugin:InstallNoConfirm</code>, <code>Plugin:UninstallNoConfirm</code>, <code>Plugin:Reload</code> and the entire <code>System</code> namespace throw <em>"is a privileged method and this plugin is not privileged"</em> for normal plugins.</div></div></div><h3>Removed from os</h3><p><code>os.execute</code>, <code>os.remove</code>, <code>os.rename</code>, <code>os.tmpname</code> and <code>os.exit</code> throw <em>unavailable inside the plugin sandbox</em>; <code>os.getenv</code> always returns nil. Safety caps: strings 10 MB, patterns 4096 chars, pattern input 1 MB, table results 1,000,000.</p></section>
+<section class="doc-section" id="stdlib"><h2><span class="num">12</span> Standard library</h2><p class="doc-kicker">Every function in the base, string, table, math and os libraries, with its signature and an example. Functions marked **new** are DFLua additions beyond classic Lua.</p><h3>Base functions</h3><div class="table-wrap"><table class="doc-table"><thead><tr><th>Function</th><th>Description</th></tr></thead><tbody><tr><td><code>print(...)</code></td><td>Writes the arguments separated by tabs, plus a newline, to the output and the log. Uses <code>__tostring</code>.</td></tr><tr><td><code>warn(...)</code></td><td>Like print with a <code>[Lua warning]</code> prefix.</td></tr><tr><td><code>type(v)</code></td><td>Type name as a string.</td></tr><tr><td><code>tostring(v)</code> / <code>tonumber(v [, base])</code></td><td><code>tonumber(&quot;ff&quot;, 16)</code> is 255. Returns nil when the text is not a number.</td></tr><tr><td><code>pairs(t)</code> / <code>ipairs(t)</code> / <code>next(t [, k])</code></td><td>Iteration helpers.</td></tr><tr><td><code>select(n, ...)</code></td><td><code>select(&quot;#&quot;, ...)</code> counts, <code>select(2, ...)</code> returns from the 2nd, negative counts from the end.</td></tr><tr><td><code>rawget / rawset / rawequal / rawlen</code></td><td>Bypass metamethods.</td></tr><tr><td><code>assert(v [, msg])</code></td><td>Raises <code>msg</code> (default &quot;assertion failed!&quot;) when v is false or nil, otherwise returns all its arguments.</td></tr><tr><td><code>error(msg [, level])</code></td><td>Raises an error. Level 0 omits the position prefix.</td></tr><tr><td><code>pcall(f, ...)</code> / <code>xpcall(f, handler, ...)</code></td><td>Protected calls. Return <code>true, results...</code> or <code>false, error</code>.</td></tr><tr><td><code>setmetatable(t, mt)</code> / <code>getmetatable(t)</code></td><td>Metatable access. <code>__metatable</code> hides the real one.</td></tr><tr><td><code>load(text [, name, mode, env])</code> / <code>loadstring</code></td><td>Compiles text and returns a function, or <code>nil, message</code>. Pass a table as <code>env</code> to give the code its own globals.</td></tr><tr><td><code>unpack(t)</code></td><td>Alias of <code>table.unpack</code>.</td></tr><tr><td><code>_G</code>, <code>_VERSION</code></td><td>The global table and the string <code>&quot;DFLua 1.1&quot;</code>.</td></tr></tbody></table></div><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>local f, err = load(&quot;return 1 + 2&quot;)
+print(f())                                   -- 3
+local env = { x = 10 }
+local g = load(&quot;return x * 2&quot;, &quot;calc&quot;, &quot;t&quot;, env)
+print(g())                                   -- 20
+print(select(&quot;#&quot;, 1, nil, 3), select(-1, &quot;a&quot;, &quot;b&quot;, &quot;c&quot;))   -- 3  c</pre></div><h3>string</h3><div class="table-wrap"><table class="doc-table"><thead><tr><th>Function</th><th>Description</th></tr></thead><tbody><tr><td><code>string.len(s)</code>  <code>#s</code></td><td>Length.</td></tr><tr><td><code>string.sub(s, i [, j])</code></td><td>Substring, 1-based, negative indexes count from the end.</td></tr><tr><td><code>string.upper / lower / reverse(s)</code></td><td>Case conversion, reversal.</td></tr><tr><td><code>string.rep(s, n [, sep])</code></td><td>Repeats a string.</td></tr><tr><td><code>string.byte(s [, i [, j]])</code> / <code>string.char(...)</code></td><td>Character codes.</td></tr><tr><td><code>string.find(s, pattern [, init [, plain]])</code></td><td>Returns start, end and captures, or nil. <code>plain = true</code> disables patterns.</td></tr><tr><td><code>string.match(s, pattern [, init])</code></td><td>Returns the captures (or the whole match).</td></tr><tr><td><code>string.gmatch(s, pattern)</code></td><td>Iterator over all matches.</td></tr><tr><td><code>string.gsub(s, pattern, repl [, n])</code></td><td>Replace. <code>repl</code> is a string (<code>%1</code>, <code>%0</code>), a table or a function. Returns the new string and the count.</td></tr><tr><td><code>string.format(fmt, ...)</code></td><td>printf-style formatting, see §13.</td></tr><tr><td><code>string.split(s, sep)</code> <strong>new</strong></td><td>Table of pieces. Plain text separator, not a pattern. An empty separator splits into characters.</td></tr><tr><td><code>string.trim(s)</code> <strong>new</strong></td><td>Strips leading and trailing whitespace.</td></tr><tr><td><code>string.startswith / endswith / contains(s, text)</code> <strong>new</strong></td><td>Plain-text tests returning a boolean.</td></tr></tbody></table></div><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>print((&quot;Hello World&quot;):sub(1, 5))                 -- Hello
+print(Json:Encode((&quot;a,b,,c&quot;):split(&quot;,&quot;)))          -- [&quot;a&quot;,&quot;b&quot;,&quot;&quot;,&quot;c&quot;]
+print((&quot;  x  &quot;):trim() == &quot;x&quot;)                     -- true
+print((&quot;report.txt&quot;):endswith(&quot;.txt&quot;))            -- true
+print((&quot;hello&quot;):gsub(&quot;l&quot;, &quot;L&quot;))                   -- heLLo  2
+print((&quot;key=value&quot;):match(&quot;(%w+)=(%w+)&quot;))         -- key  value
+for word in (&quot;one two three&quot;):gmatch(&quot;%a+&quot;) do print(word) end
+print((&quot;abc&quot;):byte(1, -1))                        -- 97 98 99</pre></div><h3>table</h3><div class="table-wrap"><table class="doc-table"><thead><tr><th>Function</th><th>Description</th></tr></thead><tbody><tr><td><code>table.insert(t, [pos,] v)</code></td><td>Append, or insert at a position (1 to #t+1) shifting the rest up.</td></tr><tr><td><code>table.remove(t [, pos])</code></td><td>Removes and returns the element (default last), shifting down.</td></tr><tr><td><code>table.concat(t [, sep [, i [, j]]])</code></td><td>Joins strings and numbers. Errors on other types.</td></tr><tr><td><code>table.sort(t [, comp])</code></td><td>In-place sort. <code>comp(a, b)</code> must be a strict &quot;less than&quot;; returning true both ways raises &quot;invalid order function&quot;.</td></tr><tr><td><code>table.unpack(t)</code> / <code>table.pack(...)</code></td><td>Table to values / values to table.</td></tr><tr><td><code>table.move(a1, f, e, t [, a2])</code></td><td>Copies a range.</td></tr><tr><td><code>table.clear(t)</code> <strong>new</strong></td><td>Removes every entry and returns the table.</td></tr><tr><td><code>table.clone(t)</code> <strong>new</strong></td><td>Shallow copy including the metatable.</td></tr><tr><td><code>table.create(n [, value])</code> <strong>new</strong></td><td>Array of n slots pre-filled with <code>value</code> (empty when value is nil).</td></tr></tbody></table></div><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>local people = { { n = &quot;Bo&quot;, a = 30 }, { n = &quot;Al&quot;, a = 25 }, { n = &quot;Cy&quot;, a = 30 } }
+table.sort(people, function(x, y)
+  if x.a ~= y.a then return x.a &gt; y.a end    -- age descending
+  return x.n &lt; y.n                            -- then name
+end)
+for _, p in ipairs(people) do print(p.n, p.a) end
+local zeros = table.create(3, 0)               -- {0, 0, 0}</pre></div><h3>math</h3><div class="table-wrap"><table class="doc-table"><thead><tr><th>Function</th><th>Description</th></tr></thead><tbody><tr><td><code>abs ceil floor sqrt exp log log10 fmod modf</code></td><td>Standard numeric functions. <code>math.log(x, base)</code> accepts a base.</td></tr><tr><td><code>sin cos tan asin acos atan atan2 sinh cosh tanh deg rad</code></td><td>Trigonometry in radians.</td></tr><tr><td><code>max(...)</code> / <code>min(...)</code></td><td>Largest / smallest argument.</td></tr><tr><td><code>random()</code> / <code>random(n)</code> / <code>random(a, b)</code></td><td>Float in [0,1), integer in 1..n, integer in a..b. <code>randomseed(seed)</code> makes it repeatable.</td></tr><tr><td><code>tointeger(x)</code> / <code>type(x)</code> / <code>ult(a, b)</code></td><td>Integer helpers.</td></tr><tr><td><code>clamp(v, lo, hi)</code> <strong>new</strong></td><td>Limits <code>v</code> to a range. Errors if <code>lo &gt; hi</code>.</td></tr><tr><td><code>round(x)</code> <strong>new</strong></td><td>Rounds to the nearest integer.</td></tr><tr><td><code>sign(x)</code> <strong>new</strong></td><td>-1, 0 or 1.</td></tr><tr><td><code>hypot(x, y)</code> <strong>new</strong></td><td>Length of the hypotenuse.</td></tr><tr><td><code>isnan(x)</code> / <code>isfinite(x)</code> <strong>new</strong></td><td>Float checks.</td></tr><tr><td><code>pi</code>, <code>huge</code>, <code>maxinteger</code>, <code>mininteger</code></td><td>Constants. <code>maxinteger</code> is 2^53−1.</td></tr></tbody></table></div><h3>os</h3><div class="table-wrap"><table class="doc-table"><thead><tr><th>Function</th><th>Description</th></tr></thead><tbody><tr><td><code>os.time([table])</code></td><td>Epoch seconds, or from a table <code>{year, month, day, hour, min, sec}</code>.</td></tr><tr><td><code>os.date([format [, time]])</code></td><td>Formats a time. <strong>Always UTC.</strong> <code>&quot;*t&quot;</code> returns a table. A leading <code>!</code> is accepted.</td></tr><tr><td><code>os.clock()</code></td><td>Seconds since this script run started. Use it to time work.</td></tr><tr><td><code>os.difftime(a, b)</code></td><td><code>a - b</code> in seconds.</td></tr><tr><td><code>os.setlocale()</code></td><td>Returns <code>&quot;C&quot;</code>. Locale is always fixed.</td></tr><tr><td><code>os.getenv(name)</code></td><td>Always nil, environment variables are hidden.</td></tr></tbody></table></div><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>local t0 = os.clock()
+local now = os.time()
+print(os.date(&quot;%Y-%m-%d %H:%M:%S&quot;, now))          -- UTC
+local d = os.date(&quot;*t&quot;, now)
+print(d.year, d.month, d.day, d.hour, d.min, d.sec, d.wday, d.yday)
+print(os.time({ year = 2030, month = 1, day = 1, hour = 0 }) - now)   -- seconds until 2030
+print(string.format(&quot;took %.3f s&quot;, os.clock() - t0))
+print(App:Now())                                   -- epoch milliseconds from the host</pre></div></section>
+<section class="doc-section" id="patterns"><h2><span class="num">13</span> Patterns & formatting</h2><p class="doc-kicker">Lua patterns (not regular expressions) power `find`, `match`, `gmatch` and `gsub`. `string.format` and `os.date` have their own format codes.</p><h3>Pattern syntax</h3><div class="table-wrap"><table class="doc-table"><thead><tr><th>Item</th><th>Matches</th></tr></thead><tbody><tr><td><code>.</code></td><td>Any character.</td></tr><tr><td><code>%a  %d  %w  %s  %l  %u  %p  %c  %x</code></td><td>Letter, digit, alphanumeric, space, lower, upper, punctuation, control, hex digit.</td></tr><tr><td><code>%A  %D  %W  %S ...</code></td><td>The complement of each class.</td></tr><tr><td><code>[abc]  [a-z]  [^0-9]</code></td><td>Set, range, negated set.</td></tr><tr><td><code>*  +  -  ?</code></td><td>0 or more, 1 or more, 0 or more (shortest), optional.</td></tr><tr><td><code>^  $</code></td><td>Start / end of the string.</td></tr><tr><td><code>( )</code></td><td>Capture. <code>()</code> alone captures the position.</td></tr><tr><td><code>%1</code></td><td>Back-reference to capture 1 (in <code>gsub</code> replacements too).</td></tr><tr><td><code>%</code> + symbol</td><td>Escape: <code>%.</code> is a literal dot, <code>%%</code> is a percent sign.</td></tr></tbody></table></div><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>print((&quot;2026-11-29&quot;):match(&quot;^(%d+)-(%d+)-(%d+)$&quot;))      -- 2026  11  29
+print((&quot;  trim me  &quot;):match(&quot;^%s*(.-)%s*$&quot;))             -- trim me
+print((&quot;a.b.c&quot;):gsub(&quot;%.&quot;, &quot;/&quot;))                          -- a/b/c  2
+print((&quot;hello world&quot;):gsub(&quot;(%w+)&quot;, &quot;&lt;%1&gt;&quot;))              -- &lt;hello&gt; &lt;world&gt;  2
+print((&quot;price: 42 usd&quot;):find(&quot;%d+&quot;))                      -- 8  9
+print((&quot;x&quot;):rep(3, &quot;-&quot;))                                  -- x-x-x
+print((&quot;camelCaseText&quot;):gsub(&quot;%u&quot;, function(c) return &quot;_&quot; .. c:lower() end))</pre></div><div class="callout info"><svg viewBox="0 -960 960 960" fill="currentColor"><path d="M440-280h80v-240h-80v240Zm40-320q17 0 28.500-11.500T520-640q0-17-11.500-28.500T480-680q-17 0-28.500 11.500T440-640q0 17 11.500 28.500T480-600Zm0 520q-83 0-156-31.500T197-197q-54-54-85.500-127T80-480q0-83 31.500-156T197-763q54-54 127-85.500T480-880q83 0 156 31.500T763-763q54 54 85.500 127T880-480q0 83-31.500 156T763-197q-54 54-127 85.500T480-80Z"/></svg><div><div class="callout-title">Limits</div><div class="callout-body">Patterns are capped at 4,096 characters and subject strings at 1,000,000 characters for <code>find</code>/<code>match</code>/<code>gmatch</code>/<code>gsub</code>. <code>%b()</code> and <code>%f[set]</code> are not guaranteed; prefer simple patterns or split and test in code.</div></div></div><h3>string.format</h3><div class="table-wrap"><table class="doc-table"><thead><tr><th>Code</th><th>Meaning</th><th>Example</th></tr></thead><tbody><tr><td><code>%d %i</code></td><td>Integer</td><td><code>(&quot;%d&quot;):format(42)</code> gives <code>42</code></td></tr><tr><td><code>%5d  %-5d  %05d</code></td><td>Width, left-align, zero-pad</td><td><code>&quot;%05d&quot;</code> of 42 gives <code>00042</code></td></tr><tr><td><code>%f</code></td><td>Fixed decimals</td><td><code>&quot;%.2f&quot;</code> of 3.14159 gives <code>3.14</code></td></tr><tr><td><code>%e %g</code></td><td>Scientific / shortest</td><td><code>&quot;%g&quot;</code> of 0.5 gives <code>0.5</code></td></tr><tr><td><code>%x %X %o</code></td><td>Hex, octal</td><td><code>&quot;%x&quot;</code> of 255 gives <code>ff</code></td></tr><tr><td><code>%s</code></td><td>String (uses <code>__tostring</code>)</td><td><code>&quot;%-10s|&quot;</code></td></tr><tr><td><code>%c</code></td><td>Character code</td><td><code>&quot;%c&quot;</code> of 65 gives <code>A</code></td></tr><tr><td><code>%%</code></td><td>A literal percent sign</td><td></td></tr></tbody></table></div><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>print(string.format(&quot;%-8s %6.2f %3d%%&quot;, &quot;total&quot;, 12.5, 80))   -- total      12.50  80%
+print((&quot;%08.3f&quot;):format(3.14159))                              -- 0003.142
+print((&quot;%x&quot;):format(48879))                                    -- beef</pre></div><h3>os.date formats</h3><div class="table-wrap"><table class="doc-table"><thead><tr><th>Code</th><th>Output</th><th>Code</th><th>Output</th></tr></thead><tbody><tr><td><code>%Y</code></td><td>Year, 2026</td><td><code>%H</code></td><td>Hour 00-23</td></tr><tr><td><code>%y</code></td><td>Year, 26</td><td><code>%I %p</code></td><td>Hour 01-12, AM/PM</td></tr><tr><td><code>%m</code></td><td>Month 01-12</td><td><code>%M</code></td><td>Minute</td></tr><tr><td><code>%B %b</code></td><td>Month name / short</td><td><code>%S</code></td><td>Second</td></tr><tr><td><code>%d %e</code></td><td>Day 01-31 / space-padded</td><td><code>%A %a</code></td><td>Weekday name</td></tr><tr><td><code>%j</code></td><td>Day of year</td><td><code>%F</code></td><td><code>2026-11-29</code></td></tr><tr><td><code>%X</code></td><td><code>HH:MM:SS</code></td><td><code>%c</code></td><td>Full date and time</td></tr><tr><td><code>%Z %z</code></td><td><code>UTC</code> / <code>+0000</code></td><td><code>%%</code></td><td>Percent sign</td></tr></tbody></table></div></section>
+<section class="doc-section" id="hostapi"><h2><span class="num">14</span> Host API</h2><p class="doc-kicker">Namespaces provided by the app. Call them with a colon (<code>Net:Get(url)</code>) or a dot. Names are case-insensitive: <code>net</code> and <code>Net</code> are the same table. On I/O or network failure most methods return <code>false, message</code> or <code>nil, message</code> instead of throwing.</p><h3>CreateSnackbar</h3><div class="table-wrap"><table class="doc-table"><thead><tr><th>Method</th><th>Returns</th><th>Description</th></tr></thead><tbody><tr><td><code>Show(message, action?, duration?)</code></td><td>nothing</td><td>Shows a snackbar. Duration is <code>short</code>, <code>long</code> or <code>indefinite</code> (adds a dismiss button). If the app UI is not showing, the message is only logged.</td></tr></tbody></table></div><h3>Net</h3><div class="table-wrap"><table class="doc-table"><thead><tr><th>Method</th><th>Returns</th><th>Description</th></tr></thead><tbody><tr><td><code>Get(url, headers|timeout?, timeout?)</code></td><td>ok, body</td><td>HTTP(S) GET. Follows 5 redirects, 8 MB body cap, timeout 1–120 s (default 30 s). Body also streams to the script output. Scheme-less URLs get https://.</td></tr><tr><td><code>Curl(...)</code></td><td>ok, body</td><td>Same as Get.</td></tr><tr><td><code>Telnet(host, port?, timeout?)</code></td><td>ok, text</td><td>Plain TCP session (default port 23) with IAC negotiation stripped. Reads until the server closes or the script is cancelled.</td></tr><tr><td><code>Download(url, dest, sha256?)</code></td><td>ok, message</td><td>Streams to dest.part, hashes while writing, moves into place only if the hash matches. 256 MB max.</td></tr><tr><td><code>Fetch(url, dest, sha256)</code></td><td>ok, message</td><td>Like Download but the hash is <strong>mandatory</strong>; refuses without one.</td></tr><tr><td><code>Sha256(path)</code></td><td>hex | nil, err</td><td>SHA-256 of a sandboxed file.</td></tr><tr><td><code>Verify(path, sha256)</code></td><td>boolean</td><td>Compares the file hash to the given one.</td></tr></tbody></table></div><h3>Plugin</h3><div class="table-wrap"><table class="doc-table"><thead><tr><th>Method</th><th>Returns</th><th>Description</th></tr></thead><tbody><tr><td><code>List()</code></td><td>array</td><td>Tables {id, name, author, bundled, privileged}.</td></tr><tr><td><code>Get(id)</code></td><td>table | nil</td><td>One plugin info table.</td></tr><tr><td><code>IsInstalled(id)</code></td><td>boolean</td><td></td></tr><tr><td><code>Current()</code></td><td>string | nil</td><td>Id of the calling plugin (nil for the app).</td></tr><tr><td><code>Install(path)</code></td><td>true | false, err</td><td>Validates a .dpplugin in the data folder, then queues a user confirmation dialog.</td></tr><tr><td><code>Uninstall(id)</code></td><td>true | false, err</td><td>Queues a confirmation. Bundled plugins cannot be removed.</td></tr><tr><td><code>InstallNoConfirm / UninstallNoConfirm / Reload</code></td><td>ok, message</td><td><span class="chip block">privileged</span> No dialog.</td></tr></tbody></table></div><h3>Storage</h3><p>Backed by <code>data/storage.json</code>, rewritten on every write.</p><div class="table-wrap"><table class="doc-table"><thead><tr><th>Method</th><th>Returns</th><th>Description</th></tr></thead><tbody><tr><td><code>Get(key)</code></td><td>value</td><td>Persistent per-plugin key/value store.</td></tr><tr><td><code>Set(key, value)</code></td><td>true</td><td>Setting nil deletes. Values must be JSON-compatible.</td></tr><tr><td><code>Delete(key)</code></td><td>true</td><td></td></tr><tr><td><code>Keys()</code></td><td>array</td><td>Sorted key names.</td></tr></tbody></table></div><h3>ReadFile / WriteFile / DeleteFile</h3><div class="table-wrap"><table class="doc-table"><thead><tr><th>Method</th><th>Returns</th><th>Description</th></tr></thead><tbody><tr><td><code>ReadFile:Read(path)</code></td><td>string | nil, err</td><td></td></tr><tr><td><code>ReadFile:Lines(path)</code></td><td>array</td><td>Lines without trailing CR; final empty line dropped.</td></tr><tr><td><code>ReadFile:Exists / IsDirectory / List</code></td><td>boolean / boolean / array</td><td>List returns sorted names.</td></tr><tr><td><code>WriteFile:Write(path, text)</code></td><td>true</td><td>Creates parent directories.</td></tr><tr><td><code>WriteFile:Append(path, text)</code></td><td>true</td><td></td></tr><tr><td><code>WriteFile:CreateDirectory(path)</code></td><td>true</td><td></td></tr><tr><td><code>DeleteFile:Delete(path)</code></td><td>true | false, err</td><td>Files and empty directories.</td></tr><tr><td><code>DeleteFile:DeleteRecursive(path)</code></td><td>true | false, err</td><td></td></tr></tbody></table></div><h3>Commands</h3><div class="table-wrap"><table class="doc-table"><thead><tr><th>Method</th><th>Returns</th><th>Description</th></tr></thead><tbody><tr><td><code>List()</code></td><td>array</td><td>Built-ins plus plugin commands (both short and plugin:name forms).</td></tr><tr><td><code>Exists(name)</code></td><td>boolean</td><td></td></tr><tr><td><code>Run(name, ...)</code></td><td>ok, output</td><td>Runs a command. A plugin may only run commands from itself, built-ins, or plugins it declares in <code>requires=</code>.</td></tr></tbody></table></div><h3>App / Json / UserProfile</h3><div class="table-wrap"><table class="doc-table"><thead><tr><th>Method</th><th>Returns</th><th>Description</th></tr></thead><tbody><tr><td><code>App:Platform()</code></td><td>"android"</td><td></td></tr><tr><td><code>App:Language()</code></td><td>string</td><td>BCP-47 tag, for example es-MX.</td></tr><tr><td><code>App:Now()</code></td><td>number</td><td>Epoch milliseconds.</td></tr><tr><td><code>Json:Encode(v) / Decode(s)</code></td><td>string / value</td><td>Arrays are tables keyed 1..n; null becomes nil; nesting capped at 100.</td></tr><tr><td><code>UserProfile:readProfile()</code></td><td>table | nil, err</td><td>{email, display_name, profile_picture, profile_picture_frame, banner, is_verified} of the signed-in user.</td></tr><tr><td><code>UserProfile:readEmail / readDisplayName / readProfilePicture / readProfilePictureFrame / readBanner / readIsVerified / refresh</code></td><td>value</td><td>Single-field readers; refresh reloads the cache.</td></tr></tbody></table></div><h3>System</h3><p><span class="chip block">privileged</span> The whole namespace is restricted (see §11).</p><div class="table-wrap"><table class="doc-table"><thead><tr><th>Method</th><th>Returns</th><th>Description</th></tr></thead><tbody><tr><td><code>Reboot(reason?) / RebootRecovery / RebootBootloader / SoftReboot</code></td><td>true | false, err</td><td>Only succeed on the Soviet ROM (needs system permissions); elsewhere return false and a reason.</td></tr><tr><td><code>Shutoff / Shutdown / PowerOff</code></td><td>true</td><td>Power off without confirmation.</td></tr><tr><td><code>IsSovietRom()</code></td><td>boolean</td><td>True when <code>ro.soviet=1</code> and the fingerprint starts with <code>darkpurpleof/soviet</code>.</td></tr><tr><td><code>Info()</code></td><td>table</td><td>model, manufacturer, brand, device, fingerprint, android, sdk, soviet.</td></tr><tr><td><code>Property(name, default?)</code></td><td>string</td><td>Reads a system property.</td></tr><tr><td><code>Uptime() / Battery() / Vibrate(ms?)</code></td><td>ms / {level, charging} / true</td><td>Vibrate clamps to 1–5000 ms (default 200).</td></tr><tr><td><code>OpenSettings(page?)</code></td><td>true | false, err</td><td>wifi, bluetooth, display, sound, battery, apps, location, date, locale, storage, developer, about.</td></tr><tr><td><code>LaunchApp(package)</code></td><td>true | false, err</td><td></td></tr><tr><td><code>Shell(command)</code></td><td>ok, output</td><td>sh -c, 10 s timeout, output capped at 64 KB.</td></tr></tbody></table></div></section>
+<section class="doc-section" id="hostex"><h2><span class="num">15</span> Host API in practice</h2><p class="doc-kicker">Worked examples for the host namespaces. Combine them to build real features.</p><h3>Persistent settings with defaults</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>local DEFAULTS = { theme = &quot;dark&quot;, retries = 3, verbose = false }
+
+local function loadSettings()
+  local saved = Storage:Get(&quot;settings&quot;) or {}
+  for k, v in pairs(DEFAULTS) do
+    if saved[k] == nil then saved[k] = v end
+  end
+  return saved
+end
+
+local s = loadSettings()
+s.retries += 1
+Storage:Set(&quot;settings&quot;, s)
+print(Json:Encode(s))</pre></div><p><code>Storage</code> values are saved as JSON. Store tables, strings, numbers and booleans. Functions cannot be stored. Reading a missing key returns nil.</p><h3>Cache with expiry</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>local TTL_MS = 10 * 60 * 1000
+local function cached(key, fetch)
+  local entry = Storage:Get(key)
+  if entry and App:Now() - entry.at &lt; TTL_MS then return entry.value, true end
+  local value = fetch()
+  Storage:Set(key, { at = App:Now(), value = value })
+  return value, false
+end
+
+local text = cached(&quot;zen&quot;, function()
+  local ok, body = Net:Get(&quot;https://api.github.com/zen&quot;)
+  return ok and body or &quot;offline&quot;
+end)</pre></div><h3>Download with integrity check</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>local url  = &quot;https://example.com/data.bin&quot;
+local sha  = &quot;0123abcd...&quot;                       -- the published SHA-256
+local ok, msg = Net:Fetch(url, &quot;downloads/data.bin&quot;, sha)
+print(ok, msg)                                    -- true  verified and saved: downloads/data.bin
+
+-- later:
+print(Net:Verify(&quot;downloads/data.bin&quot;, sha))     -- true / false
+print(Net:Sha256(&quot;downloads/data.bin&quot;))          -- hex string</pre></div><p><code>Net:Fetch</code> refuses to run without a hash. <code>Net:Download</code> accepts an optional hash. Both write to <code>&lt;dest&gt;.part</code> first and only move the file into place if the hash matches, so a failed download never leaves a half-written file.</p><h3>Retry a flaky request</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>local function getWithRetry(url, tries)
+  local lastErr
+  for attempt = 1, tries do
+    local ok, body = Net:Get(url, 5000)
+    if ok then return body end
+    lastErr = body
+    warn(&quot;attempt &quot; .. attempt .. &quot; failed: &quot; .. tostring(lastErr))
+  end
+  return nil, lastErr
+end</pre></div><h3>Custom headers</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>local ok, body = Net:Get(&quot;https://api.example.com/me&quot;, {
+  [&quot;Authorization&quot;] = &quot;Bearer &quot; .. token,
+  [&quot;Accept&quot;] = &quot;application/json&quot;,
+}, 10000)</pre></div><p>The second argument may be a table of headers (then the third is the timeout in ms) or just the timeout number. Timeouts are clamped to 1,000–120,000 ms.</p><h3>Files and folders</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>WriteFile:CreateDirectory(&quot;exports&quot;)
+WriteFile:Write(&quot;exports/hello.txt&quot;, &quot;hi\n&quot;)
+WriteFile:Append(&quot;exports/hello.txt&quot;, &quot;again\n&quot;)
+for _, name in ipairs(ReadFile:List(&quot;exports&quot;)) do
+  local full = &quot;exports/&quot; .. name
+  print(name, ReadFile:IsDirectory(full) and &quot;dir&quot; or #ReadFile:Read(full) .. &quot; bytes&quot;)
+end
+DeleteFile:Delete(&quot;exports/hello.txt&quot;)
+DeleteFile:DeleteRecursive(&quot;exports&quot;)</pre></div><h3>Managing plugins</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>print(Plugin:Current())                  -- id of the plugin running this script
+for _, p in ipairs(Plugin:List()) do
+  print(p.id, p.name, p.author, p.bundled)
+end
+if not Plugin:IsInstalled(&quot;lua&quot;) then print(&quot;lua plugin missing&quot;) end
+
+-- Ask the user to install a package they downloaded into your data folder:
+local ok, err = Plugin:Install(&quot;downloads/theme.dpplugin&quot;)   -- shows a confirmation dialog
+print(ok, err)</pre></div><h3>User profile</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>local p, err = UserProfile:readProfile()
+if not p then print(&quot;not signed in: &quot; .. tostring(err)) return end
+print(p.display_name, p.email, p.is_verified and &quot;verified&quot; or &quot;&quot;)</pre></div><h3>Snackbars</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>CreateSnackbar:Show(&quot;Saved&quot;)                               -- short
+CreateSnackbar:Show(&quot;Update available&quot;, &quot;OPEN&quot;, &quot;long&quot;)   -- with an action label
+CreateSnackbar:Show(&quot;Working...&quot;, nil, &quot;indefinite&quot;)      -- stays until dismissed</pre></div></section>
+<section class="doc-section" id="firebase"><h2><span class="num">17</span> Firebase</h2><p class="doc-kicker">Connect your plugin to Firebase for user accounts and data storage.</p><h3>Initialize Firebase</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>if not firebase then error(&quot;firebase not available&quot;, 0) end
+
+if not firebase.apps.length then
+  firebase.initializeApp({
+    apiKey = &quot;...&quot;,
+    authDomain = &quot;...&quot;,
+    projectId = &quot;...&quot;,
+    storageBucket = &quot;...&quot;,
+    messagingSenderId = &quot;...&quot;,
+    appId = &quot;...&quot;,
+  })
+end
+
+local auth = firebase.auth()
+local db = firebase.firestore()
+window.DF_DOCS_FIREBASE = { auth, db }</pre></div><h3>Authentication</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>local function onAuthStateChanged(callback)
+  firebase.auth().onAuthStateChanged(function(user)
+    if not user then
+      callback(nil)
+      return
+    end
+
+    local profileData = nil
+    local snap = db.collection(&quot;user_data&quot;):doc(user.email):get()
+    if snap.exists then profileData = snap.data() or nil end
+
+    callback({ user = user, profile = profileData })
+  end)
+end
+
+onAuthStateChanged(function(data)
+  if not data then
+    print(&quot;not logged in&quot;)
+  else
+    print(&quot;logged in as &quot; .. data.user.email)
+  end
+end)</pre></div><h3>Firestore</h3><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>local function setUserData(email, data)
+  db.collection(&quot;user_data&quot;):doc(email):set(data)
+end
+
+local function getUserData(email)
+  local snap = db.collection(&quot;user_data&quot;):doc(email):get()
+  return snap.exists and snap.data() or nil
+end
+
+setUserData(&quot;user@example.com&quot;, { name = &quot;John Doe&quot;, age = 30 })
+local data = getUserData(&quot;user@example.com&quot;)
+print(data.name, data.age)</pre></div></section>
+<section class="doc-section" id="console"><h2><span class="num">18</span> Console & editor</h2><p class="doc-kicker">The DFLua console is a full-screen terminal and Lua editor for advanced users. It is gated behind an acknowledgement screen (typed phrase plus countdown) that is remembered until re-locked from the menu.</p><h3>One input, two modes</h3>
+<p>A line starting with <code>/</code> is a command. So is a line whose first word is a known command, unless it continues like Lua (<code>name = 1</code>, <code>name(...)</code>, <code>name.x</code>, <code>name:x</code>). Everything else is Lua.</p>
+<h3>Built-in commands</h3><div class="table-wrap"><table class="doc-table"><thead><tr><th>Command</th><th>Description</th></tr></thead><tbody><tr><td><code>help [command]</code></td><td>Lists all commands, or details for one. Works without the lua plugin.</td></tr><tr><td><code>clear</code></td><td>Clears the console (a form feed or ESC[2J in output clears too).</td></tr><tr><td><code>login</code></td><td>Shows the previous session login, macOS style.</td></tr><tr><td><code>plugin list [enabled|available] [true]</code></td><td>Lists plugins; trailing true is verbose and shows paths.</td></tr><tr><td><code>plugin enable|disable|uninstall &lt;id&gt;</code></td><td>Enable opens a confirmation; disable and uninstall are refused for bundled plugins.</td></tr><tr><td><code>plugin install &lt;id&gt; [email]</code></td><td>Downloads from the shop for the signed-in (or given) account and installs.</td></tr><tr><td><code>exit</code></td><td>Saves and exits.</td></tr></tbody></table></div><p>A plugin command with the same name replaces any built-in except that plugin commands are never shown twice in help.</p><h3>Safety guard</h3><p>On by default each session. Input matching a risky pattern is held behind a yellow confirmation card: <code>os.</code> / <code>io.</code> access, <code>load</code> / <code>require</code>, <code>debug.</code>, <code>_G</code> / <code>setmetatable</code> / <code>rawset</code>, <code>while true</code>, destructive words (uninstall, delete, wipe, reset, format...), <code>System:Reboot*</code> / <code>Shutdown</code> and <code>System:Shell</code>. Turning the guard off needs a confirm dialog and is never persisted.</p><h3>Clickable output</h3><p>Print these markers and the console renders tappable text. Escape <code>|</code>, <code>}</code> and <code>\</code> with a backslash; label and hover are optional.</p><div class="table-wrap"><table class="doc-table"><thead><tr><th>Markup</th><th>Tap action</th></tr></thead><tbody><tr><td><code>{{copy:payload|label|hover}}</code></td><td>Copies payload.</td></tr><tr><td><code>{{suggest:payload|label|hover}}</code></td><td>Puts payload in the input box.</td></tr><tr><td><code>{{run:payload|label|hover}}</code></td><td>Puts it in the input and runs it (guard still applies).</td></tr><tr><td><code>{{url:https://…|label|hover}}</code></td><td>Opens an http(s) link.</td></tr><tr><td><code>{{tip:label|hover}}</code></td><td>Plain text with a tooltip.</td></tr><tr><td><code>[plugin-id]</code></td><td>Any installed plugin id in output becomes a tappable name/description card.</td></tr></tbody></table></div><p>The editor has a line gutter, Lua syntax colors, auto-indent, completions (keywords, snippets, globals, library members, your identifiers), a symbol bar and diagnostics. It autosaves, and Run uses chunk name <code>editor</code>.</p></section>
+<section class="doc-section" id="editor"><h2><span class="num">19</span> Using the editor</h2><p class="doc-kicker">The console has two tabs: **Terminal** for one-line commands and Lua, and **Editor** for longer scripts. This is how to get the most out of both.</p><h3>First open</h3><p>The console is for advanced users. The first time, you must acknowledge a warning by typing a phrase and waiting out a countdown. That choice is remembered until you lock the console again from the overflow menu. Opening the Terminal shows a &quot;Last login&quot; line from your previous session, like a shell.</p><h3>Terminal tab</h3><ul><li><strong>One box for everything.</strong> <code>/help</code> or <code>help</code> runs a command; <code>print(1+1)</code> runs Lua. A line is treated as a command when it starts with <code>/</code>, or when its first word is a known command and the rest does not look like Lua.</li><li><strong>Suggestions.</strong> Type two or more letters (or <code>/</code>) and a panel lists matching commands with their descriptions. After the command name it shows the next argument and its choices, built from your <code>-- usage:</code> line.</li><li><strong>Reuse.</strong> Tap any earlier entry to put its input back in the box.</li><li><strong>Output you can tap.</strong> Plugin ids in square brackets such as <code>[fruitbox]</code> become links that show the plugin name and description. Your own <code>{{copy:}}</code>, <code>{{run:}}</code>, <code>{{suggest:}}</code>, <code>{{url:}}</code> and <code>{{tip:}}</code> markup works too.</li><li><strong>Clearing.</strong> <code>/clear</code> empties the screen. A script can do it too with <code>print(&quot;\f&quot;)</code>.</li></ul><h3>Editor tab</h3><ul><li><strong>Line numbers</strong> stay aligned even when a long line wraps.</li><li><strong>Syntax colors</strong> for keywords, strings, numbers, comments and built-in names. With Material You enabled the colors follow your wallpaper; otherwise pick a fixed theme in the editor settings sheet.</li><li><strong>Auto-indent</strong> continues the indentation of the previous line and indents after <code>then</code>, <code>do</code>, <code>function</code> and friends.</li><li><strong>Completions</strong> appear as you type: keywords, snippets, globals, library members (after <code>string.</code> or <code>Net:</code>) and identifiers from your own script.</li><li><strong>Symbol bar</strong> above the keyboard has Tab, brackets, quotes and operators, so you do not have to hunt for them on a phone keyboard.</li><li><strong>Diagnostics</strong> underline problems in the code while you write.</li><li><strong>Autosave.</strong> Your script is stored on the device as you type, so it survives closing the console.</li><li><strong>Run / Stop.</strong> Run executes the script and shows its output. Stop cancels a long-running script. Runs have the same step limit as plugin scripts.</li></ul><div class="callout note"><svg viewBox="0 -960 960 960" fill="currentColor"><path d="M440-280h80v-240h-80v240Zm40-320q17 0 28.500-11.500T520-640q0-17-11.500-28.500T480-680q-17 0-28.500 11.500T440-640q0 17 11.500 28.500T480-600Zm0 520q-83 0-156-31.500T197-197q-54-54-85.500-127T80-480q0-83 31.500-156T197-763q54-54 127-85.500T480-880q83 0 156 31.500T763-763q54 54 85.500 127T880-480q0 83-31.500 156T763-197q-54 54-127 85.500T480-80Z"/></svg><div><div class="callout-title">The editor can call System</div><div class="callout-body">Scripts run from the Editor tab are allowed to use the normally privileged <code>System</code> namespace (reboot, battery, shell) so you can try it out. The same code inside a plugin fails with &quot;is a privileged method&quot;.</div></div></div><h3>Safety guard</h3><p>The guard is <strong>on every session by default</strong>. Before running input that looks risky it shows a yellow card with what it found and asks you to confirm. Turning the guard off needs a confirmation dialog and is never saved.</p><div class="table-wrap"><table class="doc-table"><thead><tr><th>Trigger</th><th>Why</th></tr></thead><tbody><tr><td><code>os.</code> or <code>io.</code> access</td><td>File system or process access.</td></tr><tr><td><code>load</code>, <code>loadstring</code>, <code>dofile</code>, <code>require</code></td><td>Running dynamically built code.</td></tr><tr><td><code>debug.</code></td><td>Low-level inspection.</td></tr><tr><td><code>_G</code>, <code>_ENV</code>, <code>setmetatable</code>, <code>rawset</code>, <code>setfenv</code></td><td>Changing global behavior.</td></tr><tr><td><code>while true</code> or <code>repeat ... until false</code></td><td>Possible infinite loop.</td></tr><tr><td>uninstall, remove, delete, wipe, reset, format</td><td>Destructive words, even inside command lines.</td></tr><tr><td><code>System:Reboot*</code>, <code>Shutdown</code>, <code>PowerOff</code></td><td>Power control.</td></tr><tr><td><code>System:Shell</code></td><td>Arbitrary shell commands.</td></tr></tbody></table></div><h3>Debugging workflow</h3><ol class="steps"><li>Add <code>print(...)</code> or <code>warn(...)</code> calls. Print tables with <code>Json:Encode(t)</code>.</li><li>Wrap suspicious parts in <code>pcall</code> and print the error value.</li><li>Use <code>os.clock()</code> before and after to find slow parts.</li><li>Reduce the problem to a few lines in the Editor tab and fix it there.</li><li>Move the working code back into <code>clicommands/</code> and re-run.</li></ol><div class="code-block"><div class="code-block-head"><span class="code-block-lang">lua</span><button class="copy-btn" type="button">Copy</button></div><pre>local function dump(v, indent)
+  indent = indent or &quot;&quot;
+  if type(v) ~= &quot;table&quot; then return tostring(v) end
+  local out = {}
+  for k, x in pairs(v) do
+    out[#out + 1] = indent .. &quot;  &quot; .. tostring(k) .. &quot; = &quot; .. dump(x, indent .. &quot;  &quot;)
+  end
+  return &quot;{\n&quot; .. table.concat(out, &quot;\n&quot;) .. &quot;\n&quot; .. indent .. &quot;}&quot;
+end
+print(dump({ a = 1, b = { c = 2 } }))</pre></div></section>
+<section class="doc-section" id="packaging"><h2><span class="num">19</span> Packaging your scripts</h2><p class="doc-kicker">How scripts ship inside a plugin and how they are found.</p><ul><li>Scripts live in the plugin package (<code>.dpplugin</code>, a zip). Put <code>init.lua</code>, <code>luadefs.lua</code> and <code>clicommands/</code> next to your <code>manifest.ini</code>.</li>
+<li>Plugin ids may use letters, digits, <code>_</code>, <code>.</code> and <code>-</code>, up to 64 characters.</li>
+<li><code>manifest-&lt;lang&gt;.ini</code> overrides <code>manifest.ini</code> for the device language, and <code>icon-&lt;lang&gt;.png</code> overrides <code>icon.png</code>.</li>
+<li><code>requires=</code> declares dependencies. A plugin may run another plugin's command with <code>Commands:Run</code> only if that plugin is listed there (or the command is a built-in).</li>
+<li>Bundled plugins win over installed ones with the same id and cannot be uninstalled.</li>
+<li>A disabled plugin does not run scripts. Enable it with <code>/plugin enable &lt;id&gt;</code>.</li></ul>
+<h3>Testing workflow</h3>
+<ol class="steps"><li><strong>Write</strong> the script in the console <em>Editor</em> tab and press Run.</li>
+<li><strong>Move it</strong> to <code>clicommands/&lt;name&gt;.lua</code> once it works, with a <code>-- description:</code> header.</li>
+<li><strong>Package</strong> the plugin and install it, then run <code>/help &lt;name&gt;</code> to confirm the command shows up.</li></ol></section>
+<section class="doc-section" id="troubleshooting"><h2><span class="num">20</span> Troubleshooting</h2><p class="doc-kicker">Symptoms, causes and fixes for the problems plugin authors hit most.</p><div class="table-wrap"><table class="doc-table"><thead><tr><th>Message or symptom</th><th>Cause</th><th>Fix</th></tr></thead><tbody><tr><td>&quot;the &#x27;lua&#x27; plugin is not installed or not enabled&quot;</td><td>Plugin scripts need the plugin with id <code>lua</code>.</td><td>Install and enable it. If it is installed but disabled, DFLua opens the enable dialog and the call fails once; run it again after enabling.</td></tr><tr><td>&quot;unknown command &#x27;x&#x27;&quot;</td><td>No <code>clicommands/x.lua</code> was found, or the plugin is disabled.</td><td>Check the file name (it is case-sensitive), enable the plugin, run <code>/plugin list</code>.</td></tr><tr><td>Command exists but does nothing</td><td>The script prints nothing and returns nothing.</td><td><code>print</code> the result or <code>return</code> it.</td></tr><tr><td>&quot;&#x27;System:...&#x27; is a privileged method and this plugin is not privileged&quot;</td><td>Normal plugins cannot call <code>System</code> or the <code>*NoConfirm</code> methods.</td><td>Use the confirmed forms (<code>Plugin:Install</code>, <code>Plugin:Uninstall</code>) or ask the user to run the code in the Editor tab.</td></tr><tr><td>&quot;path escapes the plugin data folder&quot;</td><td>A file path contained <code>..</code>.</td><td>Use paths relative to your data folder, such as <code>logs/a.txt</code>.</td></tr><tr><td>&quot;script exceeded the step limit&quot;</td><td>A loop ran too long.</td><td>Add a break condition, process less per run, or split the work across several commands.</td></tr><tr><td>&quot;stack overflow&quot;</td><td>More than 150 nested calls (infinite recursion).</td><td>Add a base case or turn the recursion into a loop.</td></tr><tr><td>&quot;attempt to call a nil value&quot;</td><td>A function name is misspelled, or an extension namespace is missing.</td><td>Check capitalization (<code>Json</code>, <code>Storage</code>) and that the plugin providing the namespace is enabled.</td></tr><tr><td>&quot;attempt to index a nil value&quot;</td><td>A variable is nil, often a missing JSON field or <code>args[1]</code>.</td><td>Test with <code>if x then</code> or provide a default with <code>or</code>.</td></tr><tr><td>&quot;attempt to compare number with nil&quot;</td><td>A value from <code>args</code> or storage is missing.</td><td>Use <code>tonumber(args[1]) or default</code>.</td></tr><tr><td>&quot;attempt to perform arithmetic on a string value&quot;</td><td>Arguments in <code>args</code> are always strings.</td><td>Convert with <code>tonumber</code>.</td></tr><tr><td>&quot;bad argument #1 to &#x27;insert&#x27;&quot;</td><td>A function got the wrong type.</td><td>Check the signature in the Standard library chapter.</td></tr><tr><td>&quot;invalid order function for sorting&quot;</td><td>The sort comparator returned true both ways or is inconsistent.</td><td>Use <code>&lt;</code> or <code>&gt;</code>, never <code>&lt;=</code> or <code>&gt;=</code>.</td></tr><tr><td>&quot;invalid escape sequence&quot;</td><td>An unknown backslash sequence in a string.</td><td>Double the backslash (<code>&quot;\\d&quot;</code>) or use <code>[[ ... ]]</code>.</td></tr><tr><td>luadefs methods are ignored</td><td>The name already exists in that namespace.</td><td>Pick a unique name. Existing members always win.</td></tr><tr><td>Snackbar never appears</td><td>The app screen was not showing.</td><td>The message was written to the console log instead.</td></tr><tr><td>Net returns <code>false, &quot;HTTP 403&quot;</code></td><td>The server rejected the request.</td><td>Pass headers (for example an <code>Authorization</code> token) and check the URL.</td></tr><tr><td>Edits do not show up</td><td>The command list is cached.</td><td>Reinstall or toggle the plugin; the list refreshes when plugins change.</td></tr><tr><td>Command name clashes with another plugin</td><td>Short names go to the first plugin that registered them.</td><td>Run it as <code>plugin-id:name</code>.</td></tr></tbody></table></div><h3>FAQ</h3><div class="faq"><details><summary>Can a command run for a long time?</summary><div class="faq-body">Only up to the step limit (20,000,000 evaluated steps). There is no sleep or timer, so design commands to do a bounded amount of work and finish.</div></details><details><summary>Can I keep state between runs?</summary><div class="faq-body">Yes, with <code>Storage</code> (key/value) or files in your data folder. Globals do not persist: every run starts from a fresh environment.</div></details><details><summary>Do global variables leak between plugins?</summary><div class="faq-body">No. Each run has its own globals table.</div></details><details><summary>How do I call code from another file in my plugin?</summary><div class="faq-body">There is no <code>require</code>. Put shared functions in <code>luadefs.lua</code> and call them as a namespace, or use <code>load</code> on text you read with <code>ReadFile</code>.</div></details><details><summary>Can I use coroutines or timers?</summary><div class="faq-body">No. DFLua has neither. Use loops and finish quickly.</div></details><details><summary>Does it handle Unicode?</summary><div class="faq-body">Strings are Unicode text. <code>#s</code> and <code>string.sub</code> count characters, so they behave sensibly for most scripts and emoji-free text.</div></details><details><summary>Why does <code>os.date</code> show a different hour than my clock?</summary><div class="faq-body"><code>os.date</code> always uses UTC. Add your offset yourself if you need local time.</div></details><details><summary>How do I show colors in output?</summary><div class="faq-body">Plain ANSI color codes are not interpreted, apart from the clear-screen sequences. Use the clickable markup for emphasis.</div></details></div></section>
+<section class="doc-section" id="practices"><h2><span class="num">21</span> Best practices</h2><p class="doc-kicker">Habits that keep your commands fast, safe and pleasant to use.</p><h3>Design</h3><ul><li><strong>One job per command.</strong> Use sub-commands (<code>todo add</code>, <code>todo list</code>) for related actions instead of many files.</li><li><strong>Write <code>description</code> and <code>usage</code>.</strong> They power <code>/help</code> and autocomplete. Add <code>description_&lt;lang&gt;</code> for your users&#x27; languages.</li><li><strong>Validate early.</strong> Convert <code>args</code> with <code>tonumber</code>, check for nil, and fail with <code>error(&quot;usage: ...&quot;, 0)</code> before doing any work.</li><li><strong>Be quiet on success.</strong> Print what the user needs, not progress noise. Use <code>warn</code> for problems.</li><li><strong>Return values</strong> are appended as the final line, handy for single results.</li></ul><h3>Safety</h3><ul><li><strong>Never trust remote text.</strong> Wrap <code>Json:Decode</code> in <code>pcall</code> and check types before indexing.</li><li><strong>Always verify downloads</strong> with <code>Net:Fetch</code> and a published SHA-256.</li><li><strong>Stay in your data folder.</strong> Do not try to build paths with <code>..</code>; they are rejected.</li><li><strong>Do not store secrets in plain text.</strong> <code>Storage</code> and files in <code>data/</code> are readable on a rooted device.</li><li><strong>Ask before destructive actions.</strong> Use <code>Plugin:Uninstall</code> (which shows a dialog) instead of silently removing things.</li></ul><h3>Performance</h3><ul><li>Build large strings with <code>table.insert</code> then one <code>table.concat</code>, not repeated <code>..</code> in a loop.</li><li>Cache values you read from <code>Storage</code> in a local; each <code>Storage</code> call reads and parses the JSON file.</li><li>Prefer <code>Storage:Set</code> once with a whole table over many small sets.</li><li>Avoid deep recursion (limit 150) and unbounded loops.</li></ul><h3>Compatibility</h3><ul><li>Feature-test extension namespaces (<code>if Util and Util.Pad then</code>) so your plugin degrades gracefully.</li><li>Do not depend on the iteration order of <code>pairs</code>.</li><li>Remember <code>os.date</code> is UTC and numbers are doubles (exact integers up to 2^53−1).</li></ul><h3>Limits at a glance</h3><div class="table-wrap"><table class="doc-table"><thead><tr><th>Limit</th><th>Value</th></tr></thead><tbody><tr><td>Script length</td><td>20,000,000 evaluated steps per run, then it is stopped.</td></tr><tr><td>Call depth</td><td>150 nested calls.</td></tr><tr><td>HTTP body / file download</td><td>8 MB / 256 MB.</td></tr><tr><td>Network timeout</td><td>1–120 seconds (default 30).</td></tr><tr><td><code>System:Shell</code></td><td>10 s timeout, 64 KB of output.</td></tr><tr><td><code>System:Vibrate</code></td><td>1–5000 ms.</td></tr><tr><td>Strings</td><td>About 10 MB.</td></tr><tr><td>Patterns</td><td>4,096 characters; subject 1,000,000 characters.</td></tr><tr><td>JSON nesting</td><td>100 levels.</td></tr><tr><td>Console log</td><td>Last 500 lines.</td></tr><tr><td>Numbers</td><td>Exact integers to ±(2^53−1).</td></tr></tbody></table></div></section>
+
+<div class="doc-footer"><span>DFLUA · PLUGIN SCRIPTING</span><a href="#overview">Back to top ↑</a></div>
+</div></main>
+<script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore-compat.js"></script>
+<script src="/firebase-config.js"></script>
+<script src="/docs/docs-topbar.js"></script>
+
+<script>
+document.querySelectorAll('.copy-btn').forEach(function(b){b.addEventListener('click',function(){var t=b.closest('.code-block').querySelector('pre').innerText;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){});b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1200);});});
+</script>
+<script>
+(function () {
+  document.querySelectorAll('section.doc-section').forEach(function (s) {
+    var h = s.querySelector('h2');
+    if (!h || !s.id) return;
+    var a = document.createElement('a');
+    a.className = 'anchor'; a.href = '#' + s.id; a.textContent = '#'; a.setAttribute('aria-label', 'Link to this section');
+    h.appendChild(a);
+  });
+
+  var searchInput = document.querySelector('.side-search input');
+  function liveFilter(q) {
+    q = q.trim().toLowerCase();
+    document.querySelectorAll('.side-col .nav-group').forEach(function (g) {
+      var any = false;
+      g.querySelectorAll('a').forEach(function (a) {
+        var show = !q || a.textContent.toLowerCase().indexOf(q) !== -1;
+        a.style.display = show ? 'block' : 'none';
+        if (show) any = true;
+      });
+      g.style.display = any ? '' : 'none';
+    });
+  }
+  if (searchInput) {
+    searchInput.addEventListener('input', function (e) { liveFilter(e.target.value); });
+    document.addEventListener('keydown', function (e) {
+      var tag = (document.activeElement && document.activeElement.tagName) || '';
+      if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA') { e.preventDefault(); searchInput.focus(); }
+      if (e.key === 'Escape' && document.activeElement === searchInput) { searchInput.value = ''; liveFilter(''); searchInput.blur(); }
+    });
+  }
+
+  var bar = document.getElementById('progress'), toTop = document.getElementById('backTop');
+  function scroller() {
+    var b = document.body, d = document.documentElement;
+    return (b.scrollHeight > b.clientHeight + 1 && b.scrollTop > 0) || (b.scrollHeight - b.clientHeight > d.scrollHeight - d.clientHeight) ? b : d;
+  }
+  function update() {
+    var s = scroller(), max = s.scrollHeight - s.clientHeight;
+    var y = Math.max(s.scrollTop, window.scrollY || 0);
+    if (bar) bar.style.width = (max > 0 ? Math.min(100, (y / max) * 100) : 0) + '%';
+    if (toTop) toTop.classList.toggle('show', y > 600);
+  }
+  document.addEventListener('scroll', update, true);
+  window.addEventListener('resize', update);
+  if (toTop) toTop.addEventListener('click', function () {
+    var s = scroller();
+    (s === document.documentElement ? window : s).scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  update();
+})();
+</script>
+<script>
+(function () {
+  if (!window.firebase || !window.DP_FIREBASE_CONFIG) return;
+
+  if (!firebase.apps.length) firebase.initializeApp(window.DP_FIREBASE_CONFIG);
+
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+  window.DF_DOCS_FIREBASE = { auth, db };
+
+  const topbar = document.getElementById('docsTopbar');
+
+  auth.onAuthStateChanged(async (user) => {
+    if (!topbar) return;
+
+    if (!user) {
+      topbar.setUser(null, null);
+      return;
+    }
+
+    let profileData = null;
+    try {
+      const snap = await db.collection('user_data').doc(user.email).get();
+      if (snap.exists) profileData = snap.data() || null;
+    } catch (err) {
+      console.warn('DFLua docs profile lookup failed:', err);
+    }
+
+    topbar.setUser(user, profileData);
+  });
+})();
+</script>
+</body></html>

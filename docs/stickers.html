@@ -7,42 +7,45 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { box-sizing: border-box; }
+  *, *::before, *::after { box-sizing: border-box; border-radius: 0 !important; }
   html, body { height: 100%; width: 100%; overflow-x: hidden; }
   img { max-width: 100%; display: block; }
 
   :root{
-    --bg: #171717;
-    --panel: #1b1b1b;
-    --card: #1f1f1f;
-    --card-2: #232323;
-    --muted: #a8a8a8;
-    --text: #eaeaea;
-    --accent: #6b21a8;
-    --accent-strong: #5b21b6;
-    --border: rgba(255,255,255,0.05);
-    --border-strong: rgba(255,255,255,0.08);
-    --soft: rgba(255,255,255,0.03);
-    --redeem: #2196f3;
-    --redeem-strong: #1c86dd;
+    --bg: #121315;
+    --panel: #161719;
+    --card: #1a1b1e;
+    --card-2: #1a1b1e;
+    --muted: #9a9ea6;
+    --text: #e4e6ea;
+    --accent: #8f86b8;
+    --accent-strong: #3b3558;
+    --border: #2a2c31;
+    --border-strong: #3a3d44;
+    --soft: #1e1f23;
+    --redeem: #5b8db8;
+    --redeem-strong: #4a7aa3;
     --moderation: #564059;
-    --watchdog: #8b3a3a;
-    --community: #345cfb;
-    --community-hover: #4b7bf5;
-    --radius: 16px;
+    --watchdog: #a04848;
+    --community: #7aa2d6;
+    --community-hover: #9bbbe6;
+    --radius: 0;
     --mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
   }
 
   body.light {
-    --bg: #f6f8fb;
-    --panel: #ffffff;
+    --bg: #ffffff;
+    --panel: #f6f6f7;
     --card: #ffffff;
-    --card-2: #f8fafc;
-    --muted: #475569;
-    --text: #0f172a;
-    --border: rgba(0,0,0,0.06);
-    --border-strong: rgba(0,0,0,0.09);
-    --soft: rgba(0,0,0,0.025);
+    --card-2: #f6f6f7;
+    --muted: #55595f;
+    --text: #15171a;
+    --accent: #3d3566;
+    --accent-strong: #3d3566;
+    --border: #d4d6da;
+    --border-strong: #b4b8be;
+    --soft: #f0f0f2;
+    --community: #1f4f8f;
   }
 
   body {
@@ -51,7 +54,7 @@
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
-    transition: background .25s ease, color .25s ease;
+    -webkit-font-smoothing: antialiased;
   }
 
   a { color: inherit; }
@@ -60,112 +63,208 @@
   /* ---------- Layout ---------- */
   main.container {
     max-width: 1320px; width: 100%; margin: 0 auto; padding: 0 20px;
-    display: grid; grid-template-columns: 250px minmax(0,1fr) 220px;
+    display: grid; grid-template-columns: 250px minmax(0,1fr) 210px;
     gap: 0; align-items: start;
+    border-left: 1px solid var(--border); border-right: 1px solid var(--border);
   }
   @media (max-width: 1180px) { main.container { grid-template-columns: 230px minmax(0,1fr); } .toc-col { display: none; } }
-  @media (max-width: 860px) { main.container { grid-template-columns: 1fr; padding: 0; } .side-col { display: none; } }
+  @media (max-width: 860px) { main.container { grid-template-columns: 1fr; padding: 0; border: none; } .side-col { display: none; } }
 
   /* ---------- Left sidebar ---------- */
-  .side-col { position: sticky; top: 60px; align-self: start; height: calc(100vh - 60px); overflow-y: auto; padding: 22px 16px 40px 0; border-right: 1px solid var(--border); }
-  .side-col::-webkit-scrollbar { width: 5px; }
-  .side-col::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 999px; }
-  .side-search { display: flex; align-items: center; gap: 8px; background: var(--soft); border: 1px solid var(--border-strong); border-radius: 10px; padding: 8px 10px; margin-bottom: 18px; }
+  .side-col { position: sticky; top: 60px; align-self: start; height: calc(100vh - 60px); overflow-y: auto; padding: 20px 16px 40px 0; border-right: 1px solid var(--border); background: var(--bg); }
+  .side-col::-webkit-scrollbar { width: 6px; }
+  .side-col::-webkit-scrollbar-thumb { background: var(--border-strong); }
+  .side-search { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border-strong); padding: 7px 10px; margin-bottom: 22px; }
   .side-search svg { width: 14px; height: 14px; color: var(--muted); flex-shrink: 0; }
   .side-search input { background: none; border: none; outline: none; color: var(--text); font-size: 13px; width: 100%; font-family: inherit; }
   .side-search input::placeholder { color: var(--muted); }
+  .side-search:focus-within { border-color: var(--accent); }
 
-  .nav-group { margin-bottom: 18px; }
-  .nav-group-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 0 10px; margin-bottom: 6px; }
-  .nav-group a { display: block; font-size: 13.5px; color: var(--muted); text-decoration: none; padding: 6px 10px; border-radius: 8px; border-left: 2px solid transparent; margin-bottom: 1px; transition: background .12s ease, color .12s ease, border-color .12s ease; }
+  .nav-group { margin-bottom: 22px; }
+  .nav-group-title { font-family: var(--mono); font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); padding: 0 10px 6px; margin-bottom: 6px; border-bottom: 1px solid var(--border); }
+  .nav-group a { display: block; font-size: 13px; color: var(--muted); text-decoration: none; padding: 5px 10px; border-left: 2px solid transparent; margin-bottom: 0; }
   .nav-group a:hover { color: var(--text); background: var(--soft); }
   .nav-group a.active { color: var(--text); background: var(--soft); border-left-color: var(--accent); font-weight: 600; }
 
   /* ---------- Right mini-TOC ---------- */
-  .toc-col { position: sticky; top: 60px; align-self: start; height: calc(100vh - 60px); overflow-y: auto; padding: 22px 0 40px 18px; }
-  .toc-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 10px; }
-  .toc-col a { display: block; font-size: 12.5px; color: var(--muted); text-decoration: none; padding: 4px 0 4px 12px; border-left: 1px solid var(--border-strong); margin-bottom: 1px; }
+  .toc-col { position: sticky; top: 60px; align-self: start; height: calc(100vh - 60px); overflow-y: auto; padding: 20px 0 40px 18px; border-left: 1px solid var(--border); margin-left: -1px; }
+  .toc-label { font-family: var(--mono); font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  .toc-col a { display: block; font-size: 12.5px; color: var(--muted); text-decoration: none; padding: 4px 0 4px 10px; border-left: 2px solid transparent; }
   .toc-col a:hover, .toc-col a.active { color: var(--text); border-left-color: var(--accent); }
 
   /* ---------- Content ---------- */
-  .content { min-width: 0; padding: 0 26px 90px 26px; }
+  .content { min-width: 0; padding: 0 36px 90px 36px; }
   @media (max-width: 860px) { .content { padding: 0 16px 80px 16px; } }
 
-  .hero { padding: 46px 0 30px 0; border-bottom: 1px solid var(--border); margin-bottom: 34px; }
-  .hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .07em; background: color-mix(in srgb, var(--accent) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); padding: 6px 11px; border-radius: 999px; margin-bottom: 16px; }
-  .hero h1 { margin: 0 0 12px 0; font-size: 38px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.12; }
-  .hero p { margin: 0; font-size: 15.5px; line-height: 1.65; color: var(--muted); max-width: 640px; }
-  .hero-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
-  .hero-tag { font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--muted); background: var(--card-2); border: 1px solid var(--border-strong); padding: 5px 9px; border-radius: 7px; }
+  .hero { padding: 40px 0 28px 0; border-bottom: 2px solid var(--text); margin-bottom: 40px; }
+  .hero::before { content: "DEVELOPER REFERENCE  /  .DPFSTICKERS  /  FORMAT SPECIFICATION"; display: block; font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: .12em; color: var(--muted); margin-bottom: 18px; }
+  .hero-eyebrow { display: inline-flex; font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .1em; border: 1px solid var(--border-strong); padding: 4px 8px; margin-bottom: 16px; }
+  .hero h1 { margin: 0 0 14px 0; font-size: 30px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.2; }
+  .hero p { margin: 0; font-size: 14.5px; line-height: 1.7; color: var(--muted); max-width: 680px; }
+  .hero p code { font-family: var(--mono); font-size: 12.5px; color: var(--text); background: var(--soft); border: 1px solid var(--border-strong); padding: 1px 5px; }
+  .hero-tags { display: flex; gap: 0; flex-wrap: wrap; margin-top: 20px; }
+  .hero-tag { font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--muted); border: 1px solid var(--border-strong); margin: 0 -1px -1px 0; padding: 4px 9px; }
 
-  section.doc-section { margin-bottom: 52px; scroll-margin-top: 76px; }
-  .doc-section h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 6px 0; display: flex; align-items: center; gap: 10px; }
-  .doc-section h2 .num { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--accent); }
-  .doc-kicker { color: var(--muted); font-size: 14px; margin: 0 0 22px 0; line-height: 1.6; max-width: 720px; }
-  .doc-section h3 { font-size: 16.5px; font-weight: 700; margin: 30px 0 10px 0; letter-spacing: -0.01em; }
-  .doc-section h4 { font-size: 14px; font-weight: 700; margin: 20px 0 8px 0; color: var(--text); }
-  .doc-section p { font-size: 14.5px; line-height: 1.72; color: var(--muted); margin: 0 0 14px 0; }
-  .doc-section p code, li code { background: var(--card-2); border: 1px solid var(--border-strong); border-radius: 5px; padding: 1.5px 6px; font-size: 12.5px; color: var(--text); }
-  .doc-section ul, .doc-section ol { font-size: 14.5px; line-height: 1.75; color: var(--muted); padding-left: 20px; margin: 0 0 16px 0; }
-  .doc-section li { margin-bottom: 5px; }
-  .doc-section li strong, .doc-section p strong { color: var(--text); font-weight: 700; }
-  .doc-section a.inline-link { color: var(--community); text-decoration: none; border-bottom: 1px dotted var(--community); }
+  section.doc-section { margin-bottom: 56px; scroll-margin-top: 76px; padding-top: 22px; border-top: 1px solid var(--border-strong); }
+  .doc-section h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 8px 0; display: flex; align-items: baseline; gap: 12px; }
+  .doc-section h2 .num { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--bg); background: var(--text); padding: 2px 6px; letter-spacing: .04em; }
+  .doc-kicker { color: var(--muted); font-size: 14px; margin: 0 0 22px 0; line-height: 1.7; max-width: 740px; }
+  .doc-section h3 { font-size: 15px; font-weight: 700; margin: 32px 0 10px 0; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  .doc-section h4 { font-size: 13.5px; font-weight: 700; margin: 20px 0 8px 0; color: var(--text); }
+  .doc-section p { font-size: 14px; line-height: 1.75; color: var(--muted); margin: 0 0 14px 0; max-width: 780px; }
+  .doc-section p code, li code, .doc-kicker code { background: var(--soft); border: 1px solid var(--border-strong); padding: 1px 5px; font-size: 12px; color: var(--text); }
+  .doc-section ul, .doc-section ol { font-size: 14px; line-height: 1.75; color: var(--muted); padding-left: 20px; margin: 0 0 16px 0; max-width: 780px; }
+  .doc-section ul { list-style: square; }
+  .doc-section li { margin-bottom: 6px; }
+  .doc-section li::marker { color: var(--accent); }
+  .doc-section li strong, .doc-section p strong { color: var(--text); font-weight: 600; }
+  .doc-section a.inline-link { color: var(--community); text-decoration: underline; }
 
   /* callouts */
-  .callout { display: flex; gap: 12px; border-radius: 12px; padding: 14px 16px; margin: 18px 0; border: 1px solid var(--border-strong); }
-  .callout svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; }
-  .callout-title { font-weight: 700; font-size: 13.5px; margin-bottom: 3px; }
-  .callout-body { font-size: 13.5px; line-height: 1.6; color: var(--muted); }
-  .callout.info { background: color-mix(in srgb, var(--redeem) 10%, transparent); border-color: color-mix(in srgb, var(--redeem) 30%, transparent); }
+  .callout { display: flex; gap: 12px; padding: 12px 16px; margin: 20px 0; border: 1px solid var(--border-strong); border-left-width: 4px; background: var(--soft); max-width: 780px; }
+  .callout svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 2px; fill: currentColor !important; }
+  .callout-title { font-family: var(--mono); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+  .callout-body { font-size: 13px; line-height: 1.65; color: var(--muted); }
+  .callout-body code { background: var(--bg); border: 1px solid var(--border-strong); padding: 1px 5px; font-size: 12px; color: var(--text); }
+  .callout.info { border-left-color: var(--redeem); }
   .callout.info svg, .callout.info .callout-title { color: var(--redeem); }
-  .callout.warn { background: color-mix(in srgb, var(--watchdog) 12%, transparent); border-color: color-mix(in srgb, var(--watchdog) 35%, transparent); }
-  .callout.warn svg, .callout.warn .callout-title { color: #d98a8a; }
-  .callout.note { background: var(--soft); border-color: var(--border-strong); }
+  .callout.warn { border-left-color: var(--watchdog); }
+  .callout.warn svg, .callout.warn .callout-title { color: #c97a7a; }
+  body.light .callout.warn svg, body.light .callout.warn .callout-title { color: #8a2f2f; }
+  .callout.note { border-left-color: var(--accent); }
   .callout.note svg, .callout.note .callout-title { color: var(--text); }
 
   /* code blocks */
-  .code-block { position: relative; background: var(--card-2); border: 1px solid var(--border-strong); border-radius: 12px; margin: 16px 0; overflow: hidden; }
-  .code-block-head { display: flex; align-items: center; justify-content: space-between; padding: 9px 14px; border-bottom: 1px solid var(--border); }
-  .code-block-lang { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
-  .copy-btn { font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--muted); background: var(--soft); border: 1px solid var(--border-strong); border-radius: 6px; padding: 4px 8px; cursor: pointer; }
-  .copy-btn:hover { color: var(--text); }
-  .code-block pre { margin: 0; padding: 16px; overflow-x: auto; font-size: 12.8px; line-height: 1.65; color: var(--text); }
+  .code-block { position: relative; background: #0d0e10; border: 1px solid var(--border-strong); margin: 18px 0; overflow: hidden; max-width: 780px; }
+  body.light .code-block { background: #f6f6f7; }
+  .code-block-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; border-bottom: 1px solid var(--border-strong); background: var(--soft); }
+  .code-block-lang { font-family: var(--mono); font-size: 10.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .copy-btn { font-family: var(--mono); font-size: 10.5px; font-weight: 600; color: var(--muted); background: transparent; border: 1px solid var(--border-strong); padding: 3px 8px; cursor: pointer; text-transform: uppercase; letter-spacing: .06em; }
+  .copy-btn:hover { color: var(--text); border-color: var(--text); }
+  .code-block pre { margin: 0; padding: 16px; overflow-x: auto; font-size: 12.5px; line-height: 1.65; color: var(--text); }
   .code-block pre::-webkit-scrollbar { height: 6px; }
-  .code-block pre::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 999px; }
-  .tok-key { color: #c9a0ff; } .tok-str { color: #822cc4; } .tok-num { color: #f0b86e; } .tok-com { color: var(--muted); font-style: italic; } .tok-punc { color: var(--muted); }
+  .code-block pre::-webkit-scrollbar-thumb { background: var(--border-strong); }
+  .tok-key { color: #9db4d6; } .tok-str { color: #d9a66b; } .tok-num { color: #c7a0f0; } .tok-kw { color: #c792d6; } .tok-com { color: var(--muted); font-style: italic; } .tok-punc { color: var(--muted); }
+  body.light .tok-key { color: #1f4f8f; } body.light .tok-str { color: #9a5a10; } body.light .tok-num { color: #6a3fb0; } body.light .tok-kw { color: #8a2f8a; }
 
   /* tables */
-  .table-wrap { overflow-x: auto; margin: 16px 0; border: 1px solid var(--border-strong); border-radius: 12px; }
+  .table-wrap { overflow-x: auto; margin: 18px 0; border: 1px solid var(--border-strong); }
   table.doc-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 560px; }
-  table.doc-table th { text-align: left; background: var(--card-2); color: var(--text); font-weight: 700; padding: 10px 14px; border-bottom: 1px solid var(--border-strong); white-space: nowrap; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
-  table.doc-table td { padding: 11px 14px; border-bottom: 1px solid var(--border); color: var(--muted); vertical-align: top; }
+  table.doc-table th { text-align: left; background: var(--soft); color: var(--text); font-family: var(--mono); font-weight: 600; padding: 9px 14px; border-bottom: 2px solid var(--border-strong); border-right: 1px solid var(--border); white-space: nowrap; font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; }
+  table.doc-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); color: var(--muted); vertical-align: top; line-height: 1.6; }
+  table.doc-table th:last-child, table.doc-table td:last-child { border-right: none; }
+  table.doc-table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--soft) 55%, transparent); }
   table.doc-table tr:last-child td { border-bottom: none; }
   table.doc-table td:first-child, table.doc-table td code { color: var(--text); }
-  table.doc-table code { font-family: var(--mono); font-size: 12.2px; background: var(--soft); border: 1px solid var(--border-strong); padding: 1.5px 6px; border-radius: 5px; white-space: nowrap; }
-  .badge { display: inline-block; font-family: var(--mono); font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; text-transform: uppercase; letter-spacing: .03em; }
-  .badge.req { background: color-mix(in srgb, var(--watchdog) 22%, transparent); color: #e6a3a3; }
-  .badge.opt { background: color-mix(in srgb, var(--redeem) 18%, transparent); color: #8fc6f8; }
+  table.doc-table code { font-family: var(--mono); font-size: 12px; background: var(--bg); border: 1px solid var(--border-strong); padding: 1px 5px; white-space: nowrap; }
+  .badge { display: inline-block; font-family: var(--mono); font-size: 10px; font-weight: 600; padding: 2px 6px; text-transform: uppercase; letter-spacing: .06em; border: 1px solid; }
+  .badge.req { border-color: var(--watchdog); color: #c97a7a; }
+  .badge.opt { border-color: var(--redeem); color: #8fb4d6; }
 
-  /* pills / step list */
-  .steps { counter-reset: step; list-style: none; padding-left: 0; margin: 20px 0; }
-  .steps li { counter-increment: step; position: relative; padding-left: 40px; margin-bottom: 22px; font-size: 14.5px; color: var(--muted); line-height: 1.7; }
-  .steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 8px; background: linear-gradient(135deg, var(--accent), var(--accent-strong)); color: #fff; font-weight: 800; font-size: 12.5px; display: grid; place-items: center; }
+  /* step list */
+  .steps { counter-reset: step; list-style: none; padding-left: 0; margin: 20px 0; border-left: 1px solid var(--border-strong); }
+  .steps li { counter-increment: step; position: relative; padding: 0 0 0 48px; margin-bottom: 22px; font-size: 14px; color: var(--muted); line-height: 1.7; }
+  .steps li::before { content: counter(step, decimal-leading-zero); position: absolute; left: -1px; top: 0; width: 34px; height: 24px; background: var(--bg); border: 1px solid var(--border-strong); color: var(--text); font-family: var(--mono); font-weight: 600; font-size: 11.5px; display: grid; place-items: center; }
   .steps li strong { color: var(--text); }
 
-  .pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
-  .pill { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--text); background: var(--card-2); border: 1px solid var(--border-strong); padding: 5px 10px; border-radius: 999px; }
+  .pill-row { display: flex; gap: 0; flex-wrap: wrap; margin: 14px 0; }
+  .pill { font-family: var(--mono); font-size: 11.5px; font-weight: 500; color: var(--text); border: 1px solid var(--border-strong); margin: 0 -1px -1px 0; padding: 4px 10px; }
 
-  .image-placeholder { margin: 16px 0; border-radius: 14px; border: 1.5px dashed var(--border-strong); background: var(--card-2); overflow: hidden; }
+  .image-placeholder { margin: 16px 0; border: 1px solid var(--border-strong); background: var(--soft); overflow: hidden; }
   .image-placeholder-frame { aspect-ratio: 16/8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--muted); padding: 20px; text-align: center; }
-  .image-placeholder-frame svg { width: 34px; height: 34px; opacity: .6; }
-  .image-placeholder-frame span { font-size: 12.5px; font-weight: 600; }
-  .image-placeholder-frame code { background: var(--soft); border: 1px solid var(--border-strong); border-radius: 5px; padding: 1.5px 6px; font-size: 12px; }
+  .image-placeholder-frame svg { width: 30px; height: 30px; opacity: .6; }
+  .image-placeholder-frame span { font-family: var(--mono); font-size: 11.5px; font-weight: 500; }
+  .image-placeholder-frame code { background: var(--bg); border: 1px solid var(--border-strong); padding: 1px 5px; font-size: 11.5px; }
 
-  hr.sep { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+  hr.sep { border: none; border-top: 1px solid var(--border-strong); margin: 40px 0; }
 
-  #toast { position: fixed; top: 74px; left: 50%; transform: translateX(-50%); padding: 10px 14px; border-radius: 11px; font-weight: 800; font-size: 13px; display: none; z-index: 999; box-shadow: 0 12px 28px rgba(0,0,0,0.22); background: var(--accent-strong); color: #fff; }
+  #toast { position: fixed; top: 74px; left: 50%; transform: translateX(-50%); padding: 9px 14px; font-family: var(--mono); font-weight: 600; font-size: 12px; display: none; z-index: 999; border: 1px solid var(--border-strong); background: var(--text); color: var(--bg); }
 
-  @media (max-width: 600px) { .hero h1 { font-size: 28px; } }
+  @media (max-width: 600px) { .hero h1 { font-size: 24px; } .hero::before { font-size: 9.5px; } }
+
+  /* ===== additions ===== */
+  :root { --code-bg: #0d0e10; }
+  body.light { --code-bg: #f6f6f7; }
+  .code-block { background: var(--code-bg) !important; }
+
+  kbd { font-family: var(--mono); font-size: 10.5px; color: var(--muted); border: 1px solid var(--border-strong); padding: 0 5px; line-height: 16px; background: var(--bg); flex-shrink: 0; }
+
+  #progress { position: fixed; top: 60px; left: 0; height: 2px; width: 0; background: var(--accent); z-index: 140; }
+  #backTop { position: fixed; right: 20px; bottom: 20px; width: 36px; height: 36px; display: none; align-items: center; justify-content: center; background: var(--bg); color: var(--text); border: 1px solid var(--border-strong); font-family: var(--mono); font-size: 14px; cursor: pointer; z-index: 140; }
+  #backTop:hover { border-color: var(--text); }
+  #backTop.show { display: flex; }
+
+  /* spec grid in hero */
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--border-strong); border: 1px solid var(--border-strong); margin: 26px 0 0 0; max-width: 780px; }
+  .meta-cell { background: var(--bg); padding: 10px 14px; }
+  .meta-cell dt { font-family: var(--mono); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 4px; }
+  .meta-cell dd { margin: 0; font-family: var(--mono); font-size: 13px; color: var(--text); }
+
+  /* heading anchors */
+  .doc-section h2 a.anchor { margin-left: auto; font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--muted); text-decoration: none; opacity: 0; padding: 0 4px; }
+  .doc-section h2:hover a.anchor, .doc-section h2 a.anchor:focus { opacity: 1; }
+  .doc-section h2 a.anchor:hover { color: var(--text); }
+  .doc-section h2 { max-width: 780px; }
+
+  /* tabs */
+  .code-tabs { margin: 18px 0; max-width: 780px; }
+  .tab-list { display: flex; border: 1px solid var(--border-strong); border-bottom: none; background: var(--soft); overflow-x: auto; }
+  .tab-btn { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .04em; padding: 8px 16px; background: transparent; border: none; border-right: 1px solid var(--border-strong); color: var(--muted); cursor: pointer; white-space: nowrap; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { background: var(--code-bg); color: var(--text); box-shadow: inset 0 2px 0 var(--accent); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .code-tabs .code-block { margin: 0; }
+
+  /* checklist */
+  .doc-section ul.checklist { list-style: none; padding: 0; margin: 14px 0 18px; border: 1px solid var(--border-strong); max-width: 780px; }
+  .checklist li { margin: 0; border-bottom: 1px solid var(--border); }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist label { display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px; cursor: pointer; font-size: 13.5px; }
+  .checklist label:hover { background: var(--soft); }
+  .checklist input { appearance: none; -webkit-appearance: none; width: 15px; height: 15px; margin: 3px 0 0; border: 1px solid var(--border-strong); background: var(--bg); flex-shrink: 0; cursor: pointer; position: relative; }
+  .checklist input:checked { background: var(--accent); border-color: var(--accent); }
+  .checklist input:checked::after { content: ""; position: absolute; left: 4px; top: 0px; width: 4px; height: 9px; border: solid var(--bg); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .checklist input:checked + span { color: var(--text); }
+
+  /* FAQ */
+  .faq { margin: 16px 0; max-width: 780px; }
+  .faq details { border: 1px solid var(--border-strong); margin-bottom: -1px; }
+  .faq summary { cursor: pointer; padding: 11px 40px 11px 14px; font-weight: 600; font-size: 13.5px; color: var(--text); list-style: none; display: block; position: relative; line-height: 1.5; }
+  .faq summary code { font-family: var(--mono); font-size: 12px; background: var(--soft); border: 1px solid var(--border-strong); padding: 1px 5px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; position: absolute; right: 14px; top: 11px; font-family: var(--mono); color: var(--muted); }
+  .faq details[open] summary::after { content: "\2212"; }
+  .faq details[open] summary { background: var(--soft); border-bottom: 1px solid var(--border); }
+  .faq-body { padding: 12px 14px 14px; font-size: 13.5px; line-height: 1.7; color: var(--muted); }
+  .faq-body code { background: var(--soft); border: 1px solid var(--border-strong); padding: 1px 5px; font-size: 12px; color: var(--text); }
+
+  /* status chips used in tables */
+  .chip { display: inline-block; font-family: var(--mono); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; padding: 2px 6px; border: 1px solid var(--border-strong); color: var(--muted); white-space: nowrap; }
+  .chip.block { border-color: var(--watchdog); color: #c97a7a; }
+  .chip.warn { border-color: #b0883a; color: #d4b074; }
+  body.light .chip.block { color: #8a2f2f; } body.light .chip.warn { color: #7a5a14; }
+
+  /* footer */
+  .doc-footer { border-top: 2px solid var(--text); margin-top: 20px; padding-top: 14px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .04em; }
+  .doc-footer a { color: var(--muted); text-decoration: none; }
+  .doc-footer a:hover { color: var(--text); }
+
+  /* plugin card */
+  .plugin-card { display: flex; border: 1px solid var(--border-strong); background: var(--soft); max-width: 780px; margin: 22px 0; }
+  .plugin-icon { width: 104px; flex-shrink: 0; display: grid; place-items: center; padding: 14px; background: var(--bg); border-right: 1px solid var(--border-strong); }
+  .plugin-icon img { width: 68px; height: 68px; object-fit: contain; }
+  .plugin-body { flex: 1; min-width: 0; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+  .plugin-kicker { font-family: var(--mono); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); }
+  .plugin-title { font-size: 16px; font-weight: 700; color: var(--text); letter-spacing: -0.005em; }
+  .plugin-desc { font-size: 13px; line-height: 1.65; color: var(--muted); margin: 0; }
+  .doc-section .plugin-desc { font-size: 13px; margin: 0; }
+  .plugin-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); }
+  .plugin-price { font-family: var(--mono); font-size: 14px; font-weight: 600; color: var(--text); }
+  .plugin-price small { display: block; font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+  .btn-buy { display: inline-flex; align-items: center; gap: 8px; background: var(--text); color: var(--bg); border: 1px solid var(--text); font-family: var(--mono); font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; padding: 8px 18px; text-decoration: none; }
+  .btn-buy:hover { background: transparent; color: var(--text); }
+  @media (max-width: 520px) { .plugin-card { flex-direction: column; } .plugin-icon { width: 100%; border-right: none; border-bottom: 1px solid var(--border-strong); } }
 </style>
 </head>
 <body>
@@ -173,6 +272,8 @@
 <!-- ================= TOPBAR ================= -->
 <dp-docs-topbar id="docsTopbar"></dp-docs-topbar>
 
+<div id="progress"></div>
+<button id="backTop" type="button" aria-label="Back to top" title="Back to top">&uarr;</button>
 <div id="toast"></div>
 
 <!-- ================= LAYOUT ================= -->
@@ -183,6 +284,7 @@
     <div class="side-search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
       <input type="text" placeholder="Search docs…" data-i18n-placeholder="side-search-placeholder" onkeydown="if(event.key==='Enter'){filterNav(this.value)}">
+      <kbd>/</kbd>
     </div>
 
     <div class="nav-group">
@@ -208,6 +310,19 @@
       <div class="nav-group-title" data-i18n="group-publishing">Publishing</div>
       <a href="#exporting"><span data-i18n="side-exporting">Exporting &amp; file naming</span></a>
       <a href="#distribution"><span data-i18n="side-distribution">Sharing &amp; distribution</span></a>
+      <a href="#publishing"><span>Publishing to the store</span></a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">Advanced</div>
+      <a href="#scripting"><span>Generating packs with scripts</span></a>
+      <a href="#schema"><span>JSON Schema</span></a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">Support</div>
+      <a href="#troubleshooting"><span>Troubleshooting</span></a>
+      <a href="#faq"><span>FAQ</span></a>
     </div>
   </aside>
 
@@ -217,6 +332,15 @@
     <div class="hero">
       <h1 data-i18n="hero-h1">Build sticker packs for DarkPurpleOF's Website</h1>
       <p data-i18n="hero-p">A complete reference for the <code>.dpfstickers</code> pack format: how a pack is structured, what every sticker requires, how the built-in Sticker Pack Creator builds and imports packs, and how a finished pack gets shared.</p>
+
+      <dl class="meta-grid">
+        <div class="meta-cell"><dt>Format</dt><dd>JSON, 2-space indent</dd></div>
+        <div class="meta-cell"><dt>Extension</dt><dd>.dpfstickers</dd></div>
+        <div class="meta-cell"><dt>MIME type</dt><dd>application/json</dd></div>
+        <div class="meta-cell"><dt>Stickers / pack</dt><dd>2 &ndash; 50</dd></div>
+        <div class="meta-cell"><dt>Max image on add</dt><dd>250&times;250</dd></div>
+        <div class="meta-cell"><dt>Description</dt><dd>&le; 500 chars</dd></div>
+      </dl>
     </div>
 
     <!-- ============ OVERVIEW ============ -->
@@ -227,7 +351,7 @@
       <p data-i18n="ov-p1">At a high level, three things happen when you build a pack:</p>
       <ol>
         <li data-i18n="ov-li1">You fill in the pack's identity — a <strong>Pack ID</strong>, a display <strong>Name</strong>, an <strong>Author</strong>, and an optional <strong>Description</strong> (up to 500 characters).</li>
-        <li data-i18n="ov-li2">You add stickers one at a time by pasting an <code>https://</code> image URL. Each image is checked as you add it, and again in the gallery, against the recommended sticker dimensions.</li>
+        <li data-i18n="ov-li2">You add stickers one at a time &mdash; either by <strong>uploading an image</strong> or by pasting an <code>https://</code> image URL. Each image is checked as you add it, and again in the gallery, against the recommended sticker dimensions.</li>
         <li data-i18n="ov-li3">Once every sticker has a unique, non-empty ID and at least two stickers are present, <strong>Export to Sticker Pack</strong> unlocks and downloads a single <code>&lt;packId&gt;.dpfstickers</code> file to your device.</li>
       </ol>
 
@@ -279,7 +403,7 @@
       <ul>
         <li data-i18n="req-li1"><strong>Count:</strong> a pack needs at least <strong>2</strong> stickers to export, and the Creator stops accepting new ones at <strong>50</strong>.</li>
         <li data-i18n="req-li2"><strong>Dimensions:</strong> images are added at up to <strong>250×250</strong> — anything larger is rejected outright at add time. Once in the gallery, anything below <strong>200×200</strong> or above <strong>255×255</strong> is flagged so you can swap it before exporting.</li>
-        <li data-i18n="req-li3"><strong>Source:</strong> every image is added by <code>https://</code> URL only — there's no local file upload, so the URL must stay reachable for the sticker to keep working after import.</li>
+        <li data-i18n="req-li3"><strong>Source:</strong> images can be added by <strong>uploading a file</strong> in the web maker, or by pasting an <code>https://</code> URL. If you use a URL, it must stay reachable for the sticker to keep working after import.</li>
         <li data-i18n="req-li4"><strong>IDs:</strong> every sticker needs its own non-empty, unique <code>id</code>. Duplicate or missing IDs are called out per-sticker and block export until fixed.</li>
       </ul>
 
@@ -300,10 +424,31 @@
       <ol class="steps">
         <li data-i18n="cr-step1">Open the Sticker Tool and fill in <strong>Pack ID</strong>, <strong>Pack Name</strong>, and <strong>Pack Author</strong> — these three fields lock once you import an existing pack, but stay editable while building a new one.</li>
         <li data-i18n="cr-step2">Add a short <strong>Description</strong> if you want one (optional, 500 characters max).</li>
-        <li data-i18n="cr-step3">Click the <strong>+</strong> card to open the image dialog, paste an <code>https://</code> image URL, and confirm — the sticker is added to the gallery with a live dimension check.</li>
+        <li data-i18n="cr-step3">Click the <strong>+</strong> card to open the image dialog, then either upload an image or paste an <code>https://</code> image URL, and confirm — the sticker is added to the gallery with a live dimension check.</li>
         <li data-i18n="cr-step4">Give every sticker a unique <strong>ID</strong> and, optionally, a display <strong>Name</strong>. Click a sticker's image again to swap its URL, or use the delete icon to remove it.</li>
         <li data-i18n="cr-step5">Once you have at least 2 valid, uniquely-IDed stickers, <strong>Export to Sticker Pack</strong> unlocks — click it to download <code>&lt;packId&gt;.dpfstickers</code>.</li>
       </ol>
+
+      <div class="callout info">
+        <svg viewBox="0 -960 960 960"><path d="M440-280h80v-240h-80v240Zm68.5-331.5Q520-623 520-640t-11.5-28.5Q497-680 480-680t-28.5 11.5Q440-657 440-640t11.5 28.5Q463-600 480-600t28.5-11.5ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/></svg>
+        <div>
+          <div class="callout-title">New: image uploads and the Sticker Maker plugin</div>
+          <div class="callout-body">The web maker now supports <strong>uploading images</strong> directly, so you no longer have to host an image first &mdash; pasting an <code>https://</code> URL still works. You can also make stickers straight from the app with the <strong>Sticker Maker</strong> plugin below.</div>
+        </div>
+      </div>
+
+      <article class="plugin-card">
+        <div class="plugin-icon"><img src="/assets/ed/stickermaker.png" alt="Sticker Maker Plugin icon" width="68" height="68" onerror="this.style.visibility='hidden'"></div>
+        <div class="plugin-body">
+          <div class="plugin-kicker">Plugin</div>
+          <div class="plugin-title">Sticker Maker Plugin</div>
+          <p class="plugin-desc">Make and install plugins directly on DarkPurpleOF's Website, no coding skills required!</p>
+          <div class="plugin-foot">
+            <div class="plugin-price"><small>Price</small>300DF$</div>
+            <a class="btn-buy" href="https://darkpurpleof.github.io/ugc/viewugc.html?author=system@darkpurpleof.github.io&amp;id=stickermaker&amp;type=1" target="_blank" rel="noopener">Buy &rarr;</a>
+          </div>
+        </div>
+      </article>
     </section>
 
     <!-- ============ IMPORTING ============ -->
@@ -393,6 +538,275 @@
         <li data-i18n="ex-dist-li2">For store or index distribution, the same file is what you'd submit — validate it against the field reference and validation rules above before sharing it widely.</li>
         <li data-i18n="ex-dist-li3">Because every image is referenced by <code>https://</code> URL rather than embedded, a pack's stickers stay live only as long as those URLs do — use stable, long-lived hosting for anything you plan to distribute widely.</li>
       </ul>
+
+      <div class="callout warn">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="m40-120 440-760 440 760H40Zm138-80h604L480-720 178-200Zm330.5-51.5Q520-263 520-280t-11.5-28.5Q497-320 480-320t-28.5 11.5Q440-297 440-280t11.5 28.5Q463-240 480-240t28.5-11.5ZM440-360h80v-200h-80v200Zm40-100Z"/></svg>
+        <div>
+          <div class="callout-title">Sticker packs are public in debug mode</div>
+          <div class="callout-body">In the app's debug mode, everyone can see sticker packs. That means your pack's code is public &mdash; it can be viewed and edited by anyone, and it is not meant to be private. Don't put anything in a pack that you wouldn't want others to read. However, once you've published a pack to the store, nobody else can publish it without major changes, and you hold the right to take down any blatant copies of it.</div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============ PUBLISHING TO THE STORE ============ -->
+    <section class="doc-section" id="publishing">
+      <h2><span class="num">09</span> <span>Publishing to the store</span></h2>
+      <p class="doc-kicker">Once a pack passes validation and can be imported into the app, it can be published to the store, where it is sold in <strong>DF$</strong>.</p>
+
+      <ol class="steps">
+        <li>Build your pack and make sure it passes every rule in <a class="inline-link" href="#validation">Validation rules</a>.</li>
+        <li>Import the exported <code>&lt;packId&gt;.dpfstickers</code> file into the app to confirm it loads correctly.</li>
+        <li>Open the <a class="inline-link" href="/creator/dashboard"><strong>creator dashboard</strong></a> and publish the pack, so the store can sell it in DF$.</li>
+      </ol>
+
+      <div class="callout info">
+        <svg viewBox="0 -960 960 960"><path d="M440-280h80v-240h-80v240Zm68.5-331.5Q520-623 520-640t-11.5-28.5Q497-680 480-680t-28.5 11.5Q440-657 440-640t11.5 28.5Q463-600 480-600t28.5-11.5ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/></svg>
+        <div>
+          <div class="callout-title">No developer license required</div>
+          <div class="callout-body">You don't need a developer license to publish sticker packs. Go to the creator dashboard at <code>/creator/dashboard</code> and publish from there.</div>
+        </div>
+      </div>
+
+      <p><a class="btn-buy" href="/creator/dashboard">Open creator dashboard &rarr;</a></p>
+
+      <p>Remember that packs are public in the app's debug mode (see <a class="inline-link" href="#distribution">Sharing &amp; distribution</a>). Once you've published a pack to the store, nobody else can publish it without major changes, and you hold the right to take down any blatant copies of it.</p>
+    </section>
+
+    <!-- ============ SCRIPTING ============ -->
+    <section class="doc-section" id="scripting">
+      <h2><span class="num">10</span> <span>Generating packs with scripts</span></h2>
+      <p class="doc-kicker">Because a <code>.dpfstickers</code> file is plain JSON, you can generate or validate packs outside the Creator &mdash; useful for large packs, or when sticker URLs already live in a catalog or spreadsheet.</p>
+
+      <h3>Minimal valid pack</h3>
+      <p>The smallest file the importer accepts has the four required top-level fields and two stickers. <code>description</code>, <code>date</code>, and each sticker's <code>name</code> are optional on import.</p>
+      <div class="code-block">
+        <div class="code-block-head"><span class="code-block-lang">json · minimal-pack.dpfstickers</span><button class="copy-btn" onclick="copyBlock(this)">Copy</button></div>
+        <pre data-hl="json">{
+  "packId": "minimal-pack",
+  "name": "Minimal Pack",
+  "author": "you@example.com",
+  "stickers": [
+    { "id": "one", "resource": "https://example.com/one.png" },
+    { "id": "two", "resource": "https://example.com/two.png" }
+  ]
+}</pre>
+      </div>
+
+      <h3>Generate a pack</h3>
+      <p>Write the object out as pretty-printed JSON and name the file after the <code>packId</code>, exactly as the Creator does.</p>
+      <div class="code-tabs">
+        <div class="tab-list">
+          <button class="tab-btn active" type="button">Node.js</button>
+          <button class="tab-btn" type="button">Python</button>
+        </div>
+        <div class="tab-panel active">
+          <div class="code-block">
+            <div class="code-block-head"><span class="code-block-lang">javascript · build-pack.mjs</span><button class="copy-btn" onclick="copyBlock(this)">Copy</button></div>
+            <pre data-hl="js">import { writeFileSync } from "node:fs";
+
+const pack = {
+  packId: "sunday-mood",
+  name: "Sunday Mood",
+  description: "A small set of lazy weekend faces.",
+  author: "you@example.com",
+  date: new Date().toISOString(),
+  stickers: [
+    { id: "coffee", name: "Coffee", resource: "https://example.com/coffee.png" },
+    { id: "nap", name: "Nap", resource: "https://example.com/nap.png" },
+  ],
+};
+
+// File name must be &lt;packId&gt;.dpfstickers
+writeFileSync(`${pack.packId}.dpfstickers`, JSON.stringify(pack, null, 2));</pre>
+          </div>
+        </div>
+        <div class="tab-panel">
+          <div class="code-block">
+            <div class="code-block-head"><span class="code-block-lang">python · build_pack.py</span><button class="copy-btn" onclick="copyBlock(this)">Copy</button></div>
+            <pre data-hl="py">import json
+from datetime import datetime, timezone
+
+pack = {
+    "packId": "sunday-mood",
+    "name": "Sunday Mood",
+    "description": "A small set of lazy weekend faces.",
+    "author": "you@example.com",
+    "date": datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+    "stickers": [
+        {"id": "coffee", "name": "Coffee", "resource": "https://example.com/coffee.png"},
+        {"id": "nap", "name": "Nap", "resource": "https://example.com/nap.png"},
+    ],
+}
+
+# File name must be &lt;packId&gt;.dpfstickers
+with open(f"{pack['packId']}.dpfstickers", "w", encoding="utf-8") as f:
+    json.dump(pack, f, indent=2)</pre>
+          </div>
+        </div>
+      </div>
+
+      <h3>Validate a pack</h3>
+      <p>This function mirrors the rules in <a class="inline-link" href="#validation">Validation rules</a> that can be checked from the file alone.</p>
+      <div class="code-block">
+        <div class="code-block-head"><span class="code-block-lang">javascript · validate-pack.mjs</span><button class="copy-btn" onclick="copyBlock(this)">Copy</button></div>
+        <pre data-hl="js">export function validatePack(pack) {
+  const errors = [];
+
+  for (const key of ["packId", "name", "author", "stickers"]) {
+    if (!(key in pack)) errors.push(`Missing field: ${key}`);
+  }
+
+  if (typeof pack.description === "string" &amp;&amp; pack.description.length &gt; 500) {
+    errors.push("description is longer than 500 characters");
+  }
+
+  const stickers = Array.isArray(pack.stickers) ? pack.stickers : [];
+  if (stickers.length &lt; 2) errors.push("A pack needs at least 2 stickers");
+  if (stickers.length &gt; 50) errors.push("A pack can hold at most 50 stickers");
+
+  const seen = new Set();
+  stickers.forEach((s, i) =&gt; {
+    if (!s.id) errors.push(`stickers[${i}]: id is empty`);
+    else if (seen.has(s.id)) errors.push(`stickers[${i}]: duplicate id "${s.id}"`);
+    else seen.add(s.id);
+
+    if (!String(s.resource ?? "").startsWith("https://")) {
+      errors.push(`stickers[${i}]: resource must start with https://`);
+    }
+  });
+
+  return errors; // empty array = passes
+}</pre>
+      </div>
+
+      <div class="callout info">
+        <svg viewBox="0 -960 960 960"><path d="M440-280h80v-240h-80v240Zm68.5-331.5Q520-623 520-640t-11.5-28.5Q497-680 480-680t-28.5 11.5Q440-657 440-640t11.5 28.5Q463-600 480-600t28.5-11.5ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/></svg>
+        <div>
+          <div class="callout-title">Image size is not checked from the file</div>
+          <div class="callout-body">The file only stores URLs, so a script can't know the pixel dimensions without downloading each image. To check sizes, import the generated file into the Sticker Tool &mdash; any image outside 200&ndash;255px is flagged in the gallery.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SCHEMA ============ -->
+    <section class="doc-section" id="schema">
+      <h2><span class="num">11</span> <span>JSON Schema</span></h2>
+      <p class="doc-kicker">A schema that describes the structure of a pack file, for editors and CI tools that support JSON Schema validation.</p>
+
+      <div class="code-block">
+        <div class="code-block-head"><span class="code-block-lang">json · dpfstickers.schema.json</span><button class="copy-btn" onclick="copyBlock(this)">Copy</button></div>
+        <pre data-hl="json">{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DPF Sticker Pack",
+  "type": "object",
+  "required": ["packId", "name", "author", "stickers"],
+  "properties": {
+    "packId": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string", "maxLength": 500 },
+    "author": { "type": "string", "minLength": 1 },
+    "date": { "type": "string", "format": "date-time" },
+    "stickers": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "required": ["id", "resource"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string" },
+          "resource": { "type": "string", "pattern": "^https://" }
+        }
+      }
+    }
+  }
+}</pre>
+      </div>
+
+      <div class="callout note">
+        <svg viewBox="0 -960 960 960"><path d="M440-280h80v-240h-80v240Zm68.5-331.5Q520-623 520-640t-11.5-28.5Q497-680 480-680t-28.5 11.5Q440-657 440-640t11.5 28.5Q463-600 480-600t28.5-11.5ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/></svg>
+        <div>
+          <div class="callout-title">Derived from this page</div>
+          <div class="callout-body">This schema is written from the <a class="inline-link" href="#fields">field reference</a> above and is not an officially published schema. JSON Schema can't express that sticker <code>id</code> values must be unique within a pack, or the image dimension limits &mdash; use the validation function in the previous section and the Sticker Tool for those.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TROUBLESHOOTING ============ -->
+    <section class="doc-section" id="troubleshooting">
+      <h2><span class="num">12</span> <span>Troubleshooting</span></h2>
+      <p class="doc-kicker">Common symptoms, their cause, and what to change.</p>
+
+      <div class="table-wrap">
+        <table class="doc-table">
+          <thead><tr><th>Symptom</th><th>Severity</th><th>Likely cause</th><th>Fix</th></tr></thead>
+          <tbody>
+            <tr><td>Export button stays locked</td><td><span class="chip block">Blocks export</span></td><td>Fewer than 2 stickers, or a sticker has a missing or duplicate <code>id</code>.</td><td>Add stickers and give each one a unique, non-empty ID.</td></tr>
+            <tr><td>Image is rejected when adding</td><td><span class="chip block">Blocks add</span></td><td>Larger than 250&times;250, or the URL doesn't start with <code>https://</code>.</td><td>Resize the image or host it at an <code>https://</code> URL.</td></tr>
+            <tr><td>Sticker flagged in the gallery</td><td><span class="chip warn">Warning</span></td><td>Image is below 200&times;200 or above 255&times;255.</td><td>Swap in a ~250&times;250 image. Export is still allowed.</td></tr>
+            <tr><td>"Invalid file format" on import</td><td><span class="chip block">Blocks import</span></td><td>The file is missing <code>packId</code>, <code>name</code>, <code>author</code>, or <code>stickers</code>.</td><td>Add the missing keys, then import again.</td></tr>
+            <tr><td>Hand-written file imports without images</td><td><span class="chip warn">Warning</span></td><td>Stickers use <code>url</code> instead of <code>resource</code>.</td><td>Rename the key to <code>resource</code> in every sticker entry.</td></tr>
+            <tr><td>Pack ID, name, and author can't be edited</td><td><span class="chip">Expected</span></td><td>These fields lock once an existing pack is imported.</td><td>Start a new pack, or edit the JSON by hand and keep the filename in sync with <code>packId</code>.</td></tr>
+            <tr><td>Images disappear after sharing</td><td><span class="chip warn">Warning</span></td><td>The hosted image URL is no longer reachable.</td><td>Move images to stable, long-lived hosting and re-export.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Pre-share checklist</h3>
+      <ul class="checklist">
+        <li><label><input type="checkbox"><span>The pack has between 2 and 50 stickers.</span></label></li>
+        <li><label><input type="checkbox"><span>Every sticker has a unique, non-empty <code>id</code>.</span></label></li>
+        <li><label><input type="checkbox"><span>Every <code>resource</code> is an <code>https://</code> URL that loads in a private browser window.</span></label></li>
+        <li><label><input type="checkbox"><span>No sticker is flagged for size in the gallery (200&ndash;255px).</span></label></li>
+        <li><label><input type="checkbox"><span>Image hosting is stable and long-lived.</span></label></li>
+        <li><label><input type="checkbox"><span>The file is named <code>&lt;packId&gt;.dpfstickers</code> and re-imports cleanly.</span></label></li>
+      </ul>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="doc-section" id="faq">
+      <h2><span class="num">13</span> <span>FAQ</span></h2>
+      <div class="faq">
+        <details>
+          <summary>Do I need to be signed in to create a pack?</summary>
+          <div class="faq-body">No. Exporting happens entirely in the browser. Signing in only loads a language preference tied to your account.</div>
+        </details>
+        <details>
+          <summary>Can I upload image files directly?</summary>
+          <div class="faq-body">Yes. The web maker now supports uploading images. You can still paste an <code>https://</code> URL instead &mdash; if you do, the image must stay reachable for the sticker to keep working.</div>
+        </details>
+        <details>
+          <summary>Do I need a developer license to publish a pack?</summary>
+          <div class="faq-body">No. Once your pack passes validation and imports into the app, publish it from the <a class="inline-link" href="/creator/dashboard">creator dashboard</a> (<code>/creator/dashboard</code>) and the store can sell it in DF$.</div>
+        </details>
+        <details>
+          <summary>Is my sticker pack private?</summary>
+          <div class="faq-body">No. In the app's debug mode everyone can see sticker packs, so a pack's code is public and can be viewed and edited by others. Packs are not meant to be private. Once you've published a pack to the store, though, nobody else can publish it without major changes, and you hold the right to take down any blatant copies of it.</div>
+        </details>
+        <details>
+          <summary>Can I make stickers from inside the app?</summary>
+          <div class="faq-body">Yes, with the <strong>Sticker Maker</strong> plugin (300DF$). See <a class="inline-link" href="#creating">Creating a pack</a> for the plugin card.</div>
+        </details>
+        <details>
+          <summary>Is my draft saved anywhere?</summary>
+          <div class="faq-body">Not server-side. The pack lives in memory in the browser until you press Export, so export or save your work before closing the tab.</div>
+        </details>
+        <details>
+          <summary>Can I set the <code>date</code> field myself?</summary>
+          <div class="faq-body">Not in the Creator &mdash; it's written automatically at export time as an ISO 8601 timestamp. If you generate a file with a script, you can include your own.</div>
+        </details>
+        <details>
+          <summary>How do I update a pack I already exported?</summary>
+          <div class="faq-body">Import the file, edit the stickers or description, and export again. Re-exporting writes a brand-new <code>&lt;packId&gt;.dpfstickers</code> with the full current sticker set.</div>
+        </details>
+      </div>
+
+      <div class="doc-footer">
+        <span>Sticker Pack Developer Docs &middot; .dpfstickers reference</span>
+        <span>Updated 2026-11-29 &nbsp;&middot;&nbsp; <a href="#overview">Back to top &uarr;</a></span>
+      </div>
     </section>
 
   </div>
@@ -408,6 +822,11 @@
     <a href="#fields"><span data-i18n="toc-fields">Field reference</span></a>
     <a href="#validation"><span data-i18n="toc-validation">Validation rules</span></a>
     <a href="#exporting"><span data-i18n="toc-exporting">Exporting &amp; file naming</span></a>
+    <a href="#publishing"><span>Publishing to the store</span></a>
+    <a href="#scripting"><span>Generating packs with scripts</span></a>
+    <a href="#schema"><span>JSON Schema</span></a>
+    <a href="#troubleshooting"><span>Troubleshooting</span></a>
+    <a href="#faq"><span>FAQ</span></a>
   </aside>
 
 </main>
@@ -456,7 +875,7 @@
       'ov-kicker': "A sticker pack is a single JSON file, exported with a <code>.dpfstickers</code> extension, that bundles pack metadata together with a list of individual stickers. It's built entirely client-side by the Sticker Pack Creator — no server upload is required just to create one.",
       'ov-p1': 'At a high level, three things happen when you build a pack:',
       'ov-li1': "You fill in the pack's identity — a <strong>Pack ID</strong>, a display <strong>Name</strong>, an <strong>Author</strong>, and an optional <strong>Description</strong> (up to 500 characters).",
-      'ov-li2': 'You add stickers one at a time by pasting an <code>https://</code> image URL. Each image is checked as you add it, and again in the gallery, against the recommended sticker dimensions.',
+      'ov-li2': 'You add stickers one at a time &mdash; either by <strong>uploading an image</strong> or by pasting an <code>https://</code> image URL. Each image is checked as you add it, and again in the gallery, against the recommended sticker dimensions.',
       'ov-li3': 'Once every sticker has a unique, non-empty ID and at least two stickers are present, <strong>Export to Sticker Pack</strong> unlocks and downloads a single <code>&lt;packId&gt;.dpfstickers</code> file to your device.',
       'ov-placeholder': 'Screenshot placeholder — the Sticker Pack Creator with a populated pack',
       'ov-callout-title': 'Nothing is uploaded until you export',
@@ -468,7 +887,7 @@
       'req-kicker': 'Every image you add is checked against the same rules the app enforces once a pack is actually installed and displayed.',
       'req-li1': '<strong>Count:</strong> a pack needs at least <strong>2</strong> stickers to export, and the Creator stops accepting new ones at <strong>50</strong>.',
       'req-li2': '<strong>Dimensions:</strong> images are added at up to <strong>250×250</strong> — anything larger is rejected outright at add time. Once in the gallery, anything below <strong>200×200</strong> or above <strong>255×255</strong> is flagged so you can swap it before exporting.',
-      'req-li3': "<strong>Source:</strong> every image is added by <code>https://</code> URL only — there's no local file upload, so the URL must stay reachable for the sticker to keep working after import.",
+      'req-li3': "<strong>Source:</strong> images can be added by <strong>uploading a file</strong> in the web maker, or by pasting an <code>https://</code> URL. If you use a URL, it must stay reachable for the sticker to keep working after import.",
       'req-li4': '<strong>IDs:</strong> every sticker needs its own non-empty, unique <code>id</code>. Duplicate or missing IDs are called out per-sticker and block export until fixed.',
       'req-placeholder': 'Screenshot placeholder — size warnings on an out-of-range sticker',
       'req-callout-title': 'Stickers display at a fixed size in the app',
@@ -476,7 +895,7 @@
       'cr-kicker': "The whole flow lives on one page — the Sticker Tool — with no separate submit step; the finished file downloads straight to your device.",
       'cr-step1': '<strong>Open the Sticker Tool</strong> and fill in Pack ID, Pack Name, and Pack Author — these three fields lock once you import an existing pack, but stay editable while building a new one.',
       'cr-step2': 'Add a short <strong>Description</strong> if you want one (optional, 500 characters max).',
-      'cr-step3': 'Click the <strong>+</strong> card to open the image dialog, paste an <code>https://</code> image URL, and confirm — the sticker is added to the gallery with a live dimension check.',
+      'cr-step3': 'Click the <strong>+</strong> card to open the image dialog, then either upload an image or paste an <code>https://</code> image URL, and confirm — the sticker is added to the gallery with a live dimension check.',
       'cr-step4': "Give every sticker a unique <strong>ID</strong> and, optionally, a display <strong>Name</strong>. Click a sticker's image again to swap its URL, or use the delete icon to remove it.",
       'cr-step5': 'Once you have at least 2 valid, uniquely-IDed stickers, <strong>Export to Sticker Pack</strong> unlocks — click it to download <code>&lt;packId&gt;.dpfstickers</code>.',
       'im-p1': 'Use <strong>Import from Pack</strong> to load a <code>.dpfstickers</code> file back into the tool for editing.',
@@ -555,7 +974,7 @@
       'ov-kicker': 'Набор стикеров — это единый JSON-файл, экспортируемый с расширением <code>.dpfstickers</code>, который объединяет метаданные набора со списком отдельных стикеров. Он полностью собирается на стороне клиента инструментом Sticker Pack Creator — для его создания не требуется загрузка на сервер.',
       'ov-p1': 'На высоком уровне при создании набора происходят три вещи:',
       'ov-li1': 'Вы заполняете данные набора — <strong>Pack ID</strong>, отображаемое <strong>имя</strong>, <strong>автора</strong> и необязательное <strong>описание</strong> (до 500 символов).',
-      'ov-li2': 'Вы добавляете стикеры по одному, вставляя URL изображения по <code>https://</code>. Каждое изображение проверяется при добавлении и повторно в галерее на соответствие рекомендуемым размерам.',
+      'ov-li2': 'Вы добавляете стикеры по одному — либо <strong>загружая изображение</strong>, либо вставляя URL изображения по <code>https://</code>. Каждое изображение проверяется при добавлении и повторно в галерее на соответствие рекомендуемым размерам.',
       'ov-li3': 'Как только у каждого стикера появляется уникальный непустой ID и присутствует хотя бы два стикера, кнопка <strong>Export to Sticker Pack</strong> становится активной и скачивает единый файл <code>&lt;packId&gt;.dpfstickers</code> на ваше устройство.',
       'ov-placeholder': 'Место для скриншота — Sticker Pack Creator с заполненным набором',
       'ov-callout-title': 'Ничего не загружается до экспорта',
@@ -567,7 +986,7 @@
       'req-kicker': 'Каждое добавляемое изображение проверяется по тем же правилам, что применяет приложение, когда набор фактически установлен и отображается.',
       'req-li1': '<strong>Количество:</strong> для экспорта набору нужно как минимум <strong>2</strong> стикера, а Creator перестаёт принимать новые после <strong>50</strong>.',
       'req-li2': '<strong>Размеры:</strong> изображения добавляются с размером не более <strong>250×250</strong> — всё большее отклоняется сразу при добавлении. В галерее всё, что меньше <strong>200×200</strong> или больше <strong>255×255</strong>, помечается, чтобы вы могли заменить его перед экспортом.',
-      'req-li3': '<strong>Источник:</strong> каждое изображение добавляется только по URL <code>https://</code> — локальной загрузки файлов нет, поэтому URL должен оставаться доступным, чтобы стикер продолжал работать после импорта.',
+      'req-li3': '<strong>Источник:</strong> изображение можно добавить, <strong>загрузив файл</strong> в веб-редакторе, или вставив URL по <code>https://</code>. При использовании URL он должен оставаться доступным, чтобы стикер продолжал работать после импорта.',
       'req-li4': '<strong>ID:</strong> каждому стикеру нужен собственный непустой уникальный <code>id</code>. Дублирующиеся или отсутствующие ID отмечаются для конкретного стикера и блокируют экспорт до исправления.',
       'req-placeholder': 'Место для скриншота — предупреждения о размере у стикера вне диапазона',
       'req-callout-title': 'В приложении стикеры отображаются фиксированного размера',
@@ -575,7 +994,7 @@
       'cr-kicker': 'Весь процесс происходит на одной странице — Sticker Tool — без отдельного шага отправки; готовый файл скачивается прямо на ваше устройство.',
       'cr-step1': 'Откройте Sticker Tool и заполните Pack ID, Pack Name и Pack Author — эти три поля блокируются после импорта существующего набора, но свободно редактируются при создании нового.',
       'cr-step2': 'При желании добавьте короткое <strong>описание</strong> (необязательно, максимум 500 символов).',
-      'cr-step3': 'Нажмите на карточку <strong>+</strong>, чтобы открыть диалог изображения, вставьте URL изображения по <code>https://</code> и подтвердите — стикер добавится в галерею с проверкой размеров на лету.',
+      'cr-step3': 'Нажмите на карточку <strong>+</strong>, чтобы открыть диалог изображения, затем загрузите изображение или вставьте URL изображения по <code>https://</code> и подтвердите — стикер добавится в галерею с проверкой размеров на лету.',
       'cr-step4': 'Дайте каждому стикеру уникальный <strong>ID</strong> и, при желании, отображаемое <strong>имя</strong>. Нажмите на изображение стикера ещё раз, чтобы заменить URL, либо используйте значок удаления.',
       'cr-step5': 'Как только у вас будет минимум 2 валидных стикера с уникальными ID, кнопка <strong>Export to Sticker Pack</strong> разблокируется — нажмите её, чтобы скачать <code>&lt;packId&gt;.dpfstickers</code>.',
       'im-p1': 'Используйте <strong>Import from Pack</strong>, чтобы загрузить файл <code>.dpfstickers</code> обратно в инструмент для редактирования.',
@@ -654,7 +1073,7 @@
       'ov-kicker': 'スタンプパックは <code>.dpfstickers</code> 拡張子でエクスポートされる単一の JSON ファイルで、パックのメタデータと個々のスタンプのリストをまとめたものです。すべて Sticker Pack Creator によってクライアント側で構築され、作成のためだけにサーバーへのアップロードは必要ありません。',
       'ov-p1': '大まかに言うと、パックを作成する際には次の3つのことが行われます。',
       'ov-li1': '<strong>Pack ID</strong>、表示用の<strong>名前</strong>、<strong>作者</strong>、そして任意の<strong>説明</strong>(最大500文字)といったパックの基本情報を入力します。',
-      'ov-li2': '<code>https://</code> の画像URLを貼り付けて、スタンプを1つずつ追加します。各画像は追加時、およびギャラリー内で再度、推奨サイズと照合されます。',
+      'ov-li2': 'スタンプは1つずつ追加します。<strong>画像をアップロード</strong>するか、<code>https://</code> の画像URLを貼り付けます。各画像は追加時、およびギャラリー内で再度、推奨サイズと照合されます。',
       'ov-li3': 'すべてのスタンプに一意で空でないIDが付き、かつ2個以上のスタンプがある状態になると、<strong>Export to Sticker Pack</strong> が有効になり、単一の <code>&lt;packId&gt;.dpfstickers</code> ファイルが端末にダウンロードされます。',
       'ov-placeholder': 'スクリーンショットのプレースホルダー — パックが入力された Sticker Pack Creator',
       'ov-callout-title': 'エクスポートするまで何もアップロードされません',
@@ -666,7 +1085,7 @@
       'req-kicker': '追加する各画像は、パックが実際にインストールされ表示される際にアプリが適用するのと同じルールでチェックされます。',
       'req-li1': '<strong>個数:</strong> エクスポートには最低 <strong>2個</strong> のスタンプが必要で、Creator は <strong>50個</strong> を超えると新規追加を受け付けなくなります。',
       'req-li2': '<strong>サイズ:</strong> 画像は最大 <strong>250×250</strong> で追加され、それを超えるものは追加時点で拒否されます。ギャラリーに入った後は、<strong>200×200</strong> 未満または <strong>255×255</strong> 超のものにフラグが立ち、エクスポート前に差し替えることができます。',
-      'req-li3': '<strong>ソース:</strong> 画像は <code>https://</code> のURLでのみ追加され、ローカルファイルのアップロードはありません。そのため、インポート後もスタンプが機能し続けるにはURLが到達可能な状態を保つ必要があります。',
+      'req-li3': '<strong>ソース:</strong> 画像は、ウェブメーカーで<strong>ファイルをアップロード</strong>するか、<code>https://</code> のURLを貼り付けて追加できます。URLを使う場合は、インポート後もスタンプが機能し続けるよう、URLが到達可能な状態を保つ必要があります。',
       'req-li4': '<strong>ID:</strong> すべてのスタンプには固有で空でない <code>id</code> が必要です。重複または未入力のIDはスタンプごとに指摘され、修正されるまでエクスポートがブロックされます。',
       'req-placeholder': 'スクリーンショットのプレースホルダー — 範囲外のスタンプに対するサイズ警告',
       'req-callout-title': 'アプリ内でスタンプは固定サイズで表示されます',
@@ -674,7 +1093,7 @@
       'cr-kicker': '一連の作業はすべて Sticker Tool という1つのページ上で行われ、別途の送信ステップはありません。完成したファイルはそのまま端末にダウンロードされます。',
       'cr-step1': 'Sticker Tool を開き、Pack ID、Pack Name、Pack Author を入力します — これら3つのフィールドは既存パックをインポートするとロックされますが、新規作成中は自由に編集できます。',
       'cr-step2': '必要であれば短い<strong>説明</strong>を追加します(任意、最大500文字)。',
-      'cr-step3': '<strong>+</strong> カードをクリックして画像ダイアログを開き、<code>https://</code> の画像URLを貼り付けて確定します — スタンプがリアルタイムのサイズチェックとともにギャラリーに追加されます。',
+      'cr-step3': '<strong>+</strong> カードをクリックして画像ダイアログを開き、画像をアップロードするか <code>https://</code> の画像URLを貼り付けて確定します — スタンプがリアルタイムのサイズチェックとともにギャラリーに追加されます。',
       'cr-step4': '各スタンプに一意の<strong>ID</strong>と、必要に応じて表示用の<strong>名前</strong>を付けます。スタンプの画像を再度クリックするとURLを差し替えられ、削除アイコンで削除できます。',
       'cr-step5': '有効で一意なIDを持つスタンプが2個以上そろうと、<strong>Export to Sticker Pack</strong> が有効になります — クリックして <code>&lt;packId&gt;.dpfstickers</code> をダウンロードしてください。',
       'im-p1': '<strong>Import from Pack</strong> を使って、<code>.dpfstickers</code> ファイルをツールに読み込み、編集します。',
@@ -753,7 +1172,7 @@
       'ov-kicker': 'Ein Sticker-Paket ist eine einzelne JSON-Datei, die mit der Endung <code>.dpfstickers</code> exportiert wird und die Metadaten des Pakets zusammen mit einer Liste einzelner Sticker enthält. Es wird vollständig clientseitig vom Sticker Pack Creator erstellt — für die Erstellung ist kein Server-Upload erforderlich.',
       'ov-p1': 'Grob zusammengefasst passieren beim Erstellen eines Pakets drei Dinge:',
       'ov-li1': 'Sie geben die Identität des Pakets ein — eine <strong>Pack-ID</strong>, einen angezeigten <strong>Namen</strong>, einen <strong>Autor</strong> und eine optionale <strong>Beschreibung</strong> (bis zu 500 Zeichen).',
-      'ov-li2': 'Sie fügen Sticker nacheinander hinzu, indem Sie eine <code>https://</code>-Bild-URL einfügen. Jedes Bild wird beim Hinzufügen und erneut in der Galerie anhand der empfohlenen Sticker-Maße geprüft.',
+      'ov-li2': 'Sie fügen Sticker nacheinander hinzu — entweder, indem Sie <strong>ein Bild hochladen</strong>, oder indem Sie eine <code>https://</code>-Bild-URL einfügen. Jedes Bild wird beim Hinzufügen und erneut in der Galerie anhand der empfohlenen Sticker-Maße geprüft.',
       'ov-li3': 'Sobald jeder Sticker eine eindeutige, nicht leere ID hat und mindestens zwei Sticker vorhanden sind, wird <strong>Export to Sticker Pack</strong> aktiv und lädt eine einzelne <code>&lt;packId&gt;.dpfstickers</code>-Datei auf Ihr Gerät herunter.',
       'ov-placeholder': 'Screenshot-Platzhalter — der Sticker Pack Creator mit einem gefüllten Paket',
       'ov-callout-title': 'Nichts wird hochgeladen, bevor Sie exportieren',
@@ -765,7 +1184,7 @@
       'req-kicker': 'Jedes hinzugefügte Bild wird nach denselben Regeln geprüft, die die App durchsetzt, sobald ein Paket tatsächlich installiert und angezeigt wird.',
       'req-li1': '<strong>Anzahl:</strong> Ein Paket benötigt mindestens <strong>2</strong> Sticker zum Exportieren, und der Creator nimmt ab <strong>50</strong> keine weiteren mehr an.',
       'req-li2': '<strong>Maße:</strong> Bilder werden mit bis zu <strong>250×250</strong> hinzugefügt — alles Größere wird beim Hinzufügen sofort abgelehnt. In der Galerie wird alles unter <strong>200×200</strong> oder über <strong>255×255</strong> markiert, damit Sie es vor dem Export austauschen können.',
-      'req-li3': '<strong>Quelle:</strong> Jedes Bild wird ausschließlich per <code>https://</code>-URL hinzugefügt — es gibt keinen lokalen Datei-Upload, daher muss die URL erreichbar bleiben, damit der Sticker nach dem Import weiterhin funktioniert.',
+      'req-li3': '<strong>Quelle:</strong> Bilder können im Web-Maker per <strong>Datei-Upload</strong> oder durch Einfügen einer <code>https://</code>-URL hinzugefügt werden. Bei einer URL muss diese erreichbar bleiben, damit der Sticker nach dem Import weiterhin funktioniert.',
       'req-li4': '<strong>IDs:</strong> Jeder Sticker benötigt eine eigene, nicht leere, eindeutige <code>id</code>. Doppelte oder fehlende IDs werden pro Sticker angezeigt und blockieren den Export, bis sie behoben sind.',
       'req-placeholder': 'Screenshot-Platzhalter — Größenwarnungen bei einem Sticker außerhalb des zulässigen Bereichs',
       'req-callout-title': 'Sticker werden in der App in fester Größe angezeigt',
@@ -773,7 +1192,7 @@
       'cr-kicker': 'Der gesamte Ablauf findet auf einer einzigen Seite statt — dem Sticker Tool — ohne separaten Absende-Schritt; die fertige Datei wird direkt auf Ihr Gerät heruntergeladen.',
       'cr-step1': 'Öffnen Sie das Sticker Tool und füllen Sie Pack ID, Pack Name und Pack Author aus — diese drei Felder werden gesperrt, sobald Sie ein bestehendes Paket importieren, bleiben aber beim Erstellen eines neuen frei editierbar.',
       'cr-step2': 'Fügen Sie bei Bedarf eine kurze <strong>Beschreibung</strong> hinzu (optional, maximal 500 Zeichen).',
-      'cr-step3': 'Klicken Sie auf die <strong>+</strong>-Karte, um den Bilddialog zu öffnen, fügen Sie eine <code>https://</code>-Bild-URL ein und bestätigen Sie — der Sticker wird der Galerie mit einer Live-Maßprüfung hinzugefügt.',
+      'cr-step3': 'Klicken Sie auf die <strong>+</strong>-Karte, um den Bilddialog zu öffnen, laden Sie dann ein Bild hoch oder fügen Sie eine <code>https://</code>-Bild-URL ein und bestätigen Sie — der Sticker wird der Galerie mit einer Live-Maßprüfung hinzugefügt.',
       'cr-step4': 'Geben Sie jedem Sticker eine eindeutige <strong>ID</strong> und optional einen angezeigten <strong>Namen</strong>. Klicken Sie erneut auf das Bild eines Stickers, um dessen URL auszutauschen, oder verwenden Sie das Lösch-Symbol, um ihn zu entfernen.',
       'cr-step5': 'Sobald Sie mindestens 2 gültige Sticker mit eindeutigen IDs haben, wird <strong>Export to Sticker Pack</strong> aktiv — klicken Sie darauf, um <code>&lt;packId&gt;.dpfstickers</code> herunterzuladen.',
       'im-p1': 'Verwenden Sie <strong>Import from Pack</strong>, um eine <code>.dpfstickers</code>-Datei zur Bearbeitung wieder in das Tool zu laden.',
@@ -852,7 +1271,7 @@
       'ov-kicker': 'Un pack de stickers es un único archivo JSON, exportado con la extensión <code>.dpfstickers</code>, que agrupa los metadatos del pack junto con una lista de stickers individuales. Se construye por completo en el cliente mediante el Sticker Pack Creator — no hace falta subirlo a ningún servidor solo para crearlo.',
       'ov-p1': 'A grandes rasgos, ocurren tres cosas al construir un pack:',
       'ov-li1': 'Completas la identidad del pack — un <strong>Pack ID</strong>, un <strong>nombre</strong> para mostrar, un <strong>autor</strong> y una <strong>descripción</strong> opcional (hasta 500 caracteres).',
-      'ov-li2': 'Agregas stickers uno por uno pegando una URL de imagen <code>https://</code>. Cada imagen se comprueba al agregarla, y de nuevo en la galería, según las dimensiones recomendadas.',
+      'ov-li2': 'Agregas stickers uno por uno, ya sea <strong>subiendo una imagen</strong> o pegando una URL de imagen <code>https://</code>. Cada imagen se comprueba al agregarla, y de nuevo en la galería, según las dimensiones recomendadas.',
       'ov-li3': 'En cuanto cada sticker tiene un ID único y no vacío y hay al menos dos stickers, se habilita <strong>Export to Sticker Pack</strong>, que descarga un único archivo <code>&lt;packId&gt;.dpfstickers</code> en tu dispositivo.',
       'ov-placeholder': 'Marcador de captura de pantalla — el Sticker Pack Creator con un pack completo',
       'ov-callout-title': 'Nada se sube hasta que exportas',
@@ -864,7 +1283,7 @@
       'req-kicker': 'Cada imagen que agregas se comprueba con las mismas reglas que la app aplica una vez que un pack se instala y se muestra realmente.',
       'req-li1': '<strong>Cantidad:</strong> un pack necesita al menos <strong>2</strong> stickers para exportarse, y el Creator deja de aceptar nuevos al llegar a <strong>50</strong>.',
       'req-li2': '<strong>Dimensiones:</strong> las imágenes se agregan con un tamaño máximo de <strong>250×250</strong> — cualquier imagen mayor se rechaza directamente al agregarla. Una vez en la galería, todo lo que esté por debajo de <strong>200×200</strong> o por encima de <strong>255×255</strong> se marca para que puedas reemplazarlo antes de exportar.',
-      'req-li3': '<strong>Origen:</strong> cada imagen se agrega solo mediante una URL <code>https://</code> — no hay carga de archivos locales, por lo que la URL debe seguir siendo accesible para que el sticker funcione tras importarlo.',
+      'req-li3': '<strong>Origen:</strong> las imágenes se pueden agregar <strong>subiendo un archivo</strong> en el creador web o pegando una URL <code>https://</code>. Si usas una URL, debe seguir siendo accesible para que el sticker funcione tras importarlo.',
       'req-li4': '<strong>IDs:</strong> cada sticker necesita su propio <code>id</code> único y no vacío. Los IDs duplicados o faltantes se señalan por sticker y bloquean la exportación hasta corregirse.',
       'req-placeholder': 'Marcador de captura de pantalla — avisos de tamaño en un sticker fuera de rango',
       'req-callout-title': 'Los stickers se muestran a un tamaño fijo en la app',
@@ -872,7 +1291,7 @@
       'cr-kicker': 'Todo el flujo ocurre en una sola página — la Sticker Tool — sin un paso de envío aparte; el archivo terminado se descarga directamente a tu dispositivo.',
       'cr-step1': 'Abre la Sticker Tool y completa Pack ID, Pack Name y Pack Author — estos tres campos se bloquean en cuanto importas un pack existente, pero son editables libremente mientras creas uno nuevo.',
       'cr-step2': 'Agrega una breve <strong>descripción</strong> si lo deseas (opcional, máximo 500 caracteres).',
-      'cr-step3': 'Haz clic en la tarjeta <strong>+</strong> para abrir el diálogo de imagen, pega una URL de imagen <code>https://</code> y confirma — el sticker se agrega a la galería con una comprobación de dimensiones en tiempo real.',
+      'cr-step3': 'Haz clic en la tarjeta <strong>+</strong> para abrir el diálogo de imagen, luego sube una imagen o pega una URL de imagen <code>https://</code> y confirma — el sticker se agrega a la galería con una comprobación de dimensiones en tiempo real.',
       'cr-step4': 'Asigna a cada sticker un <strong>ID</strong> único y, opcionalmente, un <strong>nombre</strong> para mostrar. Haz clic de nuevo en la imagen de un sticker para cambiar su URL, o usa el icono de eliminar para quitarlo.',
       'cr-step5': 'En cuanto tengas al menos 2 stickers válidos con IDs únicos, se habilita <strong>Export to Sticker Pack</strong> — haz clic para descargar <code>&lt;packId&gt;.dpfstickers</code>.',
       'im-p1': 'Usa <strong>Import from Pack</strong> para cargar de nuevo un archivo <code>.dpfstickers</code> en la herramienta y editarlo.',
@@ -1083,6 +1502,97 @@
       a.style.display = (!q || a.textContent.toLowerCase().includes(q)) ? 'block' : 'none';
     });
   }
+</script>
+
+<script>
+(function () {
+  /* ---- tiny syntax highlighter (no green) ---- */
+  var esc = function (s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+  var JS_KW = 'import|from|const|let|var|function|return|new|for|of|if|else|in|null|true|false|undefined|export|async|await';
+  var PY_KW = 'import|from|as|def|return|with|for|in|if|else|None|True|False|not|and|or';
+  var STR = '"(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`';
+  function build(lang) {
+    var com = lang === 'py' ? '#[^\\n]*' : lang === 'json' ? '(?!)' : '\\/\\/[^\\n]*';
+    var kw = lang === 'py' ? PY_KW : lang === 'json' ? 'true|false|null' : JS_KW;
+    return new RegExp('(' + com + ')|(' + STR + ')|(\\b\\d+(?:\\.\\d+)?\\b)|(\\b(?:' + kw + ')\\b)', 'g');
+  }
+  document.querySelectorAll('pre[data-hl]').forEach(function (pre) {
+    var lang = pre.getAttribute('data-hl');
+    var src = pre.textContent, re = build(lang), out = '', last = 0, m;
+    while ((m = re.exec(src)) !== null) {
+      out += esc(src.slice(last, m.index));
+      var cls = m[1] ? 'tok-com' : m[2] ? 'tok-str' : m[3] ? 'tok-num' : 'tok-kw';
+      if (m[2] && lang === 'json' && /^\s*:/.test(src.slice(m.index + m[0].length))) cls = 'tok-key';
+      out += '<span class="' + cls + '">' + esc(m[0]) + '</span>';
+      last = m.index + m[0].length;
+      if (m[0].length === 0) re.lastIndex++;
+    }
+    pre.innerHTML = out + esc(src.slice(last));
+  });
+
+  /* ---- tabs ---- */
+  document.querySelectorAll('.code-tabs').forEach(function (g) {
+    var btns = g.querySelectorAll('.tab-btn'), panels = g.querySelectorAll('.tab-panel');
+    btns.forEach(function (b, i) {
+      b.addEventListener('click', function () {
+        btns.forEach(function (x) { x.classList.toggle('active', x === b); });
+        panels.forEach(function (p, j) { p.classList.toggle('active', j === i); });
+      });
+    });
+  });
+
+  /* ---- heading anchors (h2 only, so translations don't wipe them) ---- */
+  document.querySelectorAll('section.doc-section').forEach(function (s) {
+    var h = s.querySelector('h2');
+    if (!h || !s.id) return;
+    var a = document.createElement('a');
+    a.className = 'anchor'; a.href = '#' + s.id; a.textContent = '#'; a.setAttribute('aria-label', 'Link to this section');
+    h.appendChild(a);
+  });
+
+  /* ---- live sidebar search + "/" shortcut ---- */
+  var searchInput = document.querySelector('.side-search input');
+  function liveFilter(q) {
+    q = q.trim().toLowerCase();
+    document.querySelectorAll('.side-col .nav-group').forEach(function (g) {
+      var any = false;
+      g.querySelectorAll('a').forEach(function (a) {
+        var show = !q || a.textContent.toLowerCase().indexOf(q) !== -1;
+        a.style.display = show ? 'block' : 'none';
+        if (show) any = true;
+      });
+      g.style.display = any ? '' : 'none';
+    });
+  }
+  if (searchInput) {
+    searchInput.addEventListener('input', function (e) { liveFilter(e.target.value); });
+    document.addEventListener('keydown', function (e) {
+      var tag = (document.activeElement && document.activeElement.tagName) || '';
+      if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA') { e.preventDefault(); searchInput.focus(); }
+      if (e.key === 'Escape' && document.activeElement === searchInput) { searchInput.value = ''; liveFilter(''); searchInput.blur(); }
+    });
+  }
+
+  /* ---- reading progress + back to top ---- */
+  var bar = document.getElementById('progress'), top = document.getElementById('backTop');
+  function scroller() {
+    var b = document.body, d = document.documentElement;
+    return (b.scrollHeight > b.clientHeight + 1 && b.scrollTop > 0) || (b.scrollHeight - b.clientHeight > d.scrollHeight - d.clientHeight) ? b : d;
+  }
+  function update() {
+    var s = scroller(), max = s.scrollHeight - s.clientHeight;
+    var y = Math.max(s.scrollTop, window.scrollY || 0);
+    if (bar) bar.style.width = (max > 0 ? Math.min(100, (y / max) * 100) : 0) + '%';
+    if (top) top.classList.toggle('show', y > 600);
+  }
+  document.addEventListener('scroll', update, true);
+  window.addEventListener('resize', update);
+  if (top) top.addEventListener('click', function () {
+    var s = scroller();
+    (s === document.documentElement ? window : s).scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  update();
+})();
 </script>
 
 </body>

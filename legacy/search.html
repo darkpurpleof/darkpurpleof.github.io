@@ -4,11 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Search Users</title>
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-        import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
-        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
 
+    <script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore-compat.js"></script>
+    <script type="module" src="/dp-topbar.js"></script>
+
+    <script>
         // Firebase Config
         const firebaseConfig = {
             apiKey: "AIzaSyCAPZF2zwU6z5rhikrIVZ4TVxf1tS5aTbA",
@@ -21,13 +23,13 @@
             measurementId: "G-S2X2JYC8Z0"
         };
 
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        const auth = getAuth(app);
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
 
         let currentUserEmail = null;
 
-        onAuthStateChanged(auth, (user) => {
+        auth.onAuthStateChanged((user) => {
             if (!user) {
                 window.location.href = "/login";
                 return;
@@ -36,7 +38,7 @@
         });
 
         async function fetchUsers() {
-            const snapshot = await getDocs(collection(db, "user_data"));
+            const snapshot = await db.collection("user_data").get();
             const users = [];
             snapshot.forEach(docSnap => {
                 users.push({ email: docSnap.id, ...docSnap.data() });
@@ -158,11 +160,20 @@
             color: var(--text-color);
             font-family: 'Orbitron', sans-serif;
             margin: 0;
-            padding: 1rem;
+            padding: 0 1rem 1rem;
             display: flex;
             flex-direction: column;
             align-items: center;
             text-align: center;
+        }
+
+        dp-topbar {
+            display: block;
+            align-self: stretch;
+            margin: 0 -1rem 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
         }
 
         h1 {
@@ -272,6 +283,7 @@
     </style>
 </head>
 <body>
+    <dp-topbar></dp-topbar>
     <h1>Search Users</h1>
     <div class="search-container">
         <img src="/assets/search.png" alt="Search">

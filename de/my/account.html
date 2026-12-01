@@ -229,6 +229,115 @@
       .appbar { top: 0; }
       .grid-two { grid-template-columns: 1fr; }
     }
+
+    /* ================= SQUARE-Y ================= */
+    :root{
+      --radius-card: 4px;
+      --radius-item: 3px;
+      --ease: cubic-bezier(.2,.8,.2,1);
+    }
+    body{ color-scheme: dark; }
+    body.light{ color-scheme: light; }
+
+    .card{ border-radius:4px; border-left:3px solid var(--accent); transition:border-color .25s var(--ease), box-shadow .25s var(--ease), transform .25s var(--ease); }
+    .card:hover{ border-left-color:#a855f7; box-shadow:0 8px 24px rgba(0,0,0,.28); transform:translateY(-1px); }
+    .status-card{ border-radius:4px; }
+    .modal{ border-radius:6px; border-top:3px solid var(--accent); }
+    .item, .appbar .menu-btn, .card-header .header-action{ border-radius:3px; }
+    .pill{ border-radius:3px; }
+    .slider{ border-radius:3px; }
+    .slider:before{ border-radius:2px; }
+    .input, .select{ border-radius:4px; }
+    .text-btn{ border-radius:3px; border:1px solid transparent; }
+    .text-btn:hover{ border-color:var(--border); }
+    .region-opt{ border-radius:3px; }
+    .field[style*="max-height"]{ border-radius:4px !important; }
+    #toast{ border-radius:4px; }
+    :focus-visible{ border-radius:3px; }
+
+    /* ================= DROPDOWN LIGHTING ================= */
+    .select{
+      appearance:none; -webkit-appearance:none;
+      background-color:var(--card);
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a8a8a8' stroke-width='2'/%3E%3C/svg%3E");
+      background-repeat:no-repeat; background-position:right 12px center;
+      padding-right:34px; cursor:pointer;
+      transition:border-color .2s var(--ease), box-shadow .2s var(--ease), background-color .2s;
+    }
+    .select:hover{ border-color:rgba(168,85,247,.45); }
+    .select option{ background:var(--card); color:var(--text); padding:8px; }
+    .select option:checked, .select option:hover{ background:var(--accent-strong); color:#fff; }
+    body.light .select{ background-color:#fff; }
+    .input:focus, .select:focus{ border-color:#a855f7; box-shadow:0 0 0 3px rgba(168,85,247,.22); }
+    #regionList .region-opt{ transition:background .15s, padding-left .15s var(--ease); }
+    .region-opt:hover{ background:rgba(168,85,247,.14); padding-left:16px; }
+
+    /* ================= ANIMATIONS ================= */
+    @keyframes rise{ from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none} }
+    @keyframes fadeIn{ from{opacity:0} to{opacity:1} }
+    @keyframes pop{ from{opacity:0; transform:translateY(12px) scale(.96)} to{opacity:1; transform:none} }
+    @keyframes toastIn{ from{opacity:0; transform:translate(-50%,-14px)} to{opacity:1; transform:translate(-50%,0)} }
+    @keyframes slideIn{ from{opacity:0; transform:translateX(-10px)} to{opacity:1; transform:none} }
+
+    .appbar{ animation:fadeIn .35s var(--ease) both; }
+    .page-sub{ animation:slideIn .45s var(--ease) both; }
+    .status-card{ animation:rise .45s var(--ease) both; }
+    .card{ animation:rise .55s var(--ease) both; }
+    #cardUserInfo{ animation-delay:.05s } #cardProfile{ animation-delay:.12s }
+    #cardExtras{ animation-delay:.19s }   #cardInfo{ animation-delay:.26s }
+    #cardDebug{ animation-delay:.05s }
+
+    .overlay.show{ animation:fadeIn .2s ease both; backdrop-filter:blur(3px); }
+    .overlay.show .modal{ animation:pop .28s var(--ease) both; }
+    #toast{ animation:toastIn .3s var(--ease) both; }
+
+    .item{ position:relative; transition:background .18s, padding-left .22s var(--ease); }
+    .item::before{
+      content:""; position:absolute; left:0; top:18%; bottom:18%; width:3px; background:var(--accent-strong);
+      transform:scaleY(0); transition:transform .22s var(--ease);
+    }
+    .item:hover:not(.disabled)::before{ transform:scaleY(1); }
+    .item:hover:not(.disabled){ padding-left:14px; }
+    .item:active:not(.disabled){ transform:scale(.99); }
+    .item-trail svg{ transition:transform .22s var(--ease); }
+    .item:hover .item-trail svg{ transform:translate(3px,-3px); color:var(--text); }
+    .slider:before{ transition:transform .22s var(--ease), width .15s; }
+    .switch input:active + .slider:before{ width:21px; }
+    .switch input:checked:active + .slider:before{ transform:translateX(13px); }
+    .status-card.is-clickable{ transition:transform .2s var(--ease), filter .2s; }
+    .status-card.is-clickable:hover{ transform:translateY(-2px); filter:brightness(1.12); }
+    .text-btn{ transition:background .15s, transform .1s; }
+    .text-btn:active{ transform:scale(.95); }
+
+    /* ================= DEACTIVATE ================= */
+    .item.is-danger .item-title{ color:#f7b7b7; }
+    .item.is-danger:hover:not(.disabled)::before{ background:var(--danger); }
+    .deact-list{ margin:10px 0 12px; padding:0; list-style:none; }
+    .deact-list li{ position:relative; padding:7px 0 7px 22px; font-size:13px; line-height:1.5; border-bottom:1px solid var(--border); }
+    .deact-list li:last-child{ border-bottom:none; }
+    .deact-list li::before{ content:"\00d7"; position:absolute; left:4px; top:5px; color:#f7b7b7; font-weight:700; font-size:16px; }
+    .deact-ok{ border-left:3px solid var(--accent); background:var(--soft); padding:10px 12px; border-radius:3px; margin:0 0 6px; }
+    .modal.is-danger{ border-top-color:var(--danger); }
+    .text-btn.danger-solid{ background:var(--danger); color:#fff; }
+    .text-btn.danger-solid:hover{ filter:brightness(1.12); background:var(--danger); }
+    .text-btn:disabled{ opacity:.5; cursor:default; }
+
+    /* ================= DESKTOP LAYOUT ================= */
+    @media (min-width: 900px){
+      .appbar, .page-shell{ max-width:1120px; }
+      .appbar{ padding:18px 32px; }
+      .appbar h1{ font-size:22px; }
+      .page-shell{ padding:28px 32px 90px; column-count:2; column-gap:24px; }
+      .page-shell > .page-sub, .page-shell > #permissionCard{ column-span:all; }
+      .card{ break-inside:avoid; margin-bottom:24px; padding:20px 22px; }
+      .card-header h2{ font-size:16px; }
+      .item{ padding:14px 10px; }
+      .modal{ width:min(520px,100%); }
+    }
+    @media (min-width: 1400px){
+      .appbar, .page-shell{ max-width:1320px; }
+      .page-shell{ column-count:3; column-gap:28px; }
+    }
   </style>
 
   <script>
@@ -414,6 +523,21 @@
       <div class="modal-actions">
         <button class="text-btn" type="button" data-close="confirmModal">Cancel</button>
         <button class="text-btn danger" id="btnConfirmAction" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="deactivateModal">
+    <div class="modal is-danger">
+      <div class="modal-head"><h3 id="deactTitle">Deactivate account</h3></div>
+      <div class="modal-body">
+        <p class="helper" id="deactIntro">While your account is deactivated you will not be able to:</p>
+        <ul class="deact-list" id="deactList"></ul>
+        <p class="helper deact-ok" id="deactReactivate">You can reactivate your account at any time.</p>
+      </div>
+      <div class="modal-actions">
+        <button class="text-btn" type="button" data-close="deactivateModal" id="btnDeactCancel">Cancel</button>
+        <button class="text-btn danger-solid" id="btnDeactConfirm" type="button">Deactivate</button>
       </div>
     </div>
   </div>
@@ -622,7 +746,14 @@
             "unknown_user": "Unknown user",
             "web": "Web",
             "feedback_subject": "Feedback about the website",
-            "translations_label": "Translations"
+            "translations_label": "Translations",
+            "deactivate_account": "Deactivate account",
+            "deactivate_account_desc": "Disable your account. You can reactivate it at any time.",
+            "deactivate_intro": "While your account is deactivated you will not be able to:",
+            "deactivate_cant": ["Log in on the website or the app", "Post, comment or follow other users", "Receive notifications", "Use your plugins, purchases or store access", "Appear in searches or have your profile viewed"],
+            "deactivate_reactivate": "You can reactivate your account at any time.",
+            "deactivate_confirm": "Deactivate",
+            "deactivate_failed": "Could not deactivate the account."
       },
       "es": {
             "title": "Configuración",
@@ -752,7 +883,14 @@
             "unknown_user": "Usuario desconocido",
             "web": "Web",
             "feedback_subject": "Comentarios sobre el sitio web",
-            "translations_label": "Traducciones"
+            "translations_label": "Traducciones",
+            "deactivate_account": "Desactivar cuenta",
+            "deactivate_account_desc": "Deshabilita tu cuenta. Puedes reactivarla en cualquier momento.",
+            "deactivate_intro": "Mientras tu cuenta esté desactivada no podrás:",
+            "deactivate_cant": ["Iniciar sesión en el sitio web o la app", "Publicar, comentar o seguir a otros usuarios", "Recibir notificaciones", "Usar tus plugins, compras o acceso a la tienda", "Aparecer en búsquedas ni que vean tu perfil"],
+            "deactivate_reactivate": "Puedes reactivar tu cuenta en cualquier momento.",
+            "deactivate_confirm": "Desactivar",
+            "deactivate_failed": "No se pudo desactivar la cuenta."
       },
       "ru": {
             "title": "Настройки",
@@ -1212,6 +1350,13 @@
       setText('#verifyProcessingModal .modal-actions .text-btn', t('close'));
       setText('#confirmTitle', t('confirm'));
       setText('#btnConfirmAction', t('confirm'));
+      setText('#deactTitle', t('deactivate_account'));
+      setText('#deactIntro', t('deactivate_intro'));
+      setText('#deactReactivate', t('deactivate_reactivate'));
+      setText('#btnDeactCancel', t('cancel'));
+      setText('#btnDeactConfirm', t('deactivate_confirm'));
+      const dl = $('#deactList');
+      if (dl) dl.innerHTML = [].concat(t('deactivate_cant')).map(x => `<li>${x}</li>`).join('');
       setText('#creditsModal .modal-head h3', t('website_system_settings'));
       setText('#creditsModal .credits-mono:nth-of-type(1)', t('system_settings_v1_5'));
       setText('#creditsModal .credits-mono:nth-of-type(2)', t('copyright_notice'));
@@ -1283,7 +1428,7 @@
         if (!it) return;
         const row = document.createElement(it.onClick && it.enabled !== false && !it.toggle ? 'button' : 'div');
         row.type = row.tagName === 'BUTTON' ? 'button' : undefined;
-        row.className = 'item' + (it.enabled === false ? ' disabled' : '');
+        row.className = 'item' + (it.enabled === false ? ' disabled' : '') + (it.danger ? ' is-danger' : '');
         const main = document.createElement('div');
         main.className = 'item-main';
         const title = document.createElement('p');
@@ -1502,6 +1647,13 @@
           enabled: loggedIn,
           onClick: () => confirmDialog(t('reset_settings'), t('reset_settings_desc'), resetSettings, t('reset_now'))
         },
+        {
+          title: t('deactivate_account'),
+          desc: t('deactivate_account_desc'),
+          enabled: loggedIn,
+          danger: true,
+          onClick: () => openModal('deactivateModal')
+        },
       ]);
     }
 
@@ -1700,6 +1852,27 @@
       try { await auth.signOut(); toast.show(t('logged_out'), 'green'); setTimeout(() => window.location.href = '/login', 500); }
       catch (e) { toast.show(t('logout_failed'), 'red'); }
     }
+    const DEACTIVATE_ENDPOINT = 'http://localhost:8888/auth/deactivate';
+    async function deactivateAccount() {
+      const btn = $('#btnDeactConfirm');
+      btn.disabled = true;
+      try {
+        if (!auth.currentUser) throw new Error('not_logged_in');
+        const idToken = await auth.currentUser.getIdToken(true);
+        const res = await fetch(DEACTIVATE_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + idToken }
+        });
+        if (!res.ok) throw new Error('http_' + res.status);
+        closeModal('deactivateModal');
+        try { await auth.signOut(); } catch (e) { console.warn('signOut after deactivate failed:', e); }
+        window.location.href = '/';
+      } catch (e) {
+        console.error('deactivateAccount failed:', e);
+        toast.show(t('deactivate_failed'), 'red');
+        btn.disabled = false;
+      }
+    }
     async function resetSettings() {
       try {
         await auth.signOut();
@@ -1717,6 +1890,7 @@
       $('#regionSearch').addEventListener('input', (e) => buildRegionList(e.target.value));
       $('#regionCodeInput').addEventListener('input', (e) => { e.target.value = e.target.value.toUpperCase().slice(0, 2); });
       $('#btnSaveBirthday').addEventListener('click', saveBirthday);
+      $('#btnDeactConfirm').addEventListener('click', deactivateAccount);
       $('#btnVerifyContinue').addEventListener('click', () => { closeModal('verifyModal'); openModal('verifyProcessingModal'); });
     }
 

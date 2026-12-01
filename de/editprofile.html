@@ -1,316 +1,179 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Edit Profile</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Edit Profile</title>
+<script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore-compat.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;width:100%;overflow-x:hidden}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit}
+:root{--bg:#171717;--surface:#1f1f1f;--raised:#242424;--border:rgba(255,255,255,0.04);--line:rgba(255,255,255,0.12);--text:#eaeaea;--muted:#a8a8a8;--accent:#6b21a8;--accent-h:#5b21b6;--danger:#c0392b;--sb:env(safe-area-inset-bottom,0px)}
+body.light{--bg:#f6f8fb;--surface:#fff;--raised:#fff;--border:rgba(0,0,0,0.06);--line:rgba(15,23,42,0.18);--text:#0f172a;--muted:#475569}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:14.5px;line-height:1.55;min-height:100vh;-webkit-font-smoothing:antialiased}
+dp-topbar{display:block;position:sticky;top:0;z-index:100}
 
-  <script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore-compat.js"></script>
+/* layout (same grid as viewugc) */
+.page{max-width:1120px;margin:0 auto;padding:24px 20px 64px;display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:24px;align-items:start}
+.page-head{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.page-head h1{margin:0;font-size:23px;line-height:1.25;font-weight:700}
+.autosave{font-size:12.5px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.sec{padding:20px 22px;border-top:1px solid var(--border)}.sec:first-child{border-top:0}
+h2.section-label{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;font-weight:600}
+.side{position:sticky;top:76px}
 
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+/* hero: banner + avatar + identity */
+.banner{width:100%;height:190px;background:var(--raised) center/cover no-repeat;cursor:pointer;position:relative;overflow:hidden}
+.banner::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,0);transition:background .15s}
+.banner:hover::after{background:rgba(0,0,0,.22)}
+.edit-chip{position:absolute;right:12px;bottom:12px;z-index:1;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:6px;background:rgba(15,15,15,.72);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:12.5px;font-weight:600;pointer-events:none}
+.identity{position:relative;padding:14px 22px 6px 150px;min-height:70px}
+.pfp-wrap{position:absolute;left:22px;top:-50px;width:104px;height:104px}
+.pfp{width:104px;height:104px;border-radius:50%;border:4px solid var(--surface);overflow:hidden;position:relative;cursor:pointer;background:var(--raised)}
+.pfp img{width:100%;height:100%;object-fit:cover;display:block;transform-origin:center}
+.pfp::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,0);transition:background .15s}
+.pfp:hover::after{background:rgba(0,0,0,.28)}
+.pfp .edit-chip{right:auto;bottom:8px;left:50%;transform:translateX(-50%);padding:4px 7px;z-index:2}
+.frame{position:absolute;inset:-4px;border-radius:50%;pointer-events:none;background-size:cover;background-position:center;background-repeat:no-repeat;display:none}
+.tooltip-disabled{position:relative;cursor:not-allowed}
+.tooltip-disabled:hover::after{content:'Unavailable for maintenance';position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);white-space:nowrap;background:rgba(15,15,15,.95);color:#fff;padding:7px 9px;border-radius:6px;font-size:12px;font-weight:600;z-index:120;pointer-events:none}
+.display-name{font-size:22px;line-height:1.25;font-weight:700;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.verified{width:20px;height:20px;background:url('/assets/verified.png') center/contain no-repeat;display:inline-block;flex:0 0 auto}
+.email{color:var(--muted);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
+.bio-wrap{padding:6px 22px 22px}
+.bio-preview{line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;opacity:.9}
 
-  <style>
-    :root{
-      --bg:#171717;
-      --card:#1f1f1f;
-      --muted:#9ca3af;
-      --accent:#6b21a8;
-      --accent-strong:#5b21b6;
-      --text:#eaeaea;
-      --border:rgba(255,255,255,0.12);
-      --border-soft:rgba(255,255,255,0.06);
-      --field:rgba(255,255,255,0.02);
-      --shadow:0 8px 24px rgba(2,6,23,0.35);
-      --focus:rgba(107,33,168,0.35);
-      --hover:rgba(255,255,255,0.04);
-    }
-    body.light{
-      --bg:#f6f8fb;
-      --card:#fff;
-      --muted:#536471;
-      --text:#0f172a;
-      --border:rgba(15,23,42,0.15);
-      --border-soft:rgba(15,23,42,0.08);
-      --field:rgba(15,23,42,0.015);
-      --shadow:0 10px 24px rgba(15,23,42,0.08);
-      --focus:rgba(107,33,168,0.18);
-      --hover:rgba(15,23,42,0.03);
-    }
+/* form */
+.fields{display:grid;grid-template-columns:1fr;gap:18px}
+.field label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 5px;font-weight:500}
+.field input[type="text"],.field textarea{width:100%;background:var(--raised);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font:inherit;outline:none;resize:vertical}
+.field textarea{min-height:150px;line-height:1.5}
+.field input:focus,.field textarea:focus{outline:2px solid var(--accent-h);outline-offset:-1px;border-color:var(--accent-h)}
+.field-count{text-align:right;font-size:11.5px;color:var(--muted);margin-top:4px}
+.field-count.over{color:#e35d5d;font-weight:600}
 
-    *{ box-sizing:border-box; }
-    html,body{ height:100%; margin:0; font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased; overflow-x:hidden; }
-    body{ display:flex; flex-direction:column; min-height:100vh; background:var(--bg); }
+/* side controls */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.toggle-label strong{font-size:14px;display:block}
+.toggle-label span{font-size:12.5px;color:var(--muted)}
+.switch{position:relative;width:44px;height:24px;flex:0 0 auto}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;inset:0;background:rgba(148,163,184,.35);border-radius:6px;transition:.15s}
+.slider::before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:3px;transition:.15s}
+.switch input:checked + .slider{background:var(--accent)}
+.switch input:checked + .slider::before{transform:translateX(20px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:6px;border:1px solid rgba(128,128,128,.28);background:transparent;cursor:pointer;font-weight:600;font-size:14px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn.primary:hover{background:var(--accent-h);border-color:var(--accent-h)}
+.btn.confirm-danger{background:var(--danger);border-color:var(--danger);color:#fff}.btn.confirm-danger:hover{background:#a93226;border-color:#a93226}
+.action-row{width:100%;justify-content:space-between}
+.action-row.danger{color:#e35d5d;border-color:rgba(192,57,43,.45)}.action-row.danger:hover{background:rgba(192,57,43,.1);border-color:#e35d5d}
+.action-row .chev{color:var(--muted);font-size:16px}
 
-    dp-topbar{ display:block; position:sticky; top:0; z-index:100; }
+/* toast + dialogs */
+.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:99999;padding:10px 16px;border-radius:6px;font-weight:600;font-size:14px;display:none;color:#fff;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast.purple{background:var(--accent-h)}.toast.red{background:#c0392b}.toast.yellow{background:#e6b800;color:#222}
+.dialog-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:100000;padding:16px}
+.dialog-backdrop.open{display:flex}
+.choice-dialog,.dialog,.crop-dialog{width:min(440px,100%);background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden;max-height:92vh;overflow-y:auto}
+.choice-head,.dialog-head,.crop-head{padding:20px 22px 6px}
+.dialog-title,.crop-head h2{font-size:17px;font-weight:700;margin:0}
+.dialog-desc,.crop-head p{margin:6px 0 0;color:var(--muted);font-size:13.5px;line-height:1.5}
+.choice-actions{display:grid;gap:8px;padding:12px 22px 18px}
+.choice-btn{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:var(--raised);color:var(--text);cursor:pointer;font-weight:600}
+.choice-btn:hover{border-color:var(--accent-h)}
+.choice-btn.is-disabled{opacity:.5;cursor:not-allowed}.choice-btn.is-disabled:hover{border-color:var(--line)}
+.choice-icon{width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.choice-foot,.dialog-foot,.crop-foot{padding:14px 22px 18px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--border);flex-wrap:wrap}
+.dialog-body{padding:12px 22px 16px}
+.dialog-body input[type="text"]{width:100%;background:var(--raised);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font:inherit;outline:none}
+.dialog-body input[type="text"]:focus{outline:2px solid var(--accent-h);outline-offset:-1px}
+.crop-stage{margin:16px auto;width:260px;height:260px;position:relative;border-radius:50%;overflow:hidden;background:#222;cursor:grab;touch-action:none;box-shadow:0 0 0 3600px rgba(10,10,10,.32);border:2px solid rgba(255,255,255,.14)}
+.crop-stage:active{cursor:grabbing}
+.crop-stage::after{content:"";position:absolute;inset:12px;border:1px dashed rgba(255,255,255,.4);border-radius:50%;pointer-events:none;z-index:2}
+.crop-stage img{position:absolute;top:50%;left:50%;user-select:none;pointer-events:none;max-width:none;transform-origin:center center}
+.crop-controls{padding:6px 22px 4px;display:flex;align-items:center;gap:10px}
+.crop-controls svg{flex:0 0 auto;color:var(--muted)}.crop-controls input[type="range"]{flex:1;accent-color:var(--accent)}
+.crop-helper{padding:0 22px 12px;font-size:12.5px;color:var(--muted);text-align:center}
 
-    main.container{
-      width:100%;
-      max-width:100%;
-      margin:0 auto;
-      background:var(--card);
-      min-height:100vh;
-      border:none;
-      flex:1 0 auto;
-    }
-
-    .page-head{
-      position:sticky; top:0; z-index:50;
-      padding:14px 16px;
-      background:color-mix(in srgb, var(--card) 85%, transparent);
-      backdrop-filter:blur(10px) saturate(140%);
-      -webkit-backdrop-filter:blur(10px) saturate(140%);
-      border-bottom:1px solid var(--border-soft);
-    }
-    .page-head h1{ margin:0; font-size:19px; font-weight:800; letter-spacing:-.01em; }
-
-    .banner-wrap{ position:relative; }
-    .banner{
-      width:100%; height:200px; background:#2a2a2a center/cover no-repeat;
-      cursor:pointer; position:relative; overflow:hidden;
-    }
-    .banner::after{ content:""; position:absolute; inset:0; background:rgba(0,0,0,0); transition:background .15s ease; }
-    .banner:hover::after{ background:rgba(0,0,0,.25); }
-    .icon-badge{
-      position:absolute; width:38px; height:38px; border-radius:50%;
-      background:rgba(15,15,15,0.55); border:1px solid rgba(255,255,255,0.2);
-      display:flex; align-items:center; justify-content:center; color:#fff; pointer-events:none;
-    }
-    .banner .icon-badge{ top:50%; left:50%; transform:translate(-50%,-50%); }
-
-    .choice-dialog,.dialog,.crop-dialog{
-      width:min(460px, 100%);
-      background:var(--card); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow); overflow:hidden;
-    }
-    .choice-head{ padding:18px 18px 10px; }
-    .choice-actions{ display:grid; gap:10px; padding:0 18px 18px; }
-    .choice-btn{ width:100%; display:flex; align-items:center; gap:12px; padding:13px 14px; border:1px solid var(--border); border-radius:12px; background:var(--field); color:var(--text); cursor:pointer; font:inherit; font-weight:700; transition:background .12s ease, border-color .12s ease, transform .1s ease; }
-    .choice-btn:hover{ background:var(--hover); border-color:rgba(107,33,168,0.35); transform:translateY(-1px); }
-    .choice-btn.is-disabled{ opacity:.55; cursor:not-allowed; transform:none; }
-    .choice-btn.is-disabled:hover{ background:var(--field); border-color:var(--border); transform:none; }
-    .choice-icon{ width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; }
-    .choice-foot{ padding:0 18px 18px; display:flex; justify-content:flex-end; }
-
-    .pfp-preview-icon{
-      position:absolute;
-      inset:0;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      border-radius:50%;
-      background:rgba(0,0,0,0.26);
-      color:#fff;
-      opacity:0;
-      transition:opacity .15s ease;
-      pointer-events:none;
-    }
-    .pfp:hover .pfp-preview-icon{ opacity:1; }
-    .tooltip-disabled{
-      position:relative;
-      cursor:not-allowed;
-      pointer-events:auto;
-    }
-    .tooltip-disabled:hover::after{
-      content:'Unavailable for maintenance';
-      position:absolute;
-      left:50%;
-      bottom:calc(100% + 8px);
-      transform:translateX(-50%);
-      white-space:nowrap;
-      background:rgba(15,15,15,0.95);
-      color:#fff;
-      padding:7px 9px;
-      border-radius:8px;
-      font-size:12px;
-      font-weight:600;
-      z-index:120;
-      box-shadow:0 8px 18px rgba(0,0,0,.25);
-      pointer-events:none;
-    }
-
-    .avatar-row{ position:relative; padding:0 16px; }
-    .pfp-wrap{
-      position:absolute; left:16px; top:-52px; width:104px; height:104px;
-    }
-    .pfp{
-      width:104px; height:104px; border-radius:50%; border:4px solid var(--card);
-      overflow:hidden; position:relative; cursor:pointer; background:#2a2a2a; box-shadow:var(--shadow);
-    }
-    .pfp img{ width:100%; height:100%; object-fit:cover; display:block; transform-origin:center; }
-    .pfp::after{ content:""; position:absolute; inset:0; background:rgba(0,0,0,0); transition:background .15s ease; border-radius:50%; }
-    .pfp:hover::after{ background:rgba(0,0,0,.28); }
-    .pfp-wrap .icon-badge{ top:50%; left:50%; transform:translate(-50%,-50%); width:32px; height:32px; }
-    .frame{
-      position:absolute; inset:-4px; border-radius:50%; pointer-events:none;
-      background-size:cover; background-position:center; background-repeat:no-repeat;
-      display:none;
-    }
-
-    .content{ padding:64px 16px 24px; background:var(--card); }
-    .display-name{ font-size:19px; font-weight:800; display:flex; align-items:center; gap:6px; }
-    .verified{ width:17px; height:17px; background-image:url('/assets/verified.png'); background-size:contain; background-repeat:no-repeat; display:inline-block; flex:0 0 auto; }
-    .email{ color:var(--muted); font-size:13px; margin-top:2px; }
-    .bio-preview{ line-height:1.5; white-space:pre-wrap; word-break:break-word; margin-top:10px; font-size:14px; }
-
-    .field{
-      position:relative; margin-top:16px; border:1px solid var(--border); border-radius:6px;
-      padding:14px 12px 10px; transition:border-color .12s ease, box-shadow .12s ease;
-    }
-    .field:focus-within{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
-    .field label{
-      position:absolute; top:-8px; left:9px; background:var(--card); padding:0 5px;
-      font-size:12px; color:var(--muted); font-weight:500;
-    }
-    .field:focus-within label{ color:var(--accent); }
-    .field input[type="text"], .field textarea{
-      width:100%; border:none; background:transparent; color:var(--text); font:inherit; font-size:15px; outline:none; padding:2px 0;
-    }
-    .field textarea{ min-height:76px; resize:vertical; line-height:1.5; }
-    .field-count{ text-align:right; font-size:11px; color:var(--muted); margin-top:4px; }
-    .field-count.over{ color:#e35d5d; font-weight:600; }
-
-    .toggle-row{
-      display:flex; align-items:center; justify-content:space-between; gap:12px;
-      margin-top:16px; padding:12px 4px; border-top:1px solid var(--border-soft); border-bottom:1px solid var(--border-soft);
-    }
-    .toggle-label strong{ font-size:14px; display:block; }
-    .toggle-label span{ font-size:12px; color:var(--muted); }
-    .switch{ position:relative; width:42px; height:25px; flex:0 0 auto; }
-    .switch input{ opacity:0; width:0; height:0; }
-    .slider{ position:absolute; cursor:pointer; inset:0; background:rgba(148,163,184,.35); border-radius:999px; transition:.18s ease; }
-    .slider::before{ content:""; position:absolute; width:19px; height:19px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.18s ease; box-shadow:0 1px 2px rgba(0,0,0,.2); }
-    .switch input:checked + .slider{ background:var(--accent); }
-    .switch input:checked + .slider::before{ transform:translateX(17px); }
-
-    .section-label{ font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin:22px 4px 6px; }
-    .list{ border-top:1px solid var(--border-soft); }
-    .action-row{
-      width:100%; text-align:left; background:transparent; border:none; border-bottom:1px solid var(--border-soft);
-      display:flex; align-items:center; justify-content:space-between; gap:10px;
-      padding:13px 4px; cursor:pointer; color:var(--text); font:inherit; font-size:14.5px; font-weight:600;
-      transition:background .12s ease;
-    }
-    .action-row:hover{ background:var(--hover); }
-    .action-row .chev{ color:var(--muted); font-size:16px; }
-    .action-row.danger{ color:#e35d5d; }
-
-    .toast{
-      position:fixed; top:18px; left:50%; transform:translateX(-50%); z-index:99999;
-      padding:10px 14px; border-radius:11px; font-weight:700; display:none; color:#fff; box-shadow:0 10px 24px rgba(0,0,0,.25);
-    }
-    .toast.purple{ background:var(--accent-strong); }
-    .toast.red{ background:#c00; }
-    .toast.yellow{ background:#e6b800; color:#222; }
-
-    .dialog-backdrop{
-      position:fixed; inset:0; background:rgba(5,5,5,.38); display:none; align-items:center; justify-content:center;
-      z-index:100000; padding:18px;
-    }
-    .dialog-backdrop.open{ display:flex; }
-    .dialog-head{ padding:18px 18px 8px; }
-    .dialog-title{ font-size:16px; font-weight:800; margin:0; }
-    .dialog-desc{ margin:6px 0 0; color:var(--muted); font-size:13px; line-height:1.5; }
-    .dialog-body{ padding:6px 18px 16px; }
-    .dialog-body input[type="text"]{
-      width:100%; border:1px solid var(--border); border-radius:10px; padding:10px 12px; background:transparent; color:var(--text); font:inherit; outline:none;
-    }
-    .dialog-body input[type="text"]:focus{ border-color:var(--accent); box-shadow:0 0 0 3px var(--focus); }
-    .dialog-foot{ padding:14px 18px 18px; display:flex; justify-content:flex-end; gap:10px; border-top:1px solid var(--border-soft); background:var(--field); }
-
-    .btn{
-      appearance:none; border:1px solid var(--border); background:transparent; color:var(--text);
-      border-radius:999px; padding:9px 16px; cursor:pointer; font-weight:700; font-size:14px;
-      transition:background .12s ease, border-color .12s ease, transform .1s ease;
-    }
-    .btn:hover{ border-color:rgba(107,33,168,0.4); }
-    .btn:active{ transform:scale(.97); }
-    .btn.primary{ background:var(--accent); color:#fff; border:none; }
-    .btn.primary:hover{ background:var(--accent-strong); }
-
-    .crop-head{ padding:16px 18px 4px; }
-    .crop-head h2{ margin:0; font-size:16px; font-weight:800; }
-    .crop-head p{ margin:6px 0 0; font-size:13px; color:var(--muted); line-height:1.45; }
-    .crop-stage{
-      margin:16px auto; width:260px; height:260px; position:relative; border-radius:50%; overflow:hidden;
-      background:linear-gradient(135deg, #2c2c2c 0%, #1a1a1a 100%); cursor:grab; touch-action:none;
-      box-shadow:0 0 0 3600px rgba(10,10,10,.32), inset 0 0 0 2px rgba(255,255,255,.16);
-      border:2px solid rgba(255,255,255,.14);
-    }
-    .crop-stage:active{ cursor:grabbing; }
-    .crop-stage::before{
-      content:""; position:absolute; inset:0; border-radius:50%; box-shadow:inset 0 0 0 2px rgba(255,255,255,.18);
-      pointer-events:none; z-index:2;
-    }
-    .crop-stage::after{
-      content:""; position:absolute; inset:12px; border:1px dashed rgba(255,255,255,.4); border-radius:50%; pointer-events:none; z-index:2;
-    }
-    .crop-stage img{ position:absolute; top:50%; left:50%; user-select:none; pointer-events:none; max-width:none; transform-origin:center center; }
-    .crop-controls{ padding:6px 20px 4px; display:flex; align-items:center; gap:10px; }
-    .crop-controls svg{ flex:0 0 auto; color:var(--muted); }
-    .crop-controls input[type="range"]{ flex:1; accent-color:var(--accent); }
-    .crop-helper{ padding:0 20px 4px; font-size:12px; color:var(--muted); text-align:center; opacity:.9; }
-    .crop-foot{ padding:14px 18px 18px; display:flex; justify-content:flex-end; gap:10px; border-top:1px solid var(--border-soft); background:var(--field); flex-wrap:wrap; }
-
-    @media (max-width:520px){
-      .content{ padding-top:58px; }
-      .banner{ height:160px; }
-      .pfp-wrap{ top:-44px; width:92px; height:92px; }
-      .pfp{ width:92px; height:92px; }
-      .crop-stage{ width:220px; height:220px; }
-    }
-  </style>
+@media(max-width:860px){
+.page{grid-template-columns:1fr;padding:0 0 calc(24px + var(--sb));gap:12px}
+.page-head{padding:16px 16px 0}.page-head h1{font-size:20px}
+.card{border-radius:0;border-left:0;border-right:0}
+.side{position:static}
+.sec{padding:18px 16px}
+.banner{height:140px}
+.identity{padding:58px 16px 4px}
+.pfp-wrap{left:16px;top:-46px;width:92px;height:92px}.pfp{width:92px;height:92px}
+.bio-wrap{padding:6px 16px 18px}
+.dialog-backdrop{align-items:flex-end;padding:0}
+.choice-dialog,.dialog,.crop-dialog{width:100%;border-radius:12px 12px 0 0;padding-bottom:var(--sb)}
+.crop-stage{width:220px;height:220px}}
+</style>
 </head>
 <body>
-  <script src="/dp-diag.js"></script>
-  <script type="module" src="/dp-topbar.js"></script>
-  <script type="module" src="/dp-rich-components.js"></script>
-  <dp-topbar></dp-topbar>
+<script src="/dp-diag.js"></script>
+<script type="module" src="/dp-topbar.js"></script>
+<script type="module" src="/dp-rich-components.js"></script>
+<dp-topbar></dp-topbar>
 
-  <main class="container" role="main" aria-label="Edit profile">
-    <div class="page-head">
-      <h1 id="pageTitle">Edit profile</h1>
-    </div>
+<main class="page container" role="main" aria-label="Edit profile">
+  <div class="page-head">
+    <h1 id="pageTitle">Edit profile</h1>
+    <span id="autosaveNote" class="autosave">Changes save automatically when you leave a field.</span>
+  </div>
 
-    <div class="banner-wrap">
-      <div id="banner" class="banner" title="Change banner">
-        <div class="icon-badge">
-          <svg width="20" height="20" viewBox="0 -960 960 960" fill="#CCCCCC"><path d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z"/></svg>
-        </div>
+  <div class="card">
+    <div id="banner" class="banner" title="Change banner">
+      <div class="edit-chip">
+        <svg width="16" height="16" viewBox="0 -960 960 960" fill="currentColor"><path d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z"/></svg>
+        <span id="bannerChipText">Change banner</span>
       </div>
     </div>
 
-    <div class="avatar-row">
+    <div class="identity">
       <div class="pfp-wrap">
         <div id="profile-pic" class="pfp" title="Change profile picture">
           <img id="profilePicImg" alt="" draggable="false">
-          <div class="pfp-preview-icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 -960 960 960" fill="#CCCCCC"><path d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z"/></svg>
+          <div class="edit-chip" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 -960 960 960" fill="currentColor"><path d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z"/></svg>
           </div>
         </div>
         <div id="pfp-frame" class="frame tooltip-disabled" title="Unavailable for maintenance"></div>
       </div>
-    </div>
-
-    <div class="content">
       <div class="display-name">
         <div id="display-name">Loading…</div>
         <div id="verified" class="verified" title="Verified" style="display:none;"></div>
       </div>
       <div id="email" class="email"></div>
-      <div id="bio-text" class="bio-preview">Loading…</div>
+    </div>
+    <div class="bio-wrap"><div id="bio-text" class="bio-preview">Loading…</div></div>
 
-      <div class="field">
-        <label for="displayNameInput">Name</label>
-        <input id="displayNameInput" type="text" aria-label="Display name" maxlength="48">
+    <section class="sec">
+      <h2 id="detailsTitle" class="section-label-plain" style="font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 14px;font-weight:600">Details</h2>
+      <div class="fields">
+        <div class="field">
+          <label for="displayNameInput">Name</label>
+          <input id="displayNameInput" type="text" aria-label="Display name" maxlength="48">
+        </div>
+        <div class="field">
+          <label for="bioInput">Bio</label>
+          <textarea id="bioInput" maxlength="500"></textarea>
+          <div id="bioCharCount" class="field-count">0 / 500</div>
+        </div>
       </div>
+    </section>
+  </div>
 
-      <div class="field">
-        <label for="bioInput">Bio</label>
-        <textarea id="bioInput" maxlength="500"></textarea>
-        <div id="bioCharCount" class="field-count">0 / 500</div>
-      </div>
-
+  <aside class="card side">
+    <section class="sec">
       <div class="toggle-row">
         <div class="toggle-label">
           <strong>Public profile</strong>
@@ -321,80 +184,92 @@
           <span class="slider"></span>
         </label>
       </div>
+    </section>
+    <section class="sec">
+      <h2 class="section-label">Quick actions</h2>
+      <button id="deleteFrameBtn" class="btn action-row danger" type="button">
+        <span>Remove frame</span><span class="chev">›</span>
+      </button>
+    </section>
+  </aside>
+</main>
 
-      <div class="section-label">Quick actions</div>
-      <div class="list">
-        <button id="deleteFrameBtn" class="action-row danger">
-          <span>Remove frame</span><span class="chev">›</span>
-        </button>
-      </div>
+<div id="mediaChoiceDialog" class="dialog-backdrop" aria-hidden="true">
+  <div class="choice-dialog" role="dialog" aria-modal="true" aria-labelledby="choiceTitle">
+    <div class="choice-head">
+      <h2 id="choiceTitle" class="dialog-title">What would you like to edit?</h2>
+      <p class="dialog-desc">Choose whether to update your profile picture or the frame around it.</p>
     </div>
-  </main>
-
-  <div id="mediaChoiceDialog" class="dialog-backdrop" aria-hidden="true">
-    <div class="choice-dialog" role="dialog" aria-modal="true" aria-labelledby="choiceTitle">
-      <div class="choice-head">
-        <h2 id="choiceTitle" class="dialog-title">What would you like to edit?</h2>
-        <p class="dialog-desc">Choose whether to update your profile picture or the frame around it.</p>
-      </div>
-      <div class="choice-actions">
-        <button id="choicePfpBtn" class="choice-btn" type="button">
-          <span class="choice-icon"><svg width="20" height="20" viewBox="0 -960 960 960" fill="#CCCCCC"><path d="M234-276q51-39 114-61.5T480-360q69 0 132 22.5T726-276q35-41 54.5-93T800-480q0-133-93.5-226.5T480-800q-133 0-226.5 93.5T160-480q0 59 19.5 111t54.5 93Zm146.5-204.5Q340-521 340-580t40.5-99.5Q421-720 480-720t99.5 40.5Q620-639 620-580t-40.5 99.5Q539-440 480-440t-99.5-40.5ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm100-95.5q47-15.5 86-44.5-39-29-86-44.5T480-280q-53 0-100 15.5T294-220q39 29 86 44.5T480-160q53 0 100-15.5ZM523-537q17-17 17-43t-17-43q-17-17-43-17t-43 17q-17 17-17 43t17 43q17 17 43 17t43-17Zm-43-43Zm0 360Z"/></svg></span>
-          <span id="choicePfpText">Edit profile picture</span>
-        </button>
-        <button id="choiceFrameBtn" class="choice-btn is-disabled" type="button" disabled>
-          <span class="choice-icon"><svg width="20" height="20" viewBox="0 -960 960 960" fill="#CCCCCC"><path d="M480-480q-51 0-85.5-34.5T360-600q0-50 34.5-85t85.5-35q50 0 85 35t35 85q0 51-35 85.5T480-480Zm0-80q17 0 28.5-11.5T520-600q0-17-11.5-28.5T480-640q-17 0-28.5 11.5T440-600q0 17 11.5 28.5T480-560ZM240-240v-76q0-21 10.5-39.5T279-385q46-27 96.5-41T480-440q54 0 104.5 14t96.5 41q18 11 28.5 29.5T720-316v76H240Zm160-110q-39 10-74 30h308q-35-20-74-30t-80-10q-41 0-80 10Zm80-250Zm80 280h74-308 234ZM160-80q-33 0-56.5-23.5T80-160v-160h80v160h160v80H160ZM80-640v-160q0-33 23.5-56.5T160-880h160v80H160v160H80ZM640-80v-80h160v-160h80v160q0 33-23.5 56.5T800-80H640Zm160-560v-160H640v-80h160q33 0 56.5 23.5T880-800v160h-80Z"/></svg></span>
-          <span id="choiceFrameText">Edit frame</span>
-        </button>
-      </div>
-      <div class="choice-foot">
-        <button id="choiceCancelBtn" class="btn">Cancel</button>
-      </div>
+    <div class="choice-actions">
+      <button id="choicePfpBtn" class="choice-btn" type="button">
+        <span class="choice-icon"><svg width="20" height="20" viewBox="0 -960 960 960" fill="#CCCCCC"><path d="M234-276q51-39 114-61.5T480-360q69 0 132 22.5T726-276q35-41 54.5-93T800-480q0-133-93.5-226.5T480-800q-133 0-226.5 93.5T160-480q0 59 19.5 111t54.5 93Zm146.5-204.5Q340-521 340-580t40.5-99.5Q421-720 480-720t99.5 40.5Q620-639 620-580t-40.5 99.5Q539-440 480-440t-99.5-40.5ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm100-95.5q47-15.5 86-44.5-39-29-86-44.5T480-280q-53 0-100 15.5T294-220q39 29 86 44.5T480-160q53 0 100-15.5ZM523-537q17-17 17-43t-17-43q-17-17-43-17t-43 17q-17 17-17 43t17 43q17 17 43 17t43-17Zm-43-43Zm0 360Z"/></svg></span>
+        <span id="choicePfpText">Edit profile picture</span>
+      </button>
+      <button id="choiceFrameBtn" class="choice-btn is-disabled" type="button" disabled>
+        <span class="choice-icon"><svg width="20" height="20" viewBox="0 -960 960 960" fill="#CCCCCC"><path d="M480-480q-51 0-85.5-34.5T360-600q0-50 34.5-85t85.5-35q50 0 85 35t35 85q0 51-35 85.5T480-480Zm0-80q17 0 28.5-11.5T520-600q0-17-11.5-28.5T480-640q-17 0-28.5 11.5T440-600q0 17 11.5 28.5T480-560ZM240-240v-76q0-21 10.5-39.5T279-385q46-27 96.5-41T480-440q54 0 104.5 14t96.5 41q18 11 28.5 29.5T720-316v76H240Zm160-110q-39 10-74 30h308q-35-20-74-30t-80-10q-41 0-80 10Zm80-250Zm80 280h74-308 234ZM160-80q-33 0-56.5-23.5T80-160v-160h80v160h160v80H160ZM80-640v-160q0-33 23.5-56.5T160-880h160v80H160v160H80ZM640-80v-80h160v-160h80v160q0 33-23.5 56.5T800-80H640Zm160-560v-160H640v-80h160q33 0 56.5 23.5T880-800v160h-80Z"/></svg></span>
+        <span id="choiceFrameText">Edit frame</span>
+      </button>
     </div>
-  </div>
-
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-  <div id="urlDialog" class="dialog-backdrop" aria-hidden="true">
-    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
-      <div class="dialog-head">
-        <h2 id="dialogTitle" class="dialog-title">Change image</h2>
-        <p id="dialogDesc" class="dialog-desc">Paste a direct image URL.</p>
-      </div>
-      <div class="dialog-body">
-        <input id="dialogInput" type="text" placeholder="https://example.com/image.png" autocomplete="off" />
-      </div>
-      <div class="dialog-foot">
-        <button id="dialogCancel" class="btn">Cancel</button>
-        <button id="dialogSave" class="btn primary">Next</button>
-      </div>
+    <div class="choice-foot">
+      <button id="choiceCancelBtn" class="btn">Cancel</button>
     </div>
   </div>
+</div>
 
-  <div id="cropDialog" class="dialog-backdrop" aria-hidden="true">
-    <div class="crop-dialog" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
-      <div class="crop-head">
-        <h2 id="cropTitle">Adjust your photo</h2>
-        <p id="cropDesc">Drag to reposition and use the slider to zoom. Your final image will be cropped into a circle.</p>
-      </div>
-      <div id="cropStage" class="crop-stage">
-        <img id="cropImg" alt="" draggable="false">
-      </div>
-      <div class="crop-controls">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="10" cy="10" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M14.5 14.5L20 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        <input id="cropZoom" type="range" min="100" max="300" value="130">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.8"/><path d="M15 15L21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      </div>
-      <div id="cropHelper" class="crop-helper">Drag the photo to frame your best look.</div>
-      <div class="crop-foot">
-        <button id="cropReset" class="btn">Reset</button>
-        <button id="cropCancel" class="btn">Cancel</button>
-        <button id="cropApply" class="btn primary">Apply</button>
-      </div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<div id="urlDialog" class="dialog-backdrop" aria-hidden="true">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+    <div class="dialog-head">
+      <h2 id="dialogTitle" class="dialog-title">Change image</h2>
+      <p id="dialogDesc" class="dialog-desc">Paste a direct image URL.</p>
+    </div>
+    <div class="dialog-body">
+      <input id="dialogInput" type="text" placeholder="https://example.com/image.png" autocomplete="off" />
+    </div>
+    <div class="dialog-foot">
+      <button id="dialogCancel" class="btn">Cancel</button>
+      <button id="dialogSave" class="btn primary">Next</button>
     </div>
   </div>
+</div>
 
-  <script src="/uploader.js"></script>
+<div id="cropDialog" class="dialog-backdrop" aria-hidden="true">
+  <div class="crop-dialog" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
+    <div class="crop-head">
+      <h2 id="cropTitle">Adjust your photo</h2>
+      <p id="cropDesc">Drag to reposition and use the slider to zoom. Your final image will be cropped into a circle.</p>
+    </div>
+    <div id="cropStage" class="crop-stage">
+      <img id="cropImg" alt="" draggable="false">
+    </div>
+    <div class="crop-controls">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="10" cy="10" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M14.5 14.5L20 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input id="cropZoom" type="range" min="100" max="300" value="130">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.8"/><path d="M15 15L21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </div>
+    <div id="cropHelper" class="crop-helper">Drag the photo to frame your best look.</div>
+    <div class="crop-foot">
+      <button id="cropReset" class="btn">Reset</button>
+      <button id="cropCancel" class="btn">Cancel</button>
+      <button id="cropApply" class="btn primary">Apply</button>
+    </div>
+  </div>
+</div>
+
+<div id="confirmDialog" class="dialog-backdrop" aria-hidden="true">
+  <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmMsg">
+    <div class="dialog-head">
+      <h2 id="confirmMsg" class="dialog-title"></h2>
+    </div>
+    <div class="dialog-foot">
+      <button id="confirmCancel" class="btn" type="button"></button>
+      <button id="confirmOk" class="btn confirm-danger" type="button"></button>
+    </div>
+  </div>
+</div>
+
+<script src="/uploader.js"></script>
   <script>
     const firebaseConfig = {
       apiKey: "AIzaSyCAPZF2zwU6z5rhikrIVZ4TVxf1tS5aTbA",
@@ -1240,7 +1115,7 @@
     if (els.deleteFrameBtn) {
       els.deleteFrameBtn.addEventListener('click', async () => {
         if (!currentUser) return showToast(t('notSignedIn'), 'yellow');
-        if (!confirm(t('removeFrameConfirm'))) return;
+        if (!(await confirmDialog(t('removeFrameConfirm'), t('removeFrame')))) return;
         try{
           await saveUserFields(currentEmail, { profile_picture_frame: '' });
           currentProfile.profile_picture_frame = '';
@@ -1299,5 +1174,55 @@
     window.addEventListener('resize', () => { document.documentElement.style.overflowX = 'hidden'; });
     applyTranslations();
   </script>
+<script>
+(function(){
+  Object.assign(I18N.en,{bannerChip:"Change banner",detailsTitle:"Details",autosaveNote:"Changes save automatically when you leave a field."});
+  Object.assign(I18N.es,{bannerChip:"Cambiar banner",detailsTitle:"Detalles",autosaveNote:"Los cambios se guardan automáticamente al salir de un campo."});
+  Object.assign(I18N.de,{bannerChip:"Banner ändern",detailsTitle:"Details",autosaveNote:"Änderungen werden automatisch gespeichert, sobald du ein Feld verlässt."});
+  Object.assign(I18N.ru,{bannerChip:"Изменить баннер",detailsTitle:"Данные",autosaveNote:"Изменения сохраняются автоматически, когда вы выходите из поля."});
+  Object.assign(I18N.ja,{bannerChip:"バナーを変更",detailsTitle:"詳細",autosaveNote:"フィールドを離れると変更が自動的に保存されます。"});
+
+  const $ = id => document.getElementById(id);
+  const baseApply = applyTranslations;
+  applyTranslations = function(){
+    baseApply();
+    $('bannerChipText').textContent = t('bannerChip');
+    $('detailsTitle').textContent = t('detailsTitle');
+    $('autosaveNote').textContent = t('autosaveNote');
+  };
+  applyTranslations();
+
+  // custom confirm dialog (replaces confirm(); returns Promise<boolean>)
+  window.confirmDialog = function(message, okLabel){
+    return new Promise(resolve => {
+      const box = $('confirmDialog'), ok = $('confirmOk'), cancel = $('confirmCancel');
+      $('confirmMsg').textContent = message;
+      ok.textContent = okLabel || t('apply');
+      cancel.textContent = t('cancel');
+      box.style.display = 'flex'; box.classList.add('open'); box.setAttribute('aria-hidden','false');
+      cancel.focus();
+      function done(v){
+        box.classList.remove('open'); box.style.display = 'none'; box.setAttribute('aria-hidden','true');
+        ok.removeEventListener('click', onOk); cancel.removeEventListener('click', onNo);
+        box.removeEventListener('click', onBg); document.removeEventListener('keydown', onKey);
+        resolve(v);
+      }
+      const onOk = () => done(true), onNo = () => done(false);
+      const onBg = e => { if (e.target === box) done(false); };
+      const onKey = e => { if (e.key === 'Escape') done(false); };
+      ok.addEventListener('click', onOk); cancel.addEventListener('click', onNo);
+      box.addEventListener('click', onBg); document.addEventListener('keydown', onKey);
+    });
+  };
+
+  // live preview while typing (saving still happens on blur, as before)
+  $('displayNameInput').addEventListener('input', e => {
+    $('display-name').textContent = e.target.value.trim() || lastSavedName;
+  });
+  $('bioInput').addEventListener('input', e => {
+    renderRichText($('bio-text'), e.target.value.trim());
+  });
+})();
+</script>
 </body>
 </html>

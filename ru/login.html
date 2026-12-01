@@ -250,6 +250,9 @@
       text-align:center;
     }
     .adobe-btn:disabled { opacity:0.5; cursor:not-allowed; }
+    .adobe-btn.loading{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+    .adobe-btn .button-spinner{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:login-spin .75s linear infinite}
+    @keyframes login-spin{to{transform:rotate(360deg)}}
 
     /* plain text link used for secondary actions (legacy toggle, back, etc.) */
     .text-link-btn {
@@ -1275,6 +1278,69 @@
 .back-link:hover .back-icon {
   transform: translateX(-2px);
 }
+
+    /* ================= SQUARE + SERIOUS ================= */
+    :root{
+      --shape-xs:2px; --shape-sm:2px; --shape-md:3px; --shape-lg:4px; --shape-xl:4px; --shape-full:2px;
+      --elev-1:none; --elev-2:none; --elev-3:0 10px 28px rgba(0,0,0,.45);
+    }
+    .card{ border-radius:4px; border:1px solid var(--md-outline-variant); border-top:3px solid var(--brand-vivid); box-shadow:none; }
+    .signin-header h1, h1{ font-size:22px; font-weight:700; letter-spacing:-.005em; text-transform:none; }
+    .signin-header{ padding-bottom:16px; border-bottom:1px solid var(--md-outline-variant); }
+    label, .field label{ text-transform:uppercase; letter-spacing:.06em; font-size:11px; font-weight:700; }
+
+    /* solid fills, no gradients/pills */
+    .adobe-btn, .m3-filled-btn, button[type="submit"], .register-instead-btn,
+    .sheet-actions .primary-btn, .authorize-actions .primary-btn, .oauth-cancelled-home{
+      background:var(--brand-deep); border-radius:2px; box-shadow:none;
+      text-transform:uppercase; letter-spacing:.07em; font-size:12.5px; font-weight:700;
+    }
+    .adobe-btn:hover, .m3-filled-btn:hover, button[type="submit"]:hover, .register-instead-btn:hover,
+    .sheet-actions .primary-btn:hover, .authorize-actions .primary-btn:hover{ background:var(--brand-vivid); }
+    .small-btn, .ghost-btn, .authorize-switch-btn, .legacy-toggle{ border-radius:2px !important; text-transform:uppercase; letter-spacing:.06em; font-size:12px; }
+    #sessionWarning{ border-radius:2px !important; text-transform:uppercase; letter-spacing:.07em; font-size:12.5px !important; }
+
+    /* inputs: sharp, no padding jump on focus */
+    .input, #identifier, #password{ border-radius:2px; background:var(--md-surface-container-lowest); }
+    .input:focus, #identifier:focus, #password:focus{ border-width:1px; padding:14px 16px; box-shadow:0 0 0 1px var(--brand-vivid); }
+
+    /* option buttons, pills, avatars, dialogs */
+    .option-btn{ border-radius:2px; height:46px; font-size:13px; font-weight:600; letter-spacing:.03em; }
+    .identity-pill{ border-radius:3px; }
+    .identity-avatar, .account-avatar, .authorize-avatar, .authorize-avatar.user-avatar, .login-icon{ border-radius:3px; background:var(--brand-deep); }
+    .oauth-image{ border-radius:3px; }
+    .account-option, .current-session-btn, .authorize-account-pill, .authorize-disclaimer, .session-warning{ border-radius:3px; }
+    .back-link{ border-radius:2px; }
+    .sheet{ border-radius:4px; border-top:3px solid var(--md-error); }
+    .sheet-icon, .oauth-cancelled-icon{ border-radius:3px; }
+    .risk-pill, .badge{ border-radius:2px; }
+    #toast{ border-radius:2px; }
+
+    /* ---------- Legacy deprecation notice ---------- */
+    .deprecation-banner{
+      display:flex; gap:12px; align-items:flex-start;
+      margin:0 0 22px; padding:14px 16px;
+      border:1px solid var(--warning-border); border-left:4px solid var(--md-tertiary);
+      border-radius:2px; background:var(--warning-bg);
+    }
+    .deprecation-banner svg{ flex:0 0 20px; width:20px; height:20px; margin-top:1px; color:var(--md-tertiary); }
+    .dep-content{ min-width:0; flex:1; }
+    .dep-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:6px; }
+    .dep-head b{ font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--text); line-height:1.4; }
+    .dep-days{
+      flex:0 0 auto; white-space:nowrap; padding:3px 8px; border-radius:2px;
+      background:var(--md-tertiary-container); color:var(--md-on-tertiary-container);
+      font:700 11px/16px Inter, sans-serif; letter-spacing:.05em; text-transform:uppercase;
+    }
+    .dep-body{ display:block; font-size:13px; line-height:1.5; color:var(--text); }
+    .deprecation-banner.urgent{ border-color:var(--md-error); border-left-color:var(--md-error); background:color-mix(in srgb, var(--md-error-container) 38%, transparent); }
+    .deprecation-banner.urgent svg{ color:var(--md-error); }
+    .deprecation-banner.urgent .dep-days{ background:var(--md-error-container); color:var(--md-on-error-container); }
+
+    /* the status line shown in legacy mode gets the same weight */
+    p.legacy-status{ padding:12px 14px; border:1px solid; border-left-width:4px; border-radius:2px; font-size:13px; font-weight:600; }
+    p.legacy-status.tertiary{ background:var(--warning-bg); border-color:var(--warning-border); border-left-color:var(--md-tertiary); color:var(--text); }
+    p.legacy-status.error{ background:color-mix(in srgb, var(--md-error-container) 38%, transparent); border-color:var(--md-error); color:var(--text); }
   </style>
 
   <!-- dp-topbar -->
@@ -1291,6 +1357,17 @@
         <div class="signin-header">
           <h1 id="titleText">Sign in</h1>
           <p class="signin-subtext" id="newUserLine">New user? <a href="/registration.html">Create an account</a></p>
+        </div>
+
+        <div class="deprecation-banner" id="deprecationBanner" role="note" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M12 9v4M12 16.5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M10.3 3.9 2.7 17a1.8 1.8 0 0 0 1.55 2.7h15.5A1.8 1.8 0 0 0 21.3 17L13.7 3.9a1.8 1.8 0 0 0-3.4 0z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="dep-content">
+            <div class="dep-head"><b id="depTitle">Legacy accounts are being discontinued</b><span class="dep-days" id="depDays"></span></div>
+            <span class="dep-body" id="depBody"></span>
+          </div>
         </div>
 
         <p class="lead" id="leadText" style="display:none; margin:0 0 20px 0;"></p>
@@ -1931,60 +2008,155 @@
       }
     }
 
-    function applyLegacyAvailability() {
-      const now = new Date();
-      if (now > LEGACY_CUTOFF) {
-        legacyToggle.style.display = "none";
-      }
-    }
-    applyLegacyAvailability();
+    // Prominent notice above the form until the cutoff (the legacy-mode status line replaces it there)
+    let depBannerVisible = false;
+    const depBanner = document.getElementById("deprecationBanner");
 
-    async function refreshLegacyStatus() {
-      legacyStatus.style.display = "none";
-      forgotEmailLink.style.display = "none";
-      registerInsteadBtn.style.display = "none";
-      identifierField.style.display = "flex";
-      identifierInput.disabled = false;
-      continueBtn.style.display = "inline-block";
-      continueBtn.disabled = false;
+    const DEP = {
+  en: {
+    title: "Legacy accounts are being discontinued",
+    last: "Last day", days: "{n} days left",
+    body: "On Dec 31, 2026, accounts that sign in with an email address stop working. If you have one, choose \u201c{legacy}\u201d below, sign in, then migrate to a username from Settings.",
+    soon: "Legacy accounts will be discontinued on Dec 31, 2026 ({left}). Migrate to a username soon.",
+    noDate: "Couldn't verify the current date. Check your connection and try again.",
+    toast: "Couldn't verify the legacy login window.",
+    locked: "Legacy accounts have been migrated and can no longer log in this way."
+  },
+  es: {
+    title: "Las cuentas heredadas se están descontinuando",
+    last: "Último día", days: "Quedan {n} días",
+    body: "El 31 de dic de 2026, las cuentas que inician sesión con una dirección de correo dejarán de funcionar. Si tienes una, elige «{legacy}» abajo, inicia sesión y luego migra a un nombre de usuario desde Configuración.",
+    soon: "Las cuentas heredadas se descontinuarán el 31 de dic de 2026 ({left}). Migra pronto a un nombre de usuario.",
+    noDate: "No se pudo verificar la fecha actual. Revisa tu conexión e inténtalo de nuevo.",
+    toast: "No se pudo verificar la ventana de acceso heredado.",
+    locked: "Las cuentas heredadas se han migrado y ya no pueden iniciar sesión de esta forma."
+  },
+  de: {
+    title: "Legacy-Konten werden eingestellt",
+    last: "Letzter Tag", days: "Noch {n} Tage",
+    body: "Am 31. Dez. 2026 funktionieren Konten, die sich mit einer E-Mail-Adresse anmelden, nicht mehr. Falls du eines hast, wähle unten „{legacy}“, melde dich an und wechsle dann in den Einstellungen zu einem Benutzernamen.",
+    soon: "Legacy-Konten werden am 31. Dez. 2026 eingestellt ({left}). Wechsle bald zu einem Benutzernamen.",
+    noDate: "Das aktuelle Datum konnte nicht überprüft werden. Prüfe deine Verbindung und versuche es erneut.",
+    toast: "Das Zeitfenster für Legacy-Logins konnte nicht überprüft werden.",
+    locked: "Legacy-Konten wurden migriert und können sich so nicht mehr anmelden."
+  },
+  ru: {
+    title: "Устаревшие аккаунты прекращают поддерживаться",
+    last: "Последний день",
+    daysRu: { one: "Остался {n} день", few: "Осталось {n} дня", many: "Осталось {n} дней", other: "Осталось {n} дня" },
+    body: "С 31 дек. 2026 г. аккаунты, в которые входят по адресу электронной почты, перестанут работать. Если у вас такой аккаунт, выберите ниже «{legacy}», войдите и затем перейдите на имя пользователя в Настройках.",
+    soon: "Устаревшие аккаунты будут отключены 31 дек. 2026 г. ({left}). Скоро переходите на имя пользователя.",
+    noDate: "Не удалось проверить текущую дату. Проверьте подключение и повторите попытку.",
+    toast: "Не удалось проверить срок действия входа по устаревшему аккаунту.",
+    locked: "Устаревшие аккаунты были перенесены и больше не могут входить таким способом."
+  },
+  ja: {
+    title: "レガシーアカウントは廃止されます",
+    last: "最終日", days: "残り{n}日",
+    body: "2026年12月31日以降、メールアドレスでログインするアカウントは使用できなくなります。該当する場合は、下の「{legacy}」を選んでログインし、設定からユーザー名へ移行してください。",
+    soon: "レガシーアカウントは2026年12月31日に廃止されます（{left}）。早めにユーザー名へ移行してください。",
+    noDate: "現在の日付を確認できませんでした。接続を確認して、もう一度お試しください。",
+    toast: "レガシーログインの期間を確認できませんでした。",
+    locked: "レガシーアカウントは移行済みのため、この方法ではログインできなくなりました。"
+  }
+};
+function depLang() {
+  const l = (document.documentElement.lang || navigator.language || "en").slice(0, 2).toLowerCase();
+  return DEP[l] ? l : "en";
+}
+function depT(k) { return DEP[depLang()][k]; }
+function depDays(n, lower) {
+  const l = depLang(), d = DEP[l];
+  let s;
+  if (n === 1) s = d.last;
+  else s = (l === "ru" ? (d.daysRu[new Intl.PluralRules("ru").select(n)] || d.daysRu.many) : d.days).replace("{n}", n);
+  return lower ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+}
 
-      if (!legacyMode) {
-        legacyLoginLocked = false;
-        return;
-      }
+let depDaysLeft = null;
+let lastStatus = null; // { key, left? } so the status line can be repainted on language change
 
-      forgotEmailLink.style.display = "block";
+function paintDeprecation() {
+  if (depDaysLeft == null) return;
+  const lbl = document.getElementById("legacyToggleLabel");
+  const legacyName = (lbl && lbl.textContent.trim()) || "Log in with a legacy account";
+  document.getElementById("depTitle").textContent = depT("title");
+  document.getElementById("depDays").textContent = depDays(depDaysLeft, false);
+  document.getElementById("depBody").textContent = depT("body").replace("{legacy}", legacyName);
+}
+function paintLegacyStatus() {
+  if (!lastStatus) return;
+  legacyStatus.textContent = lastStatus.key === "soon"
+    ? depT("soon").replace("{left}", depDays(lastStatus.left, true))
+    : depT(lastStatus.key);
+}
+new MutationObserver(() => { paintDeprecation(); paintLegacyStatus(); })
+  .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
-      let dateError = false;
-      try {
-        legacyLoginLocked = await isLegacyLoginLockedFromServer();
-      } catch (e) {
-        dateError = true;
-        legacyLoginLocked = null;
-      }
+function applyLegacyAvailability() {
+  const now = new Date();
+  if (now > LEGACY_CUTOFF) {
+    legacyToggle.style.display = "none";
+    return;
+  }
+  depDaysLeft = Math.max(1, Math.ceil((LEGACY_CUTOFF - now) / 86400000));
+  depBanner.classList.toggle("urgent", depDaysLeft <= 14);
+  depBannerVisible = true;
+  depBanner.style.display = "";
+  paintDeprecation();
+}
 
-      if (dateError) {
-        legacyStatus.textContent = "Couldn't verify the current date. Check your connection and try again.";
-        legacyStatus.className = "legacy-status error";
-        legacyStatus.style.display = "block";
-        continueBtn.disabled = true;
-        showToast("Couldn't verify the legacy login window.", "red");
-        return;
-      }
+async function refreshLegacyStatus() {
+  lastStatus = null;
+  depBanner.style.display = depBannerVisible && !legacyMode ? "" : "none";
+  legacyStatus.style.display = "none";
+  forgotEmailLink.style.display = "none";
+  registerInsteadBtn.style.display = "none";
+  identifierField.style.display = "flex";
+  identifierInput.disabled = false;
+  continueBtn.style.display = "inline-block";
+  continueBtn.disabled = false;
 
-      if (legacyLoginLocked === true) {
-        legacyStatus.textContent = "Legacy accounts have been migrated and can no longer log in this way.";
-        legacyStatus.className = "legacy-status error";
-        legacyStatus.style.display = "block";
-        identifierField.style.display = "none";
-        continueBtn.style.display = "none";
-        registerInsteadBtn.style.display = "block";
-      } else {
-        legacyStatus.textContent = "Legacy accounts will be discontinued on Dec 31, 2026. Migrate to a username soon.";
-        legacyStatus.className = "legacy-status tertiary";
-        legacyStatus.style.display = "block";
-      }
-    }
+  if (!legacyMode) {
+    legacyLoginLocked = false;
+    return;
+  }
+
+  forgotEmailLink.style.display = "block";
+
+  let dateError = false;
+  try {
+    legacyLoginLocked = await isLegacyLoginLockedFromServer();
+  } catch (e) {
+    dateError = true;
+    legacyLoginLocked = null;
+  }
+
+  if (dateError) {
+    lastStatus = { key: "noDate" };
+    paintLegacyStatus();
+    legacyStatus.className = "legacy-status error";
+    legacyStatus.style.display = "block";
+    continueBtn.disabled = true;
+    showToast(depT("toast"), "red");
+    return;
+  }
+
+  if (legacyLoginLocked === true) {
+    lastStatus = { key: "locked" };
+    paintLegacyStatus();
+    legacyStatus.className = "legacy-status error";
+    legacyStatus.style.display = "block";
+    identifierField.style.display = "none";
+    continueBtn.style.display = "none";
+    registerInsteadBtn.style.display = "block";
+  } else {
+    lastStatus = { key: "soon", left: Math.max(1, Math.ceil((LEGACY_CUTOFF - new Date()) / 86400000)) };
+    paintLegacyStatus();
+    legacyStatus.className = "legacy-status tertiary";
+    legacyStatus.style.display = "block";
+  }
+}
 
     const legacyToggleLabel = document.getElementById("legacyToggleLabel");
 
@@ -2488,131 +2660,88 @@
     case "auth/weak-password":
       return "That password is not strong enough.";
 
+    case "login/legacy-locked":
+      return "Legacy accounts have been migrated and can no longer log in this way.";
+
     default:
       return "Unable to log in right now. Please try again.";
   }
 }
 
+    // Credentials are verified server-side; the page only exchanges the returned token.
+    const AUTH_LOGIN_URLS = (["localhost", "127.0.0.1"].includes(location.hostname)
+      ? ["http://localhost:8888/auth/login"] : [])
+      .concat(["http://localhost:8888/auth/login"]);
+
+    async function postLogin(email, password) {
+      let lastErr;
+      for (const url of AUTH_LOGIN_URLS) {
+        try {
+          return await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password })
+          });
+        } catch (e) {
+          console.warn("login endpoint unreachable:", url, e);
+          lastErr = e;
+        }
+      }
+      throw lastErr;
+    }
 
     async function attemptSignIn(email, password, isLegacy) {
+      const btn = document.getElementById("loginBtn");
+      const originalLabel = btn.dataset.label || btn.textContent.trim();
+      btn.dataset.label = originalLabel;
+      btn.disabled = true;
+      btn.classList.add("loading");
+      btn.setAttribute("aria-busy", "true");
+      btn.innerHTML = '';
+      const spinner = document.createElement('span');
+      spinner.className = 'button-spinner';
+      spinner.setAttribute('aria-hidden', 'true');
+      const label = document.createElement('span');
+      label.textContent = originalLabel;
+      btn.appendChild(spinner);
+      btn.appendChild(label);
       try {
-        // banned check
-        const bannedSnap = await db.collection("banned_users").doc(email).get();
-        if (bannedSnap.exists) {
-          try {
-            await auth.signInWithEmailAndPassword(email, password);
-            showToast("Login successful — redirecting...", "purple");
-            setTimeout(() => window.location.href = "/not-approved", 900);
-            return;
-          } catch (signErr) {
-            console.warn("Banned user's sign-in failed:", signErr);
-            showToast("Your account is banned.", "red");
-            return;
-          }
+        const res = await postLogin(email, password);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) { showToast(getFriendlyAuthError({ code: data.error }), "red"); return; }
+
+        // Deactivated account: no session, straight to /reactivate with a short-lived ticket
+        if (data.status === "deactivated") {
+          sessionStorage.setItem("reactivate_ticket", data.ticket);
+          window.location.replace(data.redirect || "/reactivate");
+          return;
         }
 
-        await auth.signInWithEmailAndPassword(email, password);
-        lastLoginWasLegacy = !!isLegacy;
+        await auth.signInWithCustomToken(data.customToken);
 
+        if (data.status === "banned") {
+          setTimeout(() => { window.location.href = data.redirect || "/not-approved"; }, 900);
+          return;
+        }
+
+        lastLoginWasLegacy = !!data.legacy;
         await waitForOauthLoad(3000);
 
-        // Legacy (non-migrated) accounts can never complete an OAuth app login.
-        if (lastLoginWasLegacy && oauthClient && oauthClientValidRedirect) {
-          showMigrationSheet();
-          return;
-        }
+        if (lastLoginWasLegacy && oauthClient && oauthClientValidRedirect) { showMigrationSheet(); return; }
+        if (loginPressed && oauthClient && oauthClientValidRedirect) { showAuthorizeCard(auth.currentUser, oauthClient); return; }
 
-        if (loginPressed && oauthClient && oauthClientValidRedirect) {
-          showAuthorizeCard(auth.currentUser, oauthClient);
-          return;
-        }
-
-        setTimeout(() => window.location.href = "/", 900);
+        setTimeout(() => { window.location.href = "/"; }, 900);
       } catch (err) {
-        console.warn("login error", err);
-        showToast("Login failed: " + (err && err.message ? err.message : "unknown"), "red");
+        console.warn("login error:", err);
+        showToast(getFriendlyAuthError(err instanceof TypeError ? { code: "auth/network-request-failed" } : err), "red");
       } finally {
         loginPressed = false;
+        btn.disabled = false;
+        btn.classList.remove("loading");
+        btn.removeAttribute("aria-busy");
+        btn.textContent = btn.dataset.label || originalLabel;
       }
     }
-
-    async function attemptSignIn(email, password, isLegacy) {
-  try {
-    // Banned check
-    const bannedSnap = await db
-      .collection("banned_users")
-      .doc(email)
-      .get();
-
-    if (bannedSnap.exists) {
-      try {
-        await auth.signInWithEmailAndPassword(email, password);
-
-        setTimeout(() => {
-          window.location.href = "/not-approved";
-        }, 900);
-
-        return;
-      } catch (signErr) {
-        console.warn("Banned user's sign-in failed:", signErr);
-
-        showToast(
-          "Your account is banned",
-          "red"
-        );
-
-        return;
-      }
-    }
-
-    // Normal login
-    await auth.signInWithEmailAndPassword(email, password);
-
-    lastLoginWasLegacy = !!isLegacy;
-
-    await waitForOauthLoad(3000);
-
-    // Legacy accounts cannot complete OAuth login
-    if (
-      lastLoginWasLegacy &&
-      oauthClient &&
-      oauthClientValidRedirect
-    ) {
-      showMigrationSheet();
-      return;
-    }
-
-    // OAuth login
-    if (
-      loginPressed &&
-      oauthClient &&
-      oauthClientValidRedirect
-    ) {
-      showAuthorizeCard(
-        auth.currentUser,
-        oauthClient
-      );
-
-      return;
-    }
-
-    // Normal login
-    setTimeout(() => {
-      window.location.href = "/";
-    }, 900);
-
-  } catch (err) {
-    console.warn("Firebase login error:", err);
-
-    showToast(
-      getFriendlyAuthError(err),
-      "red"
-    );
-
-  } finally {
-    loginPressed = false;
-  }
-}
 
     // Step 1 — identifier form: resolves the username/email, then hands off
     // to the password step (directly, or via the account picker if a

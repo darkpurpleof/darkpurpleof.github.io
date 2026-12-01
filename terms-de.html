@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Nutzungsbedingungen von DarkPurpleOF’s Website</title>
+
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#171717; --card:#1b1b1b; --text:#eaeaea; --muted:#a8a8a8;
+  --accent:#6b21a8; --accent-strong:#5b21b6;
+  --border:rgba(255,255,255,0.1); --border-strong:rgba(255,255,255,0.28);
+  --r:3px;
+}
+body.light{
+  --bg:#f6f8fb; --card:#ffffff; --text:#0f172a; --muted:#475569;
+  --border:rgba(0,0,0,0.1); --border-strong:rgba(0,0,0,0.3);
+}
+/* derived tokens on body so seasonal themes (html[data-season] body) re-resolve them */
+body{
+  --c-surface:var(--md-surface-container-low, var(--card));
+  --c-field:var(--md-surface-container-high, color-mix(in srgb, var(--text) 5%, transparent));
+  --c-border:var(--md-outline-variant, var(--border));
+  --c-link:color-mix(in srgb, var(--accent) 70%, var(--text));
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{min-height:100vh;min-height:100dvh}
+dp-topbar{display:block;position:sticky;top:0;z-index:100}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+main.wrap{max-width:800px;margin:24px auto 56px;padding:0 16px}
+article{
+  background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--r);
+  padding:32px 36px;line-height:1.7;font-size:15px;overflow-wrap:anywhere
+}
+h1{margin:0;font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-0.02em}
+.sub{margin:6px 0 0;font-size:18px;font-weight:600;color:var(--muted);line-height:1.35}
+.meta{margin:18px 0 0;display:grid;gap:6px}
+.meta p{margin:0}
+article h2{
+  margin:0 0 12px;padding-left:12px;border-left:3px solid var(--accent);
+  font-size:19px;line-height:1.3;font-weight:700;letter-spacing:-0.01em
+}
+section{padding:26px 0 0;margin-top:26px;border-top:1px solid var(--c-border)}
+hr{display:none}
+p{margin:0 0 12px}
+section p:last-child,section ul:last-child{margin-bottom:0}
+ul{margin:0 0 12px;padding-left:22px}
+li{margin:4px 0;padding-left:2px}
+li::marker{color:var(--accent)}
+strong{font-weight:700}
+a{color:var(--c-link);text-underline-offset:2px}
+a:hover{color:var(--text)}
+.meta a{white-space:nowrap}
+
+@media (max-width:640px){
+  main.wrap{margin:0;padding:0}
+  article{border:0;border-radius:0;padding:22px 16px 40px;font-size:15px}
+  h1{font-size:24px}
+  .sub{font-size:16px}
+  article h2{font-size:17px}
+  section{padding-top:22px;margin-top:22px}
+  .meta a{white-space:normal}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+
+<script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyCAPZF2zwU6z5rhikrIVZ4TVxf1tS5aTbA",
+    authDomain: "darkpurpleof-s-website.firebaseapp.com",
+    projectId: "darkpurpleof-s-website",
+    storageBucket: "darkpurpleof-s-website.firebasestorage.app",
+    messagingSenderId: "520651082420",
+    appId: "1:520651082420:web:bb05c0c3fd64517952e5e1"
+  };
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+</script>
+<script type="module" src="/dp-topbar.js"></script>
+</head>
+<body>
+<dp-topbar></dp-topbar>
+
+<main class="wrap">
+<article>
+
+<header>
+  <h1>Dark Purple OF</h1>
+  <p class="sub">Nutzungsbedingungen von DarkPurpleOF’s Website</p>
+  <div class="meta">
+    <p><strong>Gültig ab:</strong> 6. Juni 2026</p>
+    <p><strong>Sprachen:</strong> <a href="./terms">English</a> · <a href="./terms-es">Español</a> · <a href="./terms-de">Deutsch</a> · <a href="./terms-ru">Русский</a> · <a href="./terms-ja">日本語</a></p>
+  </div>
+</header>
+
+<section id="s1">
+<h2>1. Begriffsbestimmungen</h2>
+<p>Für die Zwecke dieser Nutzungsbedingungen („Bedingungen“):</p>
+<ul>
+<li><strong>„Plattform“</strong> bezeichnet DarkPurpleOF’s Website, einschließlich ihrer Android-Anwendung, Linux-Anwendung, Webanwendung, APIs, Dienste, Systeme und zugehörigen Infrastruktur.</li>
+<li><strong>„Nutzer“</strong> bezeichnet jede Person oder Einrichtung, die auf die Plattform zugreift, sie durchsucht, sich dafür registriert oder sie nutzt.</li>
+<li><strong>„Konto“</strong> bezeichnet ein registriertes Nutzerprofil oder die zugehörigen Zugangsdaten, die für den Zugriff auf die Plattform verwendet werden.</li>
+<li><strong>„DF$“</strong> bezeichnet <strong>DarkPurpleOF’s Website Funds</strong>, die interne, geschlossene virtuelle Währung der Plattform.</li>
+<li><strong>„UGC“</strong> bezeichnet nutzergenerierte Inhalte, einschließlich, aber nicht beschränkt auf Beiträge, Nachrichten, Uploads, Shop-Artikel, Entwicklungsartikel, Assets, Metadaten und alle anderen Inhalte, die über die Plattform übermittelt, erstellt, gespeichert oder übertragen werden.</li>
+<li><strong>„Dienste“</strong> bezeichnet alle Funktionen, Produkte, Funktionalitäten, Inhalte und Werkzeuge, die von der Plattform bereitgestellt werden.</li>
+<li><strong>„Inhalte“</strong> bezeichnet alle Texte, Bilder, Dateien, Medien, Nachrichten, Assets und sonstigen Informationen, die über die Plattform übertragen, hochgeladen, gespeichert, angezeigt oder verarbeitet werden.</li>
+</ul>
+</section>
+
+<section id="s2">
+<h2>2. Annahme der Bedingungen</h2>
+<p>Diese Bedingungen stellen eine rechtlich bindende Vereinbarung zwischen Ihnen und DarkPurpleOF’s Website dar.</p>
+<p>Durch den Zugriff auf die Plattform oder deren Nutzung in jeglicher Form erkennen Sie an, dass Sie diese Bedingungen gelesen und verstanden haben und sich an sie gebunden erklären. Wenn Sie nicht einverstanden sind, dürfen Sie nicht auf die Plattform zugreifen oder sie nutzen.</p>
+<p>Der fortgesetzte Zugriff auf die Plattform bzw. deren fortgesetzte Nutzung nach einer Aktualisierung dieser Bedingungen gilt als Annahme der überarbeiteten Bedingungen.</p>
+</section>
+
+<section id="s3">
+<h2>3. Berechtigung und Mindestalter</h2>
+<p>Sie müssen mindestens <strong>15 Jahre alt</strong> sein, um sich für die Plattform zu registrieren oder sie zu nutzen.</p>
+<p>Wenn ein Konto als einem Nutzer unter 15 Jahren zugehörig erkannt wird oder dies begründet vermutet wird, kann das Konto bis zur Überprüfung gesperrt werden. Der Nutzer kann zur Klärung oder Lösung kontaktiert werden. Der Zugriff bleibt eingeschränkt, sofern die Berechtigung nicht bestätigt wird.</p>
+</section>
+
+<section id="s4">
+<h2>4. Kostenloses Dienstmodell</h2>
+<p>Die Plattform wird in ihren unterstützten <strong>Android-, Linux- und Web-Versionen</strong> <strong>völlig kostenlos</strong> bereitgestellt.</p>
+<p>Für die Nutzung der Kernfunktionen der Plattform ist keine Zahlung erforderlich, sofern dies nicht ausdrücklich in der offiziellen Dokumentation der Plattform angegeben ist. Jeder Dritte, der behauptet, der Zugang zur Plattform erfordere eine Zahlung, handelt nicht im Namen der Plattform.</p>
+</section>
+
+<section id="s5">
+<h2>5. Eingeschränkte Rechtsordnungen</h2>
+<p>Der Zugriff auf die Plattform ist aus den folgenden Rechtsordnungen untersagt:</p>
+<ul>
+<li>Vereinigtes Königreich (<strong>UK</strong>)</li>
+<li>Brasilien (<strong>BR</strong>)</li>
+<li>Argentinien (<strong>AR</strong>)</li>
+<li>Australien (<strong>AU</strong>)</li>
+<li>Vereinigte Arabische Emirate (<strong>AE</strong>)</li>
+<li>China (<strong>CN</strong>)</li>
+<li>Nordkorea (<strong>KP</strong>)</li>
+<li>Iran (<strong>IR</strong>)</li>
+</ul>
+<p>Jeder Versuch, aus diesen Rechtsordnungen auf die Plattform zuzugreifen, sich dafür zu registrieren oder sie zu nutzen, auch über ein VPN, einen Proxy, ein Relay oder eine ähnliche Umgehungsmethode, ist untersagt und kann zu Durchsetzungsmaßnahmen führen, einschließlich der Kündigung des Kontos und der Sperrung des Zugriffs.</p>
+</section>
+
+<section id="s6">
+<h2>6. Verfügbarkeit des Dienstes und Einschränkungen</h2>
+<p>Die Plattform soll zuverlässig und ununterbrochen betrieben werden. Sie erkennen jedoch an, dass kein Softwaredienst perfekt ist.</p>
+<p>Dementsprechend:</p>
+<ul>
+<li>kann es zu Dienstunterbrechungen kommen;</li>
+<li>können Fehler, Defekte oder Ausfälle auftreten;</li>
+<li>können Uploads, Anmeldungen, Nachrichtenversand und andere Systeme gelegentlich ausfallen;</li>
+<li>kann es unter begrenzten Umständen zu Datenverlust oder Datenbeschädigung kommen.</li>
+</ul>
+<p>Solche Ereignisse sollten selten sein, sind aber dennoch möglich. Die Plattform garantiert keinen unterbrechungsfreien, fehlerfreien oder ausfallsicheren Betrieb.</p>
+</section>
+
+<section id="s7">
+<h2>7. Gerätekompatibilität</h2>
+<p>Die Plattform garantiert keine Kompatibilität mit allen Geräten, Betriebssystemen oder Hardwarekonfigurationen.</p>
+<p>Die Plattform ist <strong>nicht verpflichtet, Support, Fehlerbehebungen, Patches oder Kompatibilität</strong> für Geräte mit <strong>Android-Versionen unter Android 7.0</strong> bereitzustellen, und ein solcher Support wird nicht geleistet, sofern nicht ausdrücklich etwas anderes angegeben ist.</p>
+</section>
+
+<section id="s8">
+<h2>8. Kontosicherheit und Verantwortung</h2>
+<p>Sie sind allein dafür verantwortlich, die Vertraulichkeit Ihrer Zugangsdaten zu wahren, und für alle Aktivitäten, die unter Ihrem Konto stattfinden.</p>
+<p>Die Plattform ist nicht verantwortlich für unbefugten Zugriff, Kontokompromittierung, Missbrauch oder Verluste, die sich ergeben aus:</p>
+<ul>
+<li>Diebstahl von Zugangsdaten;</li>
+<li>Fahrlässigkeit des Nutzers;</li>
+<li>Kompromittierung des Geräts;</li>
+<li>unbefugtem Zugriff durch Dritte; oder</li>
+<li>jedem anderen Sicherheitsvorfall, der nicht durch vorsätzliches Fehlverhalten der Plattform verursacht wurde.</li>
+</ul>
+</section>
+
+<section id="s9">
+<h2>9. Missbrauch der Plattform und unbeabsichtigter Zugriff</h2>
+<p>Die Plattform ist nicht verpflichtet, Probleme zu untersuchen, zu unterstützen, wiederherzustellen oder zu beheben, die durch Handlungen des Nutzers mit Werkzeugen, Bildschirmen, Funktionen oder Arbeitsabläufen verursacht wurden, die nicht für die normale Nutzung vorgesehen waren.</p>
+<p>Dies umfasst unter anderem:</p>
+<ul>
+<li>versteckte oder interne Bildschirme zur Kontolöschung;</li>
+<li>reine Entwicklungsbildschirme oder nicht öffentliche Bildschirme;</li>
+<li>Activity Launcher;</li>
+<li>ADB (Android Debug Bridge);</li>
+<li>Skripte, Automatisierung oder Debug-Werkzeuge;</li>
+<li>das Auslösen von Aktionen außerhalb der normalen App-Abläufe;</li>
+<li>die Nutzung interner oder unbeabsichtigter Funktionen in einer Weise, die von der Plattform nicht vorgesehen ist.</li>
+</ul>
+<p>Jedes nachteilige Ergebnis, das durch solche Handlungen verursacht wird, liegt in der Verantwortung des Nutzers. Die Plattform ist nicht verpflichtet, durch ein solches Verhalten verursachte Probleme zu beheben, rückgängig zu machen oder zu entschädigen.</p>
+</section>
+
+<section id="s10">
+<h2>10. Verbotenes Verhalten</h2>
+<p>Sie erklären sich damit einverstanden, Folgendes zu unterlassen:</p>
+<ul>
+<li>die Plattform auszunutzen, zurückzuentwickeln (Reverse Engineering), zu dekompilieren, zu manipulieren oder zu umgehen;</li>
+<li>Cheats, Bots, Skripte, Automatisierung, nicht autorisierte Clients oder ähnliche Werkzeuge zu verwenden;</li>
+<li>die Anwendung oder ihr Verhalten ohne Genehmigung zu verändern;</li>
+<li>veränderte Versionen der App weiterzuverbreiten;</li>
+<li>Anleitungen zu veröffentlichen, zu zeigen, zu teilen oder zu erklären, wie die App verändert, umgangen, ausgenutzt oder manipuliert werden kann;</li>
+<li>schädliche, verschleierte, gefährliche oder unsichere Dateien hochzuladen;</li>
+<li>Sicherheits-, Moderations- oder Zugriffskontrollen zu umgehen;</li>
+<li>die Plattform zu nutzen, um Betrug, Missbrauch, Spam, Belästigung oder illegale Aktivitäten zu ermöglichen.</li>
+</ul>
+<p>Ein Verstoß gegen diesen Abschnitt kann zur dauerhaften Kündigung des Kontos führen.</p>
+<p>Die Weiterverbreitung veränderter Versionen der App oder die Veröffentlichung von Anleitungen zu deren Veränderung führt zu einer dauerhaften Sperrung des verantwortlichen Kontos und kann auch zu dauerhaften Sperrungen aller Konten führen, die die nicht autorisierte Veränderung oder den Hack verwenden.</p>
+</section>
+
+<section id="s11">
+<h2>11. Kontostatus und Durchsetzung</h2>
+<p>Die Plattform kann einem Konto einen der folgenden Statuszustände zuweisen:</p>
+<ul>
+<li>Gute Reputation</li>
+<li>In Prüfung</li>
+<li>Gesperrt</li>
+<li>Dauerhaft gesperrt</li>
+<li>Rechtliche Eskalation</li>
+</ul>
+<p>Die Plattform kann nach eigenem Ermessen Durchsetzungsmaßnahmen ergreifen, abhängig von der Schwere, der Häufigkeit oder der Art des betreffenden Verhaltens.</p>
+<p>Durchsetzungsmaßnahmen können umfassen:</p>
+<ul>
+<li>Verwarnungen;</li>
+<li>Funktionseinschränkungen;</li>
+<li>vorübergehende Sperrung;</li>
+<li>dauerhafte Kündigung;</li>
+<li>Entfernung von Inhalten;</li>
+<li>Sperrung des Zugriffs; und/oder</li>
+<li>Eskalation, wo dies gesetzlich erforderlich ist.</li>
+</ul>
+</section>
+
+<section id="s12">
+<h2>12. Nutzergenerierte Inhalte, Shop-Artikel und Entwicklungsartikel</h2>
+<p>Sie dürfen UGC nur in dem Umfang hochladen oder einreichen, wie die Plattform dies erlaubt.</p>
+<p>Alle <strong>Entwicklungsartikel</strong>, <strong>Shop-Artikel</strong>, Kosmetika, Assets und sonstigen UGC, die über die Plattform verfügbar sind, werden ausschließlich mit <strong>DF$</strong> erworben und nicht für echtes Geld verkauft.</p>
+<p>Sie erkennen an und stimmen zu, dass:</p>
+<ul>
+<li>über die Plattform erworbene UGC nicht gegen Bargeld eingelöst werden können;</li>
+<li>UGC keinen realen Geldwert haben;</li>
+<li>UGC nicht gegen reale Währung oder reale Güter verkauft, getauscht, eingetauscht, verschenkt oder übertragen werden dürfen;</li>
+<li>UGC ausschließlich innerhalb des Ökosystems der Plattform existieren.</li>
+</ul>
+<p>Jeder Versuch, UGC oder DF$ zu monetarisieren, weiterzuverkaufen oder extern zu tauschen, ist untersagt.</p>
+</section>
+
+<section id="s13">
+<h2>13. DF$ (DarkPurpleOF’s Website Funds)</h2>
+<p>DF$ ist eine geschlossene virtuelle Währung, die ausschließlich innerhalb der Plattform verwendet wird.</p>
+<p>DF$:</p>
+<ul>
+<li>ist kein gesetzliches Zahlungsmittel;</li>
+<li>ist weder eine Bankeinlage, ein Guthabenkonto, ein Wertpapier noch ein Finanzinstrument;</li>
+<li>kann nicht gegen echtes Geld gekauft, verkauft oder getauscht werden;</li>
+<li>kann nicht gegen reale Währung oder reale Werte eingelöst werden;</li>
+<li>hat außerhalb der Plattform keinen Barwert.</li>
+</ul>
+<p>DF$-Guthaben sind nicht erstattungsfähig, nicht übertragbar und nicht wiederherstellbar, sofern die Plattform nicht ausdrücklich schriftlich anders entscheidet.</p>
+</section>
+
+<section id="s14">
+<h2>14. Richtlinie zur Kontowiederherstellung</h2>
+<p>Soweit gesetzlich zulässig, ist die Plattform nicht verpflichtet, ein Konto, Inhalte, UGC oder ein DF$-Guthaben wiederherzustellen, wieder einzusetzen, zu rekonstruieren oder zu retten.</p>
+<p>Wenn Sie glauben, dass Ihr Konto kompromittiert wurde, müssen Sie den Support innerhalb von <strong>dreißig (30) Kalendertagen</strong> nach dem Kompromittierungs- oder Verlustereignis kontaktieren.</p>
+<p>Wenn Sie den Support nicht innerhalb dieser Frist kontaktieren, verfällt jeder Wiederherstellungsanspruch.</p>
+<p>Jede Wiederherstellungsanfrage unterliegt:</p>
+<ul>
+<li>der Identitätsprüfung;</li>
+<li>dem Eigentumsnachweis;</li>
+<li>dem Nachweis der Kompromittierung;</li>
+<li>der technischen Durchführbarkeit;</li>
+<li>der Verfügbarkeit der Daten; und</li>
+<li>dem alleinigen Ermessen der Plattform.</li>
+</ul>
+<p>Wenn ein Konto <strong>zweihundert (200) Tage</strong> lang inaktiv bleibt, kann es vom System wegen Inaktivität dauerhaft gelöscht werden, unabhängig von früheren Problemen, Wiederherstellungsversuchen oder ausstehenden Anfragen.</p>
+<p>In seltenen und begrenzten Fällen kann die Plattform ausgewählte Gegenstände von einem kompromittierten Konto auf ein neues verifiziertes Konto übertragen. Solche Übertragungen erfolgen nach Ermessen und begründen keine Verpflichtung, DF$, vollständige Inventare oder vollständige Kontoverläufe wiederherzustellen.</p>
+</section>
+
+<section id="s15">
+<h2>15. Inaktivität, Lebenszyklus des Kontos und Neuvergabe von Benutzernamen</h2>
+<p>Wenn Sie sich während eines ununterbrochenen Zeitraums von <strong>neunzig (90) Tagen</strong> nicht anmelden und mindestens eine sinnvolle Aktion auf der Plattform ausführen, kann Ihr Konto in einen Zustand mit eingeschränktem öffentlichem Zugriff versetzt werden. In diesem Zustand ist das Konto für andere Nutzer nicht mehr über öffentlich zugängliche Bereiche wie Ihr Profil oder andere auffindbare Oberflächen erreichbar. Ihre vorhandenen Beiträge und Chats können jedoch für andere Nutzer sichtbar bleiben, sofern sie zuvor zugänglich waren.</p>
+<p>Wenn Sie <strong>einhundertachtzig (180) Tage</strong> lang inaktiv bleiben, kann Ihr Konto <strong>gekündigt</strong> werden. Ein gekündigtes Konto kann weiterhin für eine Wiederherstellung infrage kommen, wenn Sie den Support innerhalb von <strong>dreißig (30) Kalendertagen</strong> nach der Kündigung kontaktieren und sich erfolgreich wieder anmelden, vorbehaltlich einer Überprüfung und des alleinigen Ermessens der Plattform.</p>
+<p>Wenn die Inaktivität <strong>zweihundertsiebzig (270) Tage</strong> andauert, kann Ihr Konto <strong>dauerhaft gelöscht</strong> werden und unter keinen Umständen mehr wiederherstellbar sein.</p>
+<p>Wenn die Inaktivität <strong>dreihundertsechzig (360) Tage</strong> andauert, kann Ihr Benutzername freigegeben und anderen Nutzern zur Registrierung zur Verfügung gestellt werden, vorbehaltlich der Verfügbarkeit und der Richtlinien der Plattform.</p>
+<p>Die Plattform ist nicht verpflichtet, einen Benutzernamen zu bewahren, zu reservieren oder neu zuzuweisen, sobald er freigegeben wurde.</p>
+</section>
+
+<section id="s16">
+<h2>16. Nachrichten, Chats und Aufbewahrung</h2>
+<p>Chats und Nachrichten auf der Plattform sind <strong>nicht Ende-zu-Ende-verschlüsselt</strong>.</p>
+<p>Die Plattform darf Nachrichten für Zwecke der Moderation, Sicherheit, Missbrauchsprävention und des Betriebs speichern, verarbeiten, prüfen und aufbewahren.</p>
+<p>Auch wenn Sie eine Nachricht oder ein Konto in der App löschen, können zugehörige Daten bis zu <strong>90 Tage</strong> in internen Systemen verbleiben, bevor sie endgültig aus den aktiven Systemen gelöscht werden.</p>
+<p>Die Löschung in der App garantiert keine sofortige Löschung aus Backups, Protokollen, Moderationsaufzeichnungen oder anderen internen Speichersystemen.</p>
+</section>
+
+<section id="s17">
+<h2>17. Dateispeicherung und Zuverlässigkeit von Uploads</h2>
+<p>Die Plattform kann das Hochladen von Bildern, Dateien, Medien und anderen Inhalten erlauben.</p>
+<p>Sie erkennen jedoch an, dass:</p>
+<ul>
+<li>die Verfügbarkeit von Uploads nicht für immer garantiert ist;</li>
+<li>gespeicherte Dateien ausfallen, unzugänglich werden, beschädigt oder entfernt werden können;</li>
+<li>die Plattform keine dauerhafte Aufbewahrung von Uploads garantiert;</li>
+<li>Speichersysteme betrieblichen Ausfällen, Migrationen, Aufbewahrungsgrenzen oder Wartungsmaßnahmen unterliegen können.</li>
+</ul>
+<p>Uploads werden ausschließlich nach bestem Bemühen bereitgestellt.</p>
+</section>
+
+<section id="s18">
+<h2>18. Datenerhebung und Datenschutz</h2>
+<p>Die Plattform erhebt die minimalen Betriebsdaten, die für den Betrieb und die Absicherung des Dienstes erforderlich sind, wozu Folgendes gehören kann:</p>
+<ul>
+<li>IP-Adresse;</li>
+<li>Gerätemodell;</li>
+<li>Anwendungsversion;</li>
+<li>Kontokennungen;</li>
+<li>Protokolle zur Missbrauchsprävention und Sicherheit.</li>
+</ul>
+<p>Diese Informationen werden verwendet für:</p>
+<ul>
+<li>Sicherheit;</li>
+<li>Moderation;</li>
+<li>Betrugsprävention;</li>
+<li>Missbrauchserkennung;</li>
+<li>Systemstabilität;</li>
+<li>rechtliche Compliance.</li>
+</ul>
+<p>Die Plattform verkauft Nutzerdaten nicht für Marketing- oder Werbezwecke.</p>
+</section>
+
+<section id="s19">
+<h2>19. Zusammenarbeit mit Strafverfolgungsbehörden</h2>
+<p>Die Plattform darf Nutzerdaten, einschließlich Chatprotokollen, IP-Adressen, Kontoaufzeichnungen und zugehöriger technischer Daten, <strong>nur offenlegen, wenn dies gesetzlich vorgeschrieben ist</strong>, bei einem gültigen Rechtsverfahren oder einer anderen rechtlich durchsetzbaren Verpflichtung.</p>
+<p>Die Plattform darf Informationen außerdem aufbewahren, wenn dies zur Einhaltung von Gesetzen oder zur Untersuchung illegaler Aktivitäten erforderlich ist, legt Nutzerdaten jedoch nicht freiwillig ohne Rechtsgrundlage offen.</p>
+</section>
+
+<section id="s20">
+<h2>20. DMCA-Safe-Harbor und Urheberrechtsbeschwerden</h2>
+<p>Die Plattform respektiert geistige Eigentumsrechte und kann, soweit anwendbar, auf gültige Urheberrechtsbeschwerden im Einklang mit dem geltenden Recht und den Safe-Harbor-Grundsätzen reagieren.</p>
+<p>Wenn Sie glauben, dass Inhalte auf der Plattform Ihr Urheberrecht verletzen, können Sie über das Support-System der Plattform eine ordnungsgemäße Mitteilung einreichen. Eine gültige Mitteilung sollte Folgendes enthalten:</p>
+<ul>
+<li>die Identifizierung des urheberrechtlich geschützten Werks;</li>
+<li>die Identifizierung des angeblich rechtsverletzenden Materials;</li>
+<li>Ihre Kontaktinformationen;</li>
+<li>eine Erklärung über den guten Glauben;</li>
+<li>eine Erklärung unter Strafandrohung wegen Meineids, dass die Mitteilung zutreffend ist und Sie zum Handeln befugt sind.</li>
+</ul>
+<p>Die Plattform kann angeblich rechtsverletzende Inhalte entfernen oder den Zugriff darauf sperren und gegebenenfalls Maßnahmen gegen Wiederholungstäter ergreifen.</p>
+<p>Unvollständige oder ungültige Mitteilungen können abgelehnt werden.</p>
+</section>
+
+<section id="s21">
+<h2>21. Geistiges Eigentum</h2>
+<p>Alle Software, Marken, Warenzeichen, Logos, Oberflächen und Plattform-Assets bleiben das ausschließliche Eigentum von DarkPurpleOF’s Website oder ihrer Lizenzgeber.</p>
+<p>Sie dürfen das geistige Eigentum der Plattform nicht kopieren, verändern, weiterverbreiten, zurückentwickeln oder daraus abgeleitete Werke erstellen, es sei denn, dies ist ausdrücklich schriftlich gestattet.</p>
+</section>
+
+<section id="s22">
+<h2>22. Haftungsausschluss für Gewährleistungen</h2>
+<p>Die Plattform wird <strong>„WIE BESEHEN“</strong> und <strong>„WIE VERFÜGBAR“</strong> ohne Gewährleistungen jeglicher Art, ausdrücklich oder stillschweigend, bereitgestellt.</p>
+<p>Soweit gesetzlich zulässig, schließt die Plattform alle Gewährleistungen aus, einschließlich:</p>
+<ul>
+<li>Marktgängigkeit;</li>
+<li>Eignung für einen bestimmten Zweck;</li>
+<li>Nichtverletzung von Rechten;</li>
+<li>unterbrechungsfreier Verfügbarkeit;</li>
+<li>fehlerfreien Betriebs;</li>
+<li>Datenerhaltung;</li>
+<li>Kompatibilität mit allen Geräten.</li>
+</ul>
+</section>
+
+<section id="s23">
+<h2>23. Haftungsbeschränkung</h2>
+<p>Soweit gesetzlich zulässig, haftet die Plattform nicht für indirekte, zufällige, besondere, Folge-, exemplarische oder Strafschäden, einschließlich, aber nicht beschränkt auf:</p>
+<ul>
+<li>Datenverlust;</li>
+<li>Verlust des Zugriffs;</li>
+<li>Verlust von DF$;</li>
+<li>Verlust von UGC;</li>
+<li>Kündigung des Kontos;</li>
+<li>Dienstunterbrechung;</li>
+<li>Geräteinkompatibilität;</li>
+<li>unbefugten Zugriff;</li>
+<li>Beschädigung oder Ausfall von Uploads.</li>
+</ul>
+<p>Soweit die Haftung nach geltendem Recht nicht ausgeschlossen werden kann, ist die gesamte Haftung der Plattform auf den gesetzlich zulässigen Mindestbetrag begrenzt.</p>
+</section>
+
+<section id="s24">
+<h2>24. Schiedsvereinbarung und Verzicht auf Sammelklagen</h2>
+<p>Soweit gesetzlich zulässig, werden alle Streitigkeiten, die sich aus diesen Bedingungen oder der Plattform ergeben oder damit zusammenhängen, durch ein verbindliches Schiedsverfahren statt vor Gericht beigelegt.</p>
+<p>Sie erklären sich damit einverstanden, dass:</p>
+<ul>
+<li>das Schiedsverfahren das ausschließliche Forum zur Beilegung von Streitigkeiten ist;</li>
+<li>Sie im gesetzlich zulässigen Umfang auf das Recht auf ein Geschworenenverfahren verzichten;</li>
+<li>Sie im gesetzlich zulässigen Umfang auf das Recht verzichten, an Sammelklagen oder Gruppenklagen teilzunehmen.</li>
+</ul>
+<p>Wenn ein Schiedsverfahren in einer bestimmten Rechtsordnung nicht verfügbar oder nicht durchsetzbar ist, wird die Streitigkeit vor dem nächstgelegenen zuständigen Gericht beigelegt, soweit gesetzlich zulässig.</p>
+</section>
+
+<section id="s25">
+<h2>25. Freistellung</h2>
+<p>Sie erklären sich damit einverstanden, DarkPurpleOF’s Website, ihre Betreiber, verbundenen Unternehmen und Dienstleister gegen alle Ansprüche, Schäden, Verbindlichkeiten, Verluste, Kosten und Aufwendungen zu verteidigen, zu entschädigen und schadlos zu halten, die sich ergeben aus oder im Zusammenhang stehen mit:</p>
+<ul>
+<li>Ihrer Nutzung der Plattform;</li>
+<li>Ihrem Verstoß gegen diese Bedingungen;</li>
+<li>Ihrem Gesetzesverstoß;</li>
+<li>Ihren UGC;</li>
+<li>Ihrem Missbrauch der Plattform;</li>
+<li>Ihren nicht autorisierten Veränderungen oder Ihrer Ausnutzung der Plattform.</li>
+</ul>
+</section>
+
+<section id="s26">
+<h2>26. Höhere Gewalt</h2>
+<p>Die Plattform haftet nicht für Verzögerungen, Ausfälle, Unterbrechungen oder Verluste, die auf Ursachen beruhen, die außerhalb ihrer zumutbaren Kontrolle liegen, einschließlich, aber nicht beschränkt auf:</p>
+<ul>
+<li>Internetausfälle;</li>
+<li>Hosting-Ausfälle;</li>
+<li>Stromausfälle;</li>
+<li>Sicherheitsvorfälle;</li>
+<li>Naturkatastrophen;</li>
+<li>Arbeitskonflikte;</li>
+<li>Ausfälle von Diensten Dritter;</li>
+<li>staatliche Maßnahmen.</li>
+</ul>
+</section>
+
+<section id="s27">
+<h2>27. Änderung der Bedingungen</h2>
+<p>Die Plattform behält sich das Recht vor, diese Bedingungen jederzeit zu ändern.</p>
+<p>Die aktualisierten Bedingungen werden mit ihrer Veröffentlichung wirksam, sofern gesetzlich nichts anderes vorgeschrieben ist. Die fortgesetzte Nutzung der Plattform nach einer Aktualisierung gilt als Annahme der überarbeiteten Bedingungen.</p>
+</section>
+
+<section id="s28">
+<h2>28. Salvatorische Klausel</h2>
+<p>Sollte eine Bestimmung dieser Bedingungen für ungültig oder nicht durchsetzbar erklärt werden, bleiben die übrigen Bestimmungen in vollem Umfang in Kraft.</p>
+</section>
+
+<section id="s29">
+<h2>29. Gesamte Vereinbarung</h2>
+<p>Diese Bedingungen bilden zusammen mit allen einbezogenen Richtlinien oder Hinweisen die gesamte Vereinbarung zwischen Ihnen und der Plattform hinsichtlich der Nutzung des Dienstes und ersetzen alle früheren Absprachen.</p>
+</section>
+
+<section id="s30">
+<h2>30. Geschenksystem</h2>
+<p>Die Plattform kann Nutzern erlauben, bestimmte UGC zu verschenken, und kann die Verwendung von DF$ erlauben, um Geschenke für andere Nutzer zu kaufen, vorbehaltlich der Verfügbarkeit, der Systemfunktionalität, der Moderationsprüfung und aller geltenden Regeln oder Beschränkungen der Plattform.</p>
+<p>Sie erkennen an und stimmen zu, dass:</p>
+<ul>
+<li>Geschenke nicht garantiert rechtzeitig zugestellt werden;</li>
+<li>Geschenke nicht garantiert überhaupt zugestellt werden;</li>
+<li>Geschenke nicht garantiert vom empfangenden Nutzer angenommen werden;</li>
+<li>die Zustellung von Geschenken aus technischen, betrieblichen oder moderationsbedingten Gründen fehlschlagen, verzögert oder unterbrochen werden kann.</li>
+</ul>
+<p>Wenn ein Geschenk nicht zugestellt wird, verspätet ankommt oder nicht angenommen wird, muss der betroffene Nutzer den Support zur Überprüfung kontaktieren. Die Plattform kann, ist jedoch nicht verpflichtet, die Transaktion zu untersuchen, zu korrigieren, erneut auszustellen oder wiederherzustellen, und jede solche Maßnahme erfolgt ausschließlich nach Ermessen der Plattform.</p>
+</section>
+
+<section id="s31">
+<h2>31. Datenschutz eingeschränkter Nutzer und Nichtoffenlegung</h2>
+<p>Die Plattform ist nicht verpflichtet, Informationen über einen Nutzer offenzulegen, bereitzustellen oder anderweitig zugänglich zu machen, der einen anderen Nutzer auf der Plattform eingeschränkt, blockiert, stummgeschaltet, begrenzt oder anderweitig an der Interaktion mit sich gehindert hat.</p>
+<p>Solche Einschränkungsentscheidungen werden allein vom einschränkenden Nutzer getroffen, und die Plattform wird diese Entscheidungen nicht beeinflussen, außer Kraft setzen, rückgängig machen oder erklären, es sei denn, das anwendbare Recht verlangt dies.</p>
+<p>Zur Klarstellung: Die Plattform kann jede Anfrage nach Informationen über einen eingeschränkten Nutzer ablehnen, einschließlich Kontodetails, Aktivitätsstatus oder Gründen der Einschränkung, sofern die Offenlegung nicht gesetzlich vorgeschrieben ist.</p>
+</section>
+
+<section id="s32">
+<h2>32. Konto-Handles, E-Mail-Adressen und Benachrichtigungen</h2>
+<p>Für Zwecke der Kontoidentifizierung und der Plattformkommunikation kann das Konto-Handle eines Nutzers mit der E-Mail-Adresse verknüpft sein, die zur Registrierung des Kontos verwendet wurde. Durch die Nutzung der Plattform erkennen Sie an, dass die Plattform transaktionale, sicherheitsbezogene, dienstbezogene und werbliche Mitteilungen an diese Adresse senden kann.</p>
+<p>Wenn Sie keine Mitteilungen von einem anderen Nutzer erhalten möchten, einschließlich unerwünschter oder wiederholter Nachrichten, sind Sie dafür verantwortlich, die Angelegenheit direkt mit diesem Nutzer über die auf der Plattform verfügbaren Interaktionskontrollen zu klären. Wenn Sie keine plattformbezogenen E-Mails erhalten möchten, einschließlich Werbe-E-Mails, Benachrichtigungen oder Sicherheitswarnungen, können Sie die E-Mail-Adressen der Plattform über Ihren E-Mail-Anbieter blockieren oder für die Registrierung eine andere E-Mail-Adresse verwenden.</p>
+<p>Die Plattform kann außerdem die Registrierung über eine @users.darkpurpleof.ru-Adresse erlauben, die kostenlos und ohne eine reale E-Mail-Adresse erstellt werden kann. Konten, die mit solchen Adressen registriert wurden, können jedoch möglicherweise keine Sicherheitswarnungen erhalten oder das Zurücksetzen des Passworts ohne Unterstützung durch den Support abschließen.</p>
+</section>
+
+<section id="s33">
+<h2>33. Einschränkung beim Zurücksetzen des Passworts</h2>
+<p>Die Funktion zum Zurücksetzen des Passworts ist derzeit aufgrund von Softwarebeschränkungen nicht verfügbar. Dementsprechend müssen Anfragen zum Zurücksetzen des Passworts, zur Wiederherstellung von Zugangsdaten und zur damit verbundenen Wiederherstellung des Zugriffs ausschließlich über den Support abgewickelt werden, und die Plattform ist nicht verpflichtet, eine automatisierte Zurücksetzungsfunktion bereitzustellen, solange und bis eine solche Funktion ausdrücklich eingeführt wird.</p>
+</section>
+
+<section id="s34">
+<h2>34. Abschließende Vereinbarung</h2>
+<p>Durch die Nutzung der Plattform bestätigen Sie, dass Sie:</p>
+<ul>
+<li>das Mindestalter erfüllen;</li>
+<li>nicht aus einer eingeschränkten Rechtsordnung zugreifen;</li>
+<li>die Grenzen der Dienstverfügbarkeit und Kompatibilität verstehen;</li>
+<li>die Richtlinien zur Kontowiederherstellung, Aufbewahrung und Durchsetzung akzeptieren;</li>
+<li>verstehen, dass DF$ und UGC keinen realen Geldwert haben;</li>
+<li>zustimmen, alle Bedingungen einzuhalten.</li>
+</ul>
+<p>Die Nichteinhaltung kann zu Sperrung, dauerhafter Kündigung, Entfernung von Inhalten oder gegebenenfalls rechtlichen Schritten führen.</p>
+</section>
+
+</article>
+</main>
+</body>
+</html>

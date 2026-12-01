@@ -16,9 +16,12 @@ Options:
   - fetchItems (optional) function(authorEmail, collectionName, onUpdate) for custom fetch logic
 
 This file injects its needed CSS automatically once.
+Styling follows the viewugc look (flat, square, 6px radii) and reads the page theme
+variables (--surface/--raised/--text/--muted/--accent/--accent-h/--line/--border) with dark fallbacks,
+so it follows body.light automatically. Its variables are scoped to .author-ugc-root and no longer
+override the page's :root variables.
 */
 
-// Ensure this file can be imported as a module in browsers
 function createAuthorUGCList(container, options = {}) {
   // Resolve container element if needed
   const root = typeof container === 'string' ? document.querySelector(container) : container;
@@ -41,94 +44,102 @@ function createAuthorUGCList(container, options = {}) {
     const style = document.createElement('style');
     style.id = 'author-ugc-list-styles';
     style.textContent = `
-:root{
-  --bg: #1f1f1f;
-  --card: #1f1f1f;
-  --muted: #a8a8a8;
-  --accent: #6b21a881;
-  --accent-strong: #6b21a868;
-  --text: #eaeaea;
-  --border: rgba(255,255,255,0.04);
+.author-ugc-root{
+  --ugc-raised: var(--raised, #242424);
+  --ugc-text: var(--text, #eaeaea);
+  --ugc-muted: var(--muted, #a8a8a8);
+  --ugc-accent: var(--accent, #6b21a8);
+  --ugc-accent-h: var(--accent-h, #5b21b6);
+  --ugc-line: var(--line, rgba(255,255,255,0.12));
+  --ugc-border: var(--border, rgba(255,255,255,0.04));
 }
 
 .author-ugc-wrapper{
-  background: var(--bg);
-  color: var(--text);
-  max-width: 920px;
-  margin: 12px auto;
-  border-radius: 12px;
-  padding: 16px;
+  background: transparent;
+  color: var(--ugc-text);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
   box-sizing: border-box;
-  border: 1px solid var(--border);
-  box-shadow: 0 6px 18px rgba(0,0,0,0.5);
-  overflow: hidden;
 }
+.author-ugc-wrapper *, .author-ugc-wrapper *::before, .author-ugc-wrapper *::after{ box-sizing: border-box; }
 
 .author-ugc-header{
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:12px;
-  margin-bottom:12px;
+  flex-wrap:wrap;
+  margin-bottom:14px;
 }
 
 .author-ugc-title{
-  font-size:18px;
+  font-size:12px;
   font-weight:600;
+  letter-spacing:.07em;
+  text-transform:uppercase;
+  color: var(--ugc-muted);
 }
 
 .author-ugc-tabs{
   display:flex;
-  gap:8px;
+  gap:6px;
+  flex-wrap:wrap;
 }
 
 .author-ugc-tab{
   background: transparent;
-  border: 1px solid var(--border);
-  color:var(--muted);
-  padding:6px 10px;
-  border-radius:8px;
+  border: 1px solid rgba(128,128,128,.28);
+  color: var(--ugc-muted);
+  padding:7px 12px;
+  border-radius:6px;
   cursor:pointer;
-  font-size:13px;
+  font: inherit;
+  font-size:12.5px;
+  font-weight:600;
 }
-
+.author-ugc-tab:hover{ color: var(--ugc-text); border-color: var(--ugc-muted); }
 .author-ugc-tab.active{
-  background: linear-gradient(180deg,var(--accent), var(--accent-strong));
-  color: white;
-  border: none;
+  background: var(--ugc-accent);
+  border-color: var(--ugc-accent);
+  color:#fff;
 }
 
 .author-ugc-list{
   display:grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap:12px;
+  gap:10px;
 }
 
 .ugc-card{
-  background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
-  border-radius:10px;
+  background: var(--ugc-raised);
+  border-radius:6px;
   padding:10px;
   display:flex;
-  gap:10px;
-  align-items:flex-start;
-  border: 1px solid var(--border);
+  gap:12px;
+  align-items:center;
+  border: 1px solid var(--ugc-border);
   cursor:pointer;
-  transition: transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+  min-width:0;
 }
+.ugc-card:hover{ border-color: var(--ugc-accent); }
+.ugc-card:focus-visible{ outline:2px solid var(--ugc-accent-h); outline-offset:2px; }
 
-.ugc-thumb{ width:56px; height:56px; border-radius:8px; object-fit:cover; background:var(--card); flex:0 0 56px; }
+.ugc-thumb{ width:56px; height:56px; border-radius:4px; object-fit:cover; background: var(--ugc-border); flex:0 0 56px; }
 .ugc-body{ flex: 1 1 auto; min-width:0; }
-.ugc-title{ font-size:14px; font-weight:600; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.ugc-meta{ font-size:12px; color:var(--muted); margin-top:4px; }
-.ugc-verified{ width:16px; height:16px; margin-left:6px; vertical-align:middle; }
-.ugc-hidden-badge{ width:18px; height:18px; opacity:0.8 }
+.ugc-title{ font-size:14px; font-weight:600; color: var(--ugc-text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ugc-meta{ display:inline-block; margin-top:5px; padding:2px 8px; border-radius:4px; background: var(--ugc-accent-h); color:#fff; font-size:11.5px; font-weight:600; }
+.ugc-meta:empty{ display:none; }
+.ugc-verified{ width:16px; height:16px; margin-left:6px; flex:0 0 auto; }
+.ugc-hidden-badge{ width:18px; height:18px; opacity:0.8; flex:0 0 auto; }
 
-.author-ugc-empty{ color:var(--muted); padding:30px 12px; text-align:center }
-.author-ugc-loading{ color:var(--muted); padding:30px 12px; text-align:center }
+.author-ugc-empty{ color: var(--ugc-muted); padding:30px 12px; text-align:center }
+.author-ugc-loading{ color: var(--ugc-muted); padding:30px 12px; text-align:center }
 
 @media (max-width:520px){
-  .author-ugc-wrapper{ padding:10px }
-  .author-ugc-title{ font-size:16px }
+  .author-ugc-list{ grid-template-columns: 1fr; }
 }
     `;
     document.head.appendChild(style);
@@ -151,11 +162,13 @@ function createAuthorUGCList(container, options = {}) {
   tabs.className = 'author-ugc-tabs';
 
   const tabStore = document.createElement('button');
+  tabStore.type = 'button';
   tabStore.className = 'author-ugc-tab';
   tabStore.textContent = 'Store Items';
   tabStore.dataset.tab = 'store';
 
   const tabDev = document.createElement('button');
+  tabDev.type = 'button';
   tabDev.className = 'author-ugc-tab';
   tabDev.textContent = 'Development Items';
   tabDev.dataset.tab = 'development';
@@ -235,6 +248,8 @@ function createAuthorUGCList(container, options = {}) {
   function createUGCCard(item, onSale, hidden) {
     const card = document.createElement('div');
     card.className = 'ugc-card';
+    card.tabIndex = 0;
+    card.setAttribute('role', 'link');
     if (!onSale || hidden) card.style.opacity = '0.6';
 
     const thumb = document.createElement('img');
@@ -285,11 +300,15 @@ function createAuthorUGCList(container, options = {}) {
     if (hiddenBadge) card.appendChild(hiddenBadge);
 
     // Click behavior
-    card.addEventListener('click', () => {
+    const open = () => {
       const typeParam = currentTab === 'development' ? 1 : 0;
       const url = `/ugc/viewugc?id=${encodeURIComponent(item.id)}&author=${encodeURIComponent(authorEmail)}&type=${encodeURIComponent(typeParam)}`;
       // open in same tab
       window.location.href = url;
+    };
+    card.addEventListener('click', open);
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
     });
 
     return card;
@@ -407,5 +426,3 @@ function createAuthorUGCList(container, options = {}) {
     setAuthor(email) { options.authorEmail = email; /* not reactive for now */ }
   };
 }
-
-// default export for convenience

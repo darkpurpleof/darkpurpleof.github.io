@@ -10,239 +10,202 @@
   <script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore-compat.js"></script>
 
-  <!-- reCAPTCHA -->
-  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
-
+  <!-- hCaptcha -->
+  <script src="https://js.hcaptcha.com/1/api.js?render=explicit" async defer></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
+    /* Same Material 3 tokens as login.html (seed 0xFF9300FF), flat and square. Dark by default. */
     :root{
-      --bg: #171717;
-      --card: #1f1f1f;
-      --card-2: #262626;
-      --muted: #a8a8a8;
-      --accent: #6b21a8;
-      --accent-strong: #5b21b6;
-      --accent-soft: rgba(107,33,168,0.14);
-      --text: #eaeaea;
-      --border: rgba(255,255,255,0.08);
+      --bg: #151218;
+      --card: #1E1A20;
+      --field: #100D12;
+      --text: #E8E0E8;
+      --muted: #CCC4CF;
+      --line: #4A454E;
+      --line-strong: #968E98;
+      --accent: #8800EC;
+      --accent-deep: #6700B5;
+      --accent-text: #DCB8FF;
+      --error: #FFB4AB;
+      --error-bg: rgba(147,0,10,0.28);
+      --error-line: #93000A;
     }
-    body.light {
-      --bg: #f6f8fb;
-      --card:#fff;
-      --card-2:#f1f3f8;
-      --muted:#475569;
-      --text:#0f172a;
-      --border: rgba(0,0,0,0.08);
-      --accent-soft: rgba(107,33,168,0.08);
+    body.light{
+      --bg: #FFF7FF;
+      --card: #F9F1F9;
+      --field: #FFFFFF;
+      --text: #1E1A20;
+      --muted: #4A454E;
+      --line: #CCC4CF;
+      --line-strong: #7B757E;
+      --accent-text: #8800EC;
+      --error: #BA1A1A;
+      --error-bg: #FFDAD6;
+      --error-line: #BA1A1A;
     }
 
     *{ box-sizing:border-box; }
 
-    html,body { height:100%; margin:0; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial; background-color: var(--bg); color:var(--text); transition: background .25s, color .25s; }
-    body { display:flex; flex-direction:column; min-height:100vh; }
+    html,body{
+      height:100%; margin:0;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background:var(--bg); color:var(--text);
+    }
+    body{ display:flex; flex-direction:column; min-height:100vh; }
+    dp-topbar{ display:block; position:sticky; top:0; z-index:100; }
 
-    /* dp-topbar */
-    dp-topbar { display:block; position:sticky; top:0; z-index:100; }
-
-    main.wrapper {
-      flex:1;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      padding:32px 20px;
+    main.wrapper{
+      flex:1; display:flex; align-items:flex-start; justify-content:center;
+      padding:56px 20px 40px;
     }
 
-    .card {
-      background: linear-gradient(180deg, var(--card), var(--card) 60%, var(--card-2));
-      border-radius:18px;
-      padding:36px;
-      border:1px solid var(--border);
-      color:var(--text);
-      box-shadow:0 20px 50px rgba(2,6,23,0.5), 0 2px 0 rgba(255,255,255,0.02) inset;
-      max-width:440px;
-      width:100%;
+    .card{
+      width:100%; max-width:460px;
+      background:var(--card);
+      border:1px solid var(--line);
+      border-top:3px solid var(--accent);
+      border-radius:2px;
     }
+    .card-inner{ padding:28px 32px 28px; }
 
-    .badge {
-      display:inline-flex;
-      align-items:center;
-      gap:6px;
-      font-size:11px;
-      font-weight:700;
-      letter-spacing:0.06em;
-      text-transform:uppercase;
-      color:var(--accent);
-      background:var(--accent-soft);
-      border:1px solid rgba(107,33,168,0.25);
-      padding:5px 10px;
-      border-radius:999px;
-      margin-bottom:16px;
-    }
+    /* ---------- Header ---------- */
+    .head{ padding-bottom:18px; margin-bottom:22px; border-bottom:1px solid var(--line); }
+    h1{ margin:0 0 6px; font-size:22px; font-weight:700; letter-spacing:-0.005em; }
+    .head p{ margin:0; font-size:13.5px; color:var(--muted); line-height:1.5; }
+    .head a, .foot a{ color:var(--accent-text); font-weight:600; text-decoration:none; }
+    .head a:hover, .foot a:hover{ text-decoration:underline; }
 
-    h1 { margin:0 0 6px 0; font-size:24px; font-weight:800; letter-spacing:-0.01em; }
-    p.lead { margin:0 0 28px 0; color:var(--muted); font-size:14px; line-height:1.5; }
-
-    form { display:flex; flex-direction:column; gap:18px; }
-
-    .field { display:flex; flex-direction:column; gap:7px; }
-    label { font-size:13px; font-weight:600; color:var(--muted); }
-
-    /* username + fixed domain suffix combo */
-    .username-combo {
-      display:flex;
-      align-items:stretch;
-      border:1px solid var(--border);
-      border-radius:10px;
-      background:rgba(0,0,0,0.18);
-      overflow:hidden;
-      transition: border-color .15s, box-shadow .15s;
-    }
-    body.light .username-combo { background:rgba(0,0,0,0.02); }
-    .username-combo:focus-within {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
-    .username-combo input {
-      flex:1;
-      min-width:0;
-      padding:12px 4px 12px 14px;
-      border:none;
-      background:transparent;
-      color:var(--text);
-      font-size:14px;
-      outline:none;
-    }
-    .username-combo .domain-suffix {
-      display:flex;
-      align-items:center;
-      padding:0 12px;
-      font-size:13px;
-      color:var(--muted);
-      background:rgba(255,255,255,0.03);
-      border-left:1px solid var(--border);
-      white-space:nowrap;
-      user-select:none;
-    }
-    body.light .username-combo .domain-suffix { background:rgba(0,0,0,0.03); }
-
-    .input {
-      width:100%;
-      padding:12px 14px;
-      border-radius:10px;
-      border:1px solid var(--border);
-      background:rgba(0,0,0,0.18);
-      color:var(--text);
-      font-size:14px;
-      outline:none;
-      transition: border-color .15s, box-shadow .15s;
-    }
-    body.light .input { background:rgba(0,0,0,0.02); }
-    .input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
-
-    .hint { font-size:12px; color:var(--muted); }
-
-    .recaptcha-wrap {
-      display:flex;
-      flex-direction:column;
-      gap:8px;
-      padding-top:4px;
-    }
-    .recaptcha-wrap .label-row { font-size:13px; color:var(--muted); font-weight:600; }
-
-    .register-button {
-      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
-      color:#fff;
-      border:none;
-      padding:13px;
-      border-radius:10px;
-      font-weight:700;
-      font-size:15px;
-      cursor:pointer;
-      transition: transform .12s ease, filter .15s ease;
-      box-shadow: 0 8px 20px rgba(107,33,168,0.35);
-    }
-    .register-button:hover { filter:brightness(1.08); transform:translateY(-1px); }
-    .register-button:active { transform:translateY(0); }
-
-    .small-note { font-size:12.5px; color:var(--muted); line-height:1.5; }
-    .small-note a { color:var(--accent); text-decoration:none; font-weight:600; }
-    .small-note a:hover { text-decoration:underline; }
-
-    .divider {
-      height:1px;
-      background:var(--border);
-      margin:6px 0 2px;
-      border:none;
-    }
-
-    .footer-row {
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:10px;
-      flex-wrap:wrap;
-    }
-
-    .login-link {
-      font-size:13.5px;
+    /* ---------- Stepper ---------- */
+    .stepper{ display:flex; margin:0 0 26px; padding:0; list-style:none; border:1px solid var(--line); border-radius:2px; }
+    .stepper li{
+      flex:1; display:flex; align-items:center; gap:10px;
+      padding:10px 12px; font-size:11px; font-weight:700; letter-spacing:.07em; text-transform:uppercase;
       color:var(--muted);
     }
-    .login-link a { color:var(--accent); text-decoration:none; font-weight:700; }
-    .login-link a:hover { text-decoration:underline; }
-
-    /* toast (matches /home) */
-    #toast {
-      position: fixed;
-      top: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-weight: 700;
-      display: none;
-      z-index: 99999;
-      color: #fff;
-      box-sizing: border-box;
+    .stepper li + li{ border-left:1px solid var(--line); }
+    .stepper .num{
+      width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center;
+      border:1px solid var(--line-strong); border-radius:2px; font-size:11px; flex:0 0 20px;
     }
-    #toast.purple { background: var(--accent-strong); color:#fff; }
-    #toast.yellow { background: #e6b800; color:#222; }
-    #toast.red { background: #c00; color:#fff; }
+    .stepper li.active{ color:var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+    .stepper li.active .num{ background:var(--accent-deep); border-color:var(--accent-deep); color:#fff; }
+    .stepper li.done .num{ border-color:var(--accent); color:var(--accent-text); }
 
-    .muted { color:var(--muted); }
+    /* ---------- Steps ---------- */
+    .step{ display:none; flex-direction:column; gap:18px; }
+    .step.active{ display:flex; }
 
-    /* Inline error banner */
-    .error-banner {
-      display:none;
-      align-items:flex-start;
-      gap:10px;
-      padding:12px 14px;
-      border-radius:10px;
-      background: rgba(185,28,28,0.1);
-      border:1px solid rgba(185,28,28,0.25);
-      font-size:13px;
-      color:#ef4444;
-      line-height:1.5;
-      animation: banner-in .18s ease-out;
+    .field{ display:flex; flex-direction:column; gap:7px; }
+    label{ font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+    .hint{ font-size:12.5px; color:var(--muted); line-height:1.45; }
+
+    .input, .combo{
+      width:100%;
+      border:1px solid var(--line);
+      border-radius:2px;
+      background:var(--field);
+      color:var(--text);
+      font:400 15px/22px Inter, system-ui, sans-serif;
     }
-    body.light .error-banner { background:rgba(185,28,28,0.07); }
-    .error-banner.visible { display:flex; }
-    .error-banner svg { flex:0 0 16px; width:16px; height:16px; margin-top:1px; }
-    @keyframes banner-in {
-      from { opacity:0; transform:translateY(-4px); }
-      to   { opacity:1; transform:translateY(0); }
+    .input{ padding:11px 14px; outline:none; }
+    .input::placeholder, .combo input::placeholder{ color:var(--muted); opacity:.6; }
+    .input:hover, .combo:hover{ border-color:var(--line-strong); }
+    .input:focus, .combo:focus-within{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+    input[type="date"].input{ color-scheme: dark; }
+    body.light input[type="date"].input{ color-scheme: light; }
+
+    .combo{ display:flex; align-items:stretch; overflow:hidden; }
+    .combo input{
+      flex:1; min-width:0; padding:11px 4px 11px 14px;
+      border:none; background:transparent; color:inherit; font:inherit; outline:none;
     }
+    .combo .suffix{
+      display:flex; align-items:center; padding:0 12px;
+      border-left:1px solid var(--line); background:var(--card);
+      font-size:12.5px; color:var(--muted); white-space:nowrap; user-select:none;
+    }
+    .combo .reveal{
+      border:none; border-left:1px solid var(--line); background:var(--card); color:var(--muted);
+      padding:0 14px; font:700 11px/1 Inter, sans-serif; letter-spacing:.07em; text-transform:uppercase; cursor:pointer;
+    }
+    .combo .reveal:hover{ color:var(--text); }
+    .combo .reveal:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; }
+
+    /* ---------- Preview row ---------- */
+    .preview{
+      display:flex; align-items:center; gap:12px;
+      padding:10px 12px; border:1px solid var(--line); border-radius:2px; background:var(--field);
+    }
+    .avatar{
+      width:36px; height:36px; flex:0 0 36px; border-radius:2px;
+      display:flex; align-items:center; justify-content:center;
+      background:var(--accent-deep); color:#fff; font-weight:700; font-size:16px; user-select:none;
+    }
+    .preview .who{ min-width:0; }
+    .preview .who b{ display:block; font-size:14px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .preview .who span{ display:block; font-size:12px; color:var(--muted); }
+
+    /* ---------- Captcha note ---------- */
+    .captcha-note{ display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); }
+    .captcha-note svg{ flex:0 0 14px; width:14px; height:14px; color:var(--accent-text); }
+
+    /* ---------- Buttons ---------- */
+    .actions{ display:flex; gap:10px; padding-top:4px; }
+    .actions.end{ justify-content:flex-end; }
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      padding:12px 22px; border-radius:2px; cursor:pointer;
+      font:700 12.5px/16px Inter, sans-serif; letter-spacing:.07em; text-transform:uppercase;
+    }
+    .btn.primary{ flex:1; background:var(--accent-deep); color:#fff; border:1px solid var(--accent-deep); }
+    .btn.primary:hover{ background:var(--accent); border-color:var(--accent); }
+    .btn.primary:disabled{ opacity:.5; cursor:not-allowed; background:var(--accent-deep); border-color:var(--accent-deep); }
+    .btn.ghost{ background:transparent; color:var(--muted); border:1px solid var(--line-strong); }
+    .btn.ghost:hover{ color:var(--text); border-color:var(--text); }
+    .btn:focus-visible{ outline:2px solid var(--accent-text); outline-offset:2px; }
+    .actions.end .btn.primary{ flex:0 0 auto; min-width:140px; }
+
+    .spinner{
+      display:none; width:14px; height:14px; border-radius:50%;
+      border:2px solid currentColor; border-right-color:transparent; animation:spin .75s linear infinite;
+    }
+    .btn.loading .spinner{ display:inline-block; }
+    @keyframes spin{ to{ transform:rotate(360deg); } }
+
+    /* ---------- Errors ---------- */
+    .error-banner{
+      display:none; align-items:flex-start; gap:10px;
+      padding:11px 14px; border:1px solid var(--error-line); border-left-width:3px; border-radius:2px;
+      background:var(--error-bg); color:var(--error);
+      font-size:13px; line-height:1.5;
+    }
+    .error-banner.visible{ display:flex; }
+    .error-banner svg{ flex:0 0 16px; width:16px; height:16px; margin-top:1px; }
+
+    .foot{ margin-top:22px; padding-top:16px; border-top:1px solid var(--line); font-size:12.5px; color:var(--muted); line-height:1.5; }
+
+    /* ---------- Toast ---------- */
+    #toast{
+      position:fixed; left:50%; bottom:24px; transform:translateX(-50%);
+      display:none; z-index:99999; max-width:min(92vw,420px); box-sizing:border-box;
+      padding:13px 18px; border-radius:2px; border-left:4px solid var(--accent);
+      background:#E8E0E8; color:#332F35; font:600 14px/20px Inter, sans-serif; text-align:center;
+      box-shadow:0 10px 28px rgba(0,0,0,.45);
+    }
+    body.light #toast{ background:#332F35; color:#F6EEF6; }
+    #toast.yellow{ border-left-color:#E6B800; }
+    #toast.red{ border-left-color:#BA1A1A; }
 
     @media (max-width:600px){
-      main.wrapper { padding:20px 14px; }
-      .card { padding:24px 20px; }
+      main.wrapper{ padding:0; }
+      .card{ max-width:100%; border-left:none; border-right:none; border-radius:0; min-height:calc(100vh - 56px); }
+      .card-inner{ padding:24px 20px 28px; }
+      .stepper li{ padding:10px; gap:8px; }
     }
   </style>
 
-  <!-- dp-topbar -->
+<script src="/register-i18n.js"></script>
   <script type="module" src="/dp-topbar.js"></script>
 </head>
 <body>
@@ -250,622 +213,315 @@
 
   <main class="wrapper" role="main" aria-label="Register area">
     <div class="card" role="region" aria-label="Register form">
-      <span class="badge">Create account</span>
-      <h1>Join the platform</h1>
-      <p class="lead">Pick a username below — admin and reserved addresses can't be registered here.</p>
+      <div class="card-inner">
 
-      <form id="registerForm" autocomplete="on" novalidate>
-        <div class="field">
-          <label for="username">Username</label>
-          <div class="username-combo">
-            <input id="username" type="text" placeholder="yourname" required autocomplete="username" inputmode="email" spellcheck="false">
-            <span class="domain-suffix">@users.darkpurpleof.github.io</span>
+        <div class="head">
+          <h1>Create an account</h1>
+          <p>Already registered? <a href="/login" id="loginLink">Sign in</a></p>
+        </div>
+
+        <ol class="stepper" aria-label="Progress">
+          <li class="active" id="stepperItem1"><span class="num">1</span>About you</li>
+          <li id="stepperItem2"><span class="num">2</span>Account</li>
+        </ol>
+
+        <form id="registerForm" autocomplete="on" novalidate>
+
+          <!-- ---------- Step 1: About you ---------- -->
+          <div class="step active" id="step1">
+            <div class="preview" aria-hidden="true">
+              <div class="avatar" id="avatarPreview">?</div>
+              <div class="who"><b id="previewName">Your name</b><span>Profile preview</span></div>
+            </div>
+
+            <div class="field">
+              <label for="displayName">Display name</label>
+              <input id="displayName" class="input" type="text" placeholder="Alex Rivera" maxlength="50" required autocomplete="name">
+              <span class="hint">Shown on your profile. You can change it later.</span>
+            </div>
+
+            <div class="field">
+              <label for="birthDate">Birthday</label>
+              <input id="birthDate" class="input" type="date" min="1900-01-01" required autocomplete="bday">
+            </div>
+
+            <div class="field">
+              <label for="recoveryEmail">Recovery email</label>
+              <input id="recoveryEmail" class="input" type="email" placeholder="you@example.com" required autocomplete="email">
+              <span class="hint">Used only to recover your account. Never shown publicly.</span>
+            </div>
+
+            <div class="error-banner" id="errorBanner1" role="alert" aria-live="assertive">
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v4M12 15.5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span id="errorBannerText1"></span>
+            </div>
+
+            <div class="actions end">
+              <button type="button" class="btn primary" id="toStep2Btn">Continue</button>
+            </div>
           </div>
-          <span class="hint">Letters, numbers, dots and underscores only.</span>
-        </div>
 
-        <div class="field">
-          <label for="password">Password</label>
-          <input id="password" class="input" type="password" placeholder="Choose a strong password" required autocomplete="new-password">
-        </div>
+          <!-- ---------- Step 2: Account ---------- -->
+          <div class="step" id="step2">
+            <div class="field">
+              <label for="username">Username</label>
+              <div class="combo">
+                <input id="username" type="text" placeholder="yourname" required autocomplete="username" inputmode="email" spellcheck="false" autocapitalize="none">
+                <span class="suffix">@users.darkpurpleof.github.io</span>
+              </div>
+              <span class="hint">3–30 characters: letters, numbers, dots and underscores.</span>
+            </div>
 
-        <div class="recaptcha-wrap">
-          <div class="label-row">Verify you're human</div>
-          <div class="g-recaptcha" data-sitekey="6Lddwd8qAAAAAC0OUZ7iOrKFGEeu--_-1XvjU0et"></div>
-        </div>
+            <div class="field">
+              <label for="password">Password</label>
+              <div class="combo">
+                <input id="password" type="password" placeholder="At least 6 characters" required autocomplete="new-password">
+                <button type="button" class="reveal" id="revealBtn" aria-controls="password" aria-pressed="false">Show</button>
+              </div>
+            </div>
 
-        <div class="error-banner" id="errorBanner" role="alert" aria-live="assertive">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v4M12 15.5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <span id="errorBannerText"></span>
-        </div>
+            <div id="signupCaptcha"></div>
+            <div class="captcha-note">
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3l7 3v5c0 4.5-3 8.4-7 10-4-1.6-7-5.5-7-10V6l7-3z" stroke="currentColor" stroke-width="1.6"/></svg>
+              <span>Protected by hCaptcha. A challenge appears only if something looks off.</span>
+            </div>
 
-        <button type="submit" class="register-button">Register</button>
+            <div class="error-banner" id="errorBanner2" role="alert" aria-live="assertive">
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v4M12 15.5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span id="errorBannerText2"></span>
+            </div>
 
-        <hr class="divider">
-
-        <div class="footer-row">
-          <div class="small-note">
-            By registering you agree to our <a href="/terms.md">Terms of Service</a>.
+            <div class="actions">
+              <button type="button" class="btn ghost" id="backToStep1Btn">Back</button>
+              <button type="submit" class="btn primary" id="submitBtn">
+                <span class="spinner"></span><span class="btn-label">Create account</span>
+              </button>
+            </div>
           </div>
-        </div>
 
-        <div class="login-link">Already have an account? <a href="/login.html">Log in</a></div>
-      </form>
+          <div class="foot">By registering you agree to our <a href="/terms.md">Terms of Service</a>.</div>
+        </form>
+      </div>
     </div>
   </main>
 
   <div id="toast" role="status" aria-live="polite"></div>
 
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCAPZF2zwU6z5rhikrIVZ4TVxf1tS5aTbA",
+      authDomain: "darkpurpleof-s-website.firebaseapp.com",
+      projectId: "darkpurpleof-s-website",
+      storageBucket: "darkpurpleof-s-website.firebasestorage.app",
+      messagingSenderId: "520651082420",
+      appId: "1:520651082420:web:bb05c0c3fd64517952e5e1"
+    };
+    if (!window.firebase || !firebase.apps.length) firebase.initializeApp(firebaseConfig);
 
-<script>
-  // ensure firebase compat is initialized
-  const firebaseConfig = {
-    apiKey: "AIzaSyCAPZF2zwU6z5rhikrIVZ4TVxf1tS5aTbA",
-    authDomain: "darkpurpleof-s-website.firebaseapp.com",
-    projectId: "darkpurpleof-s-website",
-    storageBucket: "darkpurpleof-s-website.firebasestorage.app",
-    messagingSenderId: "520651082420",
-    appId: "1:520651082420:web:bb05c0c3fd64517952e5e1"
-  };
-  if (!window.firebase || !firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
 
-  const auth = firebase.auth();
-  const db = firebase.firestore();
+    // Registration is verified and created server-side (Netlify function), like login.
+    const REGISTER_URL = "http://localhost:8888/auth/register"
+    const USERNAME_REGEX = /^[a-zA-Z0-9._]{3,30}$/;
+    const SUPPORTED_LANGS = ["es", "en", "ru", "ja", "de"];
+    const HCAPTCHA_SITEKEY = "2712615e-1a18-4aae-a516-05160402d4ac";
 
-  const ALLOWED_DOMAIN = "@users.darkpurpleof.github.io";
-  const ADMIN_DOMAIN   = "@darkpurpleof.github.io";
-  const USERNAME_REGEX = /^[a-zA-Z0-9._]{3,30}$/;
-  const SUPPORTED_LANGS = new Set(["en", "de", "es", "ru", "ja"]);
-  const LANG_FALLBACK = "en";
+    const $ = (id) => document.getElementById(id);
 
-  const I18N = {
-    en: {
-      title: "Register",
-      badge: "Create account",
-      heading: "Join the platform",
-      lead: "Pick a username below — admin and reserved addresses can't be registered here.",
-      usernameLabel: "Username",
-      usernamePlaceholder: "yourname",
-      usernameHint: "Letters, numbers, dots and underscores only.",
-      passwordLabel: "Password",
-      passwordPlaceholder: "Choose a strong password",
-      humanCheck: "Verify you're human",
-      registerButton: "Register",
-      termsNotePrefix: "By registering you agree to our",
-      termsOfService: "Terms of Service",
-      loginPrefix: "Already have an account?",
-      logIn: "Log in",
-      stepEnterCode: "Enter code",
-      stepConfirm: "Confirm",
-      stepDone: "Done",
-      likeThis: "Like this one: XXXXX-XXXXX-XXXXX-XXXXX-XXXXX",
-      yourAccount: "your account",
-      checkingDetails: "Checking registration details...",
-      checkingAvailability: "Checking username availability...",
-      bannerRequired: "Username and password are required.",
-      invalidUsername: "Username must be 3–30 characters and contain only letters, numbers, dots, or underscores.",
-      recaptchaRequired: "Please complete the reCAPTCHA before registering.",
-      recaptchaUnavailable: "reCAPTCHA is unavailable. Please refresh and try again.",
-      networkError: "Could not verify your network. Please try again.",
-      regionBlocked: "Registration from your region is not currently available.",
-      vpnDetected: "VPN detected. Please disable your VPN and try again.",
-      accountRestricted: "Your account or network has been restricted.",
-      usernameCheckFailed: "Could not verify username availability. Please try again.",
-      usernameTaken: "That username is already taken. Please choose a different one.",
-      successRedirecting: "Registration successful — redirecting...",
-      disabledTitle: "Oops!, you can't register right now",
-      disabledBodyPrefix: "The ability to register a new account from your device has been temporarily disabled due to a violation in our",
-      disabledBodyLink: "Terms of Service",
-      disabledBodySuffix: ".",
-      authErrors: {
-        "auth/email-already-in-use": "That username is already taken. Try a different one.",
-        "auth/weak-password": "Your password is too short. Use at least 6 characters.",
-        "auth/invalid-email": "The generated email address is invalid. Please contact support.",
-        "auth/operation-not-allowed": "New registrations are temporarily disabled. Try again later.",
-        "auth/network-request-failed": "Network error. Check your connection and try again.",
-        "auth/too-many-requests": "Too many attempts. Please wait a moment and try again.",
-        "auth/internal-error": "An internal error occurred. Please try again."
-      }
-    },
-    de: {
-      title: "Registrieren",
-      badge: "Konto erstellen",
-      heading: "Treten Sie der Plattform bei",
-      lead: "Wählen Sie unten einen Benutzernamen — Admin- und reservierte Adressen können hier nicht registriert werden.",
-      usernameLabel: "Benutzername",
-      usernamePlaceholder: "deinname",
-      usernameHint: "Nur Buchstaben, Zahlen, Punkte und Unterstriche.",
-      passwordLabel: "Passwort",
-      passwordPlaceholder: "Wählen Sie ein starkes Passwort",
-      humanCheck: "Bestätigen Sie, dass Sie ein Mensch sind",
-      registerButton: "Registrieren",
-      termsNotePrefix: "Mit der Registrierung stimmen Sie unseren",
-      termsOfService: "Nutzungsbedingungen",
-      loginPrefix: "Sie haben bereits ein Konto?",
-      logIn: "Anmelden",
-      stepEnterCode: "Code eingeben",
-      stepConfirm: "Bestätigen",
-      stepDone: "Fertig",
-      likeThis: "Zum Beispiel so: XXXXX-XXXXX-XXXXX-XXXXX-XXXXX",
-      yourAccount: "Ihr Konto",
-      checkingDetails: "Registrierungsdaten werden geprüft...",
-      checkingAvailability: "Verfügbarkeit des Benutzernamens wird geprüft...",
-      bannerRequired: "Benutzername und Passwort sind erforderlich.",
-      invalidUsername: "Der Benutzername muss 3–30 Zeichen lang sein und darf nur Buchstaben, Zahlen, Punkte oder Unterstriche enthalten.",
-      recaptchaRequired: "Bitte schließen Sie das reCAPTCHA ab, bevor Sie sich registrieren.",
-      recaptchaUnavailable: "reCAPTCHA ist nicht verfügbar. Bitte aktualisieren Sie die Seite und versuchen Sie es erneut.",
-      networkError: "Ihr Netzwerk konnte nicht überprüft werden. Bitte versuchen Sie es erneut.",
-      regionBlocked: "Registrierungen aus Ihrer Region sind derzeit nicht verfügbar.",
-      vpnDetected: "VPN erkannt. Bitte deaktivieren Sie Ihr VPN und versuchen Sie es erneut.",
-      accountRestricted: "Ihr Konto oder Netzwerk wurde eingeschränkt.",
-      usernameCheckFailed: "Die Verfügbarkeit des Benutzernamens konnte nicht überprüft werden. Bitte versuchen Sie es erneut.",
-      usernameTaken: "Dieser Benutzername ist bereits vergeben. Bitte wählen Sie einen anderen.",
-      successRedirecting: "Registrierung erfolgreich — Weiterleitung...",
-      disabledTitle: "Ups, Sie können sich gerade nicht registrieren",
-      disabledBodyPrefix: "Die Möglichkeit, mit Ihrem Gerät ein neues Konto zu registrieren, wurde vorübergehend deaktiviert, wegen eines Verstoßes gegen unsere",
-      disabledBodyLink: "Nutzungsbedingungen",
-      disabledBodySuffix: ".",
-      authErrors: {
-        "auth/email-already-in-use": "Dieser Benutzername ist bereits vergeben. Bitte wählen Sie einen anderen.",
-        "auth/weak-password": "Ihr Passwort ist zu kurz. Verwenden Sie mindestens 6 Zeichen.",
-        "auth/invalid-email": "Die erzeugte E-Mail-Adresse ist ungültig. Bitte wenden Sie sich an den Support.",
-        "auth/operation-not-allowed": "Neue Registrierungen sind vorübergehend deaktiviert. Bitte später erneut versuchen.",
-        "auth/network-request-failed": "Netzwerkfehler. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
-        "auth/too-many-requests": "Zu viele Versuche. Bitte warten Sie kurz und versuchen Sie es erneut.",
-        "auth/internal-error": "Ein interner Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
-      }
-    },
-    es: {
-      title: "Registro",
-      badge: "Crear cuenta",
-      heading: "Únete a la plataforma",
-      lead: "Elige un nombre de usuario abajo — las cuentas de admin y las reservadas no se pueden registrar aquí.",
-      usernameLabel: "Nombre de usuario",
-      usernamePlaceholder: "tunombre",
-      usernameHint: "Solo letras, números, puntos y guiones bajos.",
-      passwordLabel: "Contraseña",
-      passwordPlaceholder: "Elige una contraseña segura",
-      humanCheck: "Verifica que eres humano",
-      registerButton: "Registrar",
-      termsNotePrefix: "Al registrarte aceptas nuestros",
-      termsOfService: "Términos del servicio",
-      loginPrefix: "¿Ya tienes una cuenta?",
-      logIn: "Inicia sesión",
-      stepEnterCode: "Introducir código",
-      stepConfirm: "Confirmar",
-      stepDone: "Listo",
-      likeThis: "Ejemplo: XXXXX-XXXXX-XXXXX-XXXXX-XXXXX",
-      yourAccount: "tu cuenta",
-      checkingDetails: "Comprobando los datos de registro...",
-      checkingAvailability: "Comprobando la disponibilidad del nombre de usuario...",
-      bannerRequired: "El nombre de usuario y la contraseña son obligatorios.",
-      invalidUsername: "El nombre de usuario debe tener entre 3 y 30 caracteres y solo puede contener letras, números, puntos o guiones bajos.",
-      recaptchaRequired: "Completa el reCAPTCHA antes de registrarte.",
-      recaptchaUnavailable: "reCAPTCHA no está disponible. Actualiza la página e inténtalo de nuevo.",
-      networkError: "No se pudo verificar tu red. Inténtalo de nuevo.",
-      regionBlocked: "El registro desde tu región no está disponible por ahora.",
-      vpnDetected: "Se detectó VPN. Desactívala e inténtalo de nuevo.",
-      accountRestricted: "Tu cuenta o red ha sido restringida.",
-      usernameCheckFailed: "No se pudo comprobar la disponibilidad del nombre de usuario. Inténtalo de nuevo.",
-      usernameTaken: "Ese nombre de usuario ya está en uso. Elige otro.",
-      successRedirecting: "Registro correcto — redirigiendo...",
-      disabledTitle: "Ups, ahora mismo no puedes registrarte",
-      disabledBodyPrefix: "La capacidad de registrar una nueva cuenta desde tu dispositivo se ha desactivado temporalmente por una infracción de nuestros",
-      disabledBodyLink: "Términos del servicio",
-      disabledBodySuffix: ".",
-      authErrors: {
-        "auth/email-already-in-use": "Ese nombre de usuario ya está en uso. Elige otro.",
-        "auth/weak-password": "Tu contraseña es demasiado corta. Usa al menos 6 caracteres.",
-        "auth/invalid-email": "La dirección de correo generada no es válida. Contacta con soporte.",
-        "auth/operation-not-allowed": "Las nuevas registraciones están desactivadas temporalmente. Inténtalo más tarde.",
-        "auth/network-request-failed": "Error de red. Revisa tu conexión e inténtalo otra vez.",
-        "auth/too-many-requests": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
-        "auth/internal-error": "Ocurrió un error interno. Inténtalo otra vez."
-      }
-    },
-    ru: {
-      title: "Регистрация",
-      badge: "Создать аккаунт",
-      heading: "Присоединяйтесь к платформе",
-      lead: "Выберите имя пользователя ниже — админские и зарезервированные адреса здесь зарегистрировать нельзя.",
-      usernameLabel: "Имя пользователя",
-      usernamePlaceholder: "vashimya",
-      usernameHint: "Только буквы, цифры, точки и подчёркивания.",
-      passwordLabel: "Пароль",
-      passwordPlaceholder: "Придумайте надёжный пароль",
-      humanCheck: "Подтвердите, что вы человек",
-      registerButton: "Регистрация",
-      termsNotePrefix: "Регистрируясь, вы соглашаетесь с нашими",
-      termsOfService: "Условиями использования",
-      loginPrefix: "Уже есть аккаунт?",
-      logIn: "Войти",
-      stepEnterCode: "Введите код",
-      stepConfirm: "Подтвердить",
-      stepDone: "Готово",
-      likeThis: "Например: XXXXX-XXXXX-XXXXX-XXXXX-XXXXX",
-      yourAccount: "ваш аккаунт",
-      checkingDetails: "Проверяем данные регистрации...",
-      checkingAvailability: "Проверяем доступность имени пользователя...",
-      bannerRequired: "Имя пользователя и пароль обязательны.",
-      invalidUsername: "Имя пользователя должно быть длиной 3–30 символов и содержать только буквы, цифры, точки или подчёркивания.",
-      recaptchaRequired: "Пожалуйста, завершите reCAPTCHA перед регистрацией.",
-      recaptchaUnavailable: "reCAPTCHA недоступна. Обновите страницу и попробуйте снова.",
-      networkError: "Не удалось проверить ваше соединение. Попробуйте снова.",
-      regionBlocked: "Регистрация из вашего региона сейчас недоступна.",
-      vpnDetected: "Обнаружен VPN. Пожалуйста, отключите его и попробуйте снова.",
-      accountRestricted: "Ваш аккаунт или сеть ограничены.",
-      usernameCheckFailed: "Не удалось проверить доступность имени пользователя. Попробуйте снова.",
-      usernameTaken: "Это имя пользователя уже занято. Выберите другое.",
-      successRedirecting: "Регистрация успешна — перенаправление...",
-      disabledTitle: "Упс, сейчас вы не можете зарегистрироваться",
-      disabledBodyPrefix: "Возможность зарегистрировать новый аккаунт с вашего устройства временно отключена из-за нарушения наших",
-      disabledBodyLink: "Условий использования",
-      disabledBodySuffix: ".",
-      authErrors: {
-        "auth/email-already-in-use": "Это имя пользователя уже занято. Выберите другое.",
-        "auth/weak-password": "Пароль слишком короткий. Используйте минимум 6 символов.",
-        "auth/invalid-email": "Сгенерированный адрес электронной почты недействителен. Обратитесь в поддержку.",
-        "auth/operation-not-allowed": "Новые регистрации временно отключены. Попробуйте позже.",
-        "auth/network-request-failed": "Ошибка сети. Проверьте соединение и попробуйте снова.",
-        "auth/too-many-requests": "Слишком много попыток. Подождите немного и попробуйте снова.",
-        "auth/internal-error": "Произошла внутренняя ошибка. Попробуйте ещё раз."
-      }
-    },
-    ja: {
-      title: "登録",
-      badge: "アカウント作成",
-      heading: "プラットフォームに参加する",
-      lead: "下からユーザー名を選んでください。管理者用や予約済みのアドレスはここでは登録できません。",
-      usernameLabel: "ユーザー名",
-      usernamePlaceholder: "yourname",
-      usernameHint: "英字、数字、ドット、アンダースコアのみ使用できます。",
-      passwordLabel: "パスワード",
-      passwordPlaceholder: "強いパスワードを設定",
-      humanCheck: "本人確認",
-      registerButton: "登録",
-      termsNotePrefix: "登録することで、次に同意したことになります:",
-      termsOfService: "利用規約",
-      loginPrefix: "すでにアカウントをお持ちですか？",
-      logIn: "ログイン",
-      stepEnterCode: "コード入力",
-      stepConfirm: "確認",
-      stepDone: "完了",
-      likeThis: "例: XXXXX-XXXXX-XXXXX-XXXXX-XXXXX",
-      yourAccount: "あなたのアカウント",
-      checkingDetails: "登録内容を確認しています...",
-      checkingAvailability: "ユーザー名の空き状況を確認しています...",
-      bannerRequired: "ユーザー名とパスワードは必須です。",
-      invalidUsername: "ユーザー名は3〜30文字で、英字・数字・ドット・アンダースコアのみ使用できます。",
-      recaptchaRequired: "登録する前に reCAPTCHA を完了してください。",
-      recaptchaUnavailable: "reCAPTCHA を利用できません。ページを更新してもう一度お試しください。",
-      networkError: "ネットワークを確認できませんでした。もう一度お試しください。",
-      regionBlocked: "お住まいの地域からの登録は現在できません。",
-      vpnDetected: "VPN が検出されました。VPN を無効にしてから再試行してください。",
-      accountRestricted: "アカウントまたはネットワークが制限されています。",
-      usernameCheckFailed: "ユーザー名の空き状況を確認できませんでした。もう一度お試しください。",
-      usernameTaken: "そのユーザー名はすでに使用されています。別の名前を選んでください。",
-      successRedirecting: "登録が完了しました — リダイレクトしています...",
-      disabledTitle: "申し訳ありません。今は登録できません",
-      disabledBodyPrefix: "お使いの端末から新しいアカウントを登録する機能は、一時的に無効になっています。これは次の規約違反によるものです:",
-      disabledBodyLink: "利用規約",
-      disabledBodySuffix: "。",
-      authErrors: {
-        "auth/email-already-in-use": "そのユーザー名はすでに使用されています。別の名前を選んでください。",
-        "auth/weak-password": "パスワードが短すぎます。6文字以上にしてください。",
-        "auth/invalid-email": "生成されたメールアドレスが無効です。サポートにお問い合わせください。",
-        "auth/operation-not-allowed": "新規登録は一時的に無効になっています。後でもう一度お試しください。",
-        "auth/network-request-failed": "ネットワークエラーです。接続を確認して再試行してください。",
-        "auth/too-many-requests": "試行回数が多すぎます。少し待ってからもう一度お試しください。",
-        "auth/internal-error": "内部エラーが発生しました。もう一度お試しください。"
-      }
+    // Keep returnto on the "Sign in" link
+    const qs = window.location.search;
+    if (qs) $("loginLink").href = "/login" + qs;
+
+    // ---------- Step navigation ----------
+    function showStep(n) {
+      $("step1").classList.toggle("active", n === 1);
+      $("step2").classList.toggle("active", n === 2);
+      $("stepperItem1").classList.toggle("active", n === 1);
+      $("stepperItem1").classList.toggle("done", n === 2);
+      $("stepperItem2").classList.toggle("active", n === 2);
+      (n === 1 ? $("displayName") : $("username")).focus({ preventScroll: true });
     }
-  };
+    $("toStep2Btn").addEventListener("click", () => { if (validateStep1()) showStep(2); });
+    $("backToStep1Btn").addEventListener("click", () => showStep(1));
 
-  let currentLang = LANG_FALLBACK;
+    // ---------- Live preview ----------
+    $("displayName").addEventListener("input", (e) => {
+      const v = (e.target.value || "").trim();
+      $("avatarPreview").textContent = v ? [...v][0].toUpperCase() : "?";
+      $("previewName").textContent = v || "Your name";
+    });
 
-  function normalizeLang(value) {
-    if (!value) return null;
-    const code = String(value).trim().toLowerCase().slice(0, 2);
-    return SUPPORTED_LANGS.has(code) ? code : null;
-  }
+    // ---------- Password reveal ----------
+    $("revealBtn").addEventListener("click", () => {
+      const pw = $("password");
+      const show = pw.type === "password";
+      pw.type = show ? "text" : "password";
+      $("revealBtn").textContent = show ? "Hide" : "Show";
+      $("revealBtn").setAttribute("aria-pressed", String(show));
+    });
 
-  function getBrowserLang() {
-    const candidates = [];
-    if (Array.isArray(navigator.languages)) candidates.push(...navigator.languages);
-    if (navigator.language) candidates.push(navigator.language);
-    for (const cand of candidates) {
-      const code = normalizeLang(cand);
-      if (code) return code;
+    // ---------- Toast / errors ----------
+    function showToast(message, color = "purple", duration = 3500) {
+      const toast = $("toast");
+      toast.textContent = message;
+      toast.className = color;
+      toast.style.display = "block";
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { toast.style.display = "none"; toast.className = ""; }, duration);
     }
-    return LANG_FALLBACK;
-  }
+    function showError(step, msg) {
+      $("errorBannerText" + step).textContent = msg;
+      $("errorBanner" + step).classList.add("visible");
+      $("errorBanner" + step).scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    function clearError(step) { $("errorBanner" + step).classList.remove("visible"); }
 
-  function getT(lang) {
-    return I18N[lang] || I18N[LANG_FALLBACK];
-  }
-
-  function t(key) {
-    return getT(currentLang)[key] ?? I18N[LANG_FALLBACK][key] ?? key;
-  }
-
-  function fmt(template, vars = {}) {
-    return String(template).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
-  }
-
-  function setPageLanguage(lang) {
-    currentLang = normalizeLang(lang) || LANG_FALLBACK;
-    document.documentElement.lang = currentLang;
-    document.title = t('title');
-
-    const badge = document.querySelector('.badge');
-    if (badge) badge.textContent = t('badge');
-
-    const h1 = document.querySelector('.card h1');
-    if (h1) h1.textContent = t('heading');
-
-    const lead = document.querySelector('p.lead');
-    if (lead) lead.textContent = t('lead');
-
-    const labels = document.querySelectorAll('.field > label');
-    if (labels[0]) labels[0].textContent = t('usernameLabel');
-    if (labels[1]) labels[1].textContent = t('passwordLabel');
-
-    const username = document.getElementById('username');
-    if (username) username.placeholder = t('usernamePlaceholder');
-
-    const hint = document.querySelector('.field .hint');
-    if (hint) hint.textContent = t('usernameHint');
-
-    const password = document.getElementById('password');
-    if (password) password.placeholder = t('passwordPlaceholder');
-
-    const recaptchaLabel = document.querySelector('.recaptcha-wrap .label-row');
-    if (recaptchaLabel) recaptchaLabel.textContent = t('humanCheck');
-
-    const registerButton = document.querySelector('.register-button');
-    if (registerButton) registerButton.textContent = t('registerButton');
-
-    const smallNote = document.querySelector('.small-note');
-    if (smallNote) {
-      smallNote.innerHTML = `${t('termsNotePrefix')} <a href="/terms.md">${t('termsOfService')}</a>.`;
+    function setSubmitLoading(loading) {
+      const btn = $("submitBtn");
+      btn.disabled = loading;
+      btn.classList.toggle("loading", loading);
+      btn.querySelector(".btn-label").textContent = loading ? "Creating account…" : "Create account";
     }
 
-    const loginLink = document.querySelector('.login-link');
-    if (loginLink) {
-      loginLink.innerHTML = `${t('loginPrefix')} <a href="/login.html">${t('logIn')}</a>`;
+    // Error codes returned by /auth/register
+    const REGISTER_ERRORS = {
+      "register/invalid-name":            [1, "Enter a display name (up to 50 characters)."],
+      "register/invalid-birthdate":       [1, "Enter a valid birthday."],
+      "register/invalid-recovery-email":  [1, "Enter a valid recovery email."],
+      "register/invalid-username":        [2, "Username must be 3–30 characters and contain only letters, numbers, dots, or underscores."],
+      "auth/weak-password":               [2, "Your password is too short. Use at least 6 characters."],
+      "auth/email-already-in-use":        [2, "That username is already taken. Try a different one."],
+      "register/region":                  [2, "Registration from your region is not currently available."],
+      "register/vpn":                     [2, "VPN detected. Please disable your VPN and try again."],
+      "register/banned":                  [2, "Your account or network has been restricted."],
+      "register/network":                 [2, "Could not verify your network. Please try again."],
+      "auth/internal-error":              [2, "Something went wrong on our side. Please try again."]
+    };
+
+    // ---------- hCaptcha (invisible) ----------
+    let signupCaptchaWidget = null;
+
+    function initSignupCaptcha() {
+      if (typeof hcaptcha === "undefined" || signupCaptchaWidget !== null) return;
+      signupCaptchaWidget = hcaptcha.render("signupCaptcha", {
+        sitekey: HCAPTCHA_SITEKEY,
+        size: "invisible",
+        callback: (token) => completeRegistration(token),
+        "error-callback": () => { setSubmitLoading(false); showError(2, "hCaptcha failed. Please try again."); },
+        "expired-callback": () => { setSubmitLoading(false); showError(2, "Verification expired. Please try again."); },
+        "close-callback": () => setSubmitLoading(false)
+      });
+    }
+    (function waitForHcaptcha() {
+      if (typeof hcaptcha !== "undefined") { initSignupCaptcha(); return; }
+      const poll = setInterval(() => {
+        if (typeof hcaptcha !== "undefined") { clearInterval(poll); initSignupCaptcha(); }
+      }, 100);
+    })();
+
+    function resetCaptcha() {
+      try { if (signupCaptchaWidget !== null) hcaptcha.reset(signupCaptchaWidget); } catch (e) { console.warn(e); }
     }
 
-    const stepSpans = document.querySelectorAll('.steps .step-item span');
-    if (stepSpans[0]) stepSpans[0].textContent = t('stepEnterCode');
-    if (stepSpans[1]) stepSpans[1].textContent = t('stepConfirm');
-    if (stepSpans[2]) stepSpans[2].textContent = t('stepDone');
+    // ---------- Step 1 validation ----------
+    function validateStep1() {
+      clearError(1);
+      const name = ($("displayName").value || "").trim();
+      const birth = $("birthDate").value;
+      const recovery = ($("recoveryEmail").value || "").trim();
 
-    const likeThis = document.querySelector('.card .hint + div[style*="font-size: 11px"]');
-    if (likeThis) likeThis.textContent = t('likeThis');
-  }
-
-  function getReturnToUrl() {
-    const params = new URLSearchParams(window.location.search);
-    const returnTo = params.get("returnto");
-    if (!returnTo) return "/";
-    try {
-      const url = new URL(returnTo, window.location.origin);
-      if (url.origin === window.location.origin) {
-        return url.pathname + url.search + url.hash;
-      }
-      return "/";
-    } catch {
-      return "/";
+      if (!name) { showError(1, "Enter a display name."); return false; }
+      if (!birth) { showError(1, "Enter your birthday."); return false; }
+      if (new Date(birth) > new Date()) { showError(1, "Your birthday can't be in the future."); return false; }
+      if (!recovery || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recovery)) { showError(1, "Enter a valid recovery email."); return false; }
+      return true;
     }
-  }
 
-  function showToast(message, color = "purple", duration = 3500) {
-    const toast = document.getElementById("toast");
-    toast.textContent = message;
-    toast.className = color + " show";
-    toast.style.display = "block";
-    setTimeout(() => {
-      toast.className = color + " hide";
-      setTimeout(() => {
-        toast.style.display = "none";
-        toast.className = "";
-      }, 400);
-    }, duration);
-  }
+   function detectLang() {
+  return (window.REG && REG.lang()) || "en";
+}
 
-  function showError(msg) {
-    const banner = document.getElementById("errorBanner");
-    document.getElementById("errorBannerText").textContent = msg;
-    banner.classList.add("visible");
-    banner.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }
-
-  function clearError() {
-    const banner = document.getElementById("errorBanner");
-    banner.classList.remove("visible");
-  }
-
-  function friendlyAuthError(err) {
-    const code = (err && err.code) || "";
-    return I18N[currentLang].authErrors[code] || I18N[LANG_FALLBACK].authErrors[code] || "Registration failed. Please try again or contact support if this persists.";
-  }
-
-  async function checkUsernameAvailability(username) {
-    const emails = [
-      username + ALLOWED_DOMAIN,
-      username + ADMIN_DOMAIN
-    ];
-    const results = await Promise.all(
-      emails.map(e => auth.fetchSignInMethodsForEmail(e).catch(() => []))
-    );
-    return results.every(methods => methods.length === 0);
-  }
-
-  async function fetchUserIpInfo() {
-    try {
-      const r = await fetch("https://ipinfo.io/json");
-      if (!r.ok) return null;
-      return await r.json();
-    } catch (e) {
-      console.warn("fetchUserIpInfo failed", e);
-      return null;
-    }
-  }
-
-  async function checkBans(email, userIp) {
-    try {
-      const [emailDoc, ipDoc] = await Promise.all([
-        db.collection("banned_users").doc(email).get(),
-        db.collection("banned_ips").doc(userIp).get()
-      ]);
-      return (emailDoc.exists || ipDoc.exists);
-    } catch (e) {
-      console.warn("checkBans error", e);
-      return false;
-    }
-  }
-
-  const bannedRegions = ["United Kingdom","Australia","Turkiye","Turkey","Argentina","Brazil","China"];
-
-  function handleDisableError() {
-    const screen1 = document.getElementById('screen-1');
-    if (screen1) {
-      screen1.innerHTML = `
-        <h1>${escapeHtml(t('disabledTitle'))}</h1>
-        <p class="lead" style="margin-top: 16px;">
-          ${escapeHtml(t('disabledBodyPrefix'))}
-          <a href="/terms" style="color: var(--accent); text-decoration: none; font-weight: 500;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">${escapeHtml(t('disabledBodyLink'))}</a>
-          ${escapeHtml(t('disabledBodySuffix'))}
-        </p>
-      `;
-    }
-  }
-
-  function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
-  const currentUserEmailEl = document.getElementById('currentUserEmail');
-
-  let currentUser = null;
-  let startedLangLoad = false;
-
-  async function applyAuthLanguage(user) {
-    const browserLang = getBrowserLang();
-    let accountLang = null;
-    if (user && user.email) {
+    function getReturnToUrl() {
+      const returnTo = new URLSearchParams(window.location.search).get("returnto");
+      if (!returnTo) return "/";
       try {
-        const snap = await db.collection('user_data').doc(user.email).get();
-        if (snap.exists) {
-          const data = snap.data() || {};
-          accountLang = normalizeLang(data.lang);
+        const url = new URL(returnTo, window.location.origin);
+        return url.origin === window.location.origin ? url.pathname + url.search + url.hash : "/";
+      } catch { return "/"; }
+    }
+
+    // Signed-in banned users are sent away (same as before)
+    auth.onAuthStateChanged(async (user) => {
+      if (!user) return;
+      try {
+        const banned = await db.collection("banned_users").doc(user.email || "").get();
+        if (banned.exists) window.location.href = "/not-approved";
+      } catch (e) { console.warn("Failed banned check on auth state:", e); }
+    });
+
+    // ---------- Submit ----------
+    let pendingSignup = null;
+
+    $("registerForm").addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      clearError(2);
+
+      if (!validateStep1()) { showStep(1); return; }
+
+      const username = ($("username").value || "").trim().split("@")[0].toLowerCase();
+      const password = $("password").value || "";
+      if (!username || !password) { showError(2, "Username and password are required."); return; }
+      if (!USERNAME_REGEX.test(username)) { showError(2, REGISTER_ERRORS["register/invalid-username"][1]); return; }
+      if (password.length < 6) { showError(2, REGISTER_ERRORS["auth/weak-password"][1]); return; }
+      if (signupCaptchaWidget === null) { showError(2, "hCaptcha is unavailable. Please refresh and try again."); return; }
+
+      pendingSignup = {
+        displayName: ($("displayName").value || "").trim(),
+        birthDate: $("birthDate").value,                 // YYYY-MM-DD
+        recoveryEmail: ($("recoveryEmail").value || "").trim(),
+        username, password,
+        lang: detectLang()
+      };
+      setSubmitLoading(true);
+      hcaptcha.execute(signupCaptchaWidget);
+    });
+
+    // Runs once the (client-side) hCaptcha has passed: the server validates the data and creates the account.
+    async function completeRegistration() {
+      if (!pendingSignup) { setSubmitLoading(false); return; }
+      const payload = pendingSignup;
+      pendingSignup = null;
+
+      try {
+        const res = await fetch(REGISTER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok || !data.customToken) {
+          const [step, msg] = REGISTER_ERRORS[data.error] || [2, "Registration failed. Please try again or contact support if this persists."];
+          showError(step, msg);
+          if (step === 1) showStep(1);
+          setSubmitLoading(false);
+          resetCaptcha();
+          return;
         }
-      } catch (e) {
-        console.warn('Could not load account language, using browser language.', e);
+
+        await auth.signInWithCustomToken(data.customToken);
+        showToast("Registration successful. Redirecting…", "purple", 1800);
+        setTimeout(() => { window.location.href = getReturnToUrl(); }, 1200);
+      } catch (err) {
+        console.warn("registration failed", err);
+        showError(2, err instanceof TypeError
+          ? "Couldn't connect to the server. Check your connection and try again."
+          : "Registration failed. Please try again.");
+        setSubmitLoading(false);
+        resetCaptcha();
       }
     }
-    setPageLanguage(accountLang || browserLang || LANG_FALLBACK);
-  }
-
-  setPageLanguage(getBrowserLang());
-
-  auth.onAuthStateChanged(async (user) => {
-    currentUser = user || null;
-    if (currentUserEmailEl) {
-      currentUserEmailEl.textContent = (user && user.email) ? user.email : t('yourAccount');
-    }
-
-    if (!startedLangLoad) {
-      startedLangLoad = true;
-      await applyAuthLanguage(user);
-    } else {
-      await applyAuthLanguage(user);
-    }
-
-    if (!user) return;
-
-    const email = user.email || "";
-    try {
-      const bannedSnap = await db.collection("banned_users").doc(email).get();
-      if (bannedSnap.exists) {
-        window.location.href = "/not-approved";
-        return;
-      }
-    } catch (e) {
-      console.warn("Failed banned check on auth state:", e);
-    }
-  });
-
-  document.getElementById("registerForm").addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    clearError();
-
-    const rawUsername = (document.getElementById("username").value || "").trim();
-    const password = document.getElementById("password").value || "";
-
-    if (!rawUsername || !password) { showError(t('bannerRequired')); return; }
-
-    const username = rawUsername.split("@")[0].toLowerCase();
-
-    if (!USERNAME_REGEX.test(username)) {
-      showError(t('invalidUsername'));
-      return;
-    }
-
-    const email = username + ALLOWED_DOMAIN;
-
-    try {
-      const token = (typeof grecaptcha !== "undefined") ? grecaptcha.getResponse() : "";
-      if (!token) { showError(t('recaptchaRequired')); return; }
-    } catch (e) {
-      showError(t('recaptchaUnavailable'));
-      return;
-    }
-
-    showToast(t('checkingDetails'), "purple", 2500);
-
-    const ipInfo = await fetchUserIpInfo();
-    if (!ipInfo) { showError(t('networkError')); return; }
-
-    if (bannedRegions.includes(ipInfo.region)) {
-      showError(t('regionBlocked'));
-      return;
-    }
-
-    if (ipInfo.privacy && ipInfo.privacy.vpn) {
-      showError(t('vpnDetected'));
-      return;
-    }
-
-    const isBanned = await checkBans(email, ipInfo.ip);
-    if (isBanned) { showError(t('accountRestricted')); return; }
-
-    showToast(t('checkingAvailability'), "purple", 2000);
-
-    let available;
-    try {
-      available = await checkUsernameAvailability(username);
-    } catch (e) {
-      showError(t('usernameCheckFailed'));
-      return;
-    }
-    if (!available) {
-      showError(t('usernameTaken'));
-      return;
-    }
-
-    try {
-      await auth.createUserWithEmailAndPassword(email, password);
-      showToast(t('successRedirecting'), "purple", 1800);
-      const redirectUrl = getReturnToUrl();
-      setTimeout(() => { window.location.href = redirectUrl; }, 1400);
-    } catch (err) {
-      console.warn("registration failed", err);
-      showError(friendlyAuthError(err));
-      if (typeof grecaptcha !== "undefined") grecaptcha.reset();
-    }
-  });
-
-  // initialize copy immediately
-  setPageLanguage(getBrowserLang());
-</script>
-
+  </script>
+</body>
 </html>

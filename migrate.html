@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Migrate Account</title>
+  <title>Account Migration</title>
 
   <script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-auth-compat.js"></script>
@@ -198,11 +198,12 @@
       padding:18px;
       border-radius:10px;
       border:1px solid var(--border);
-      background:linear-gradient(135deg, rgba(107,33,168,0.16), rgba(107,33,168,0.08));
+      border-left:3px solid var(--accent);
+      background:rgba(255,255,255,0.03);
       box-shadow:var(--shadow-2);
     }
-    .status-card .status-title{font-size:18px;font-weight:700;margin:0 0 8px;}
     .status-card .status-text{font-size:13px;line-height:1.7;color:var(--text);margin:0;}
+    body.light .status-card{background:#fafbfc;}
     .status-card .status-text strong{color:var(--accent);font-weight:700;}
     .feature-list li .fi-icon{
       flex-shrink:0;width:30px;height:30px;border-radius:50%;
@@ -275,6 +276,7 @@
     .bullet-list{margin:0 0 20px;padding-left:18px;font-size:12px;color:var(--muted);line-height:1.7;}
 
     /* ── Warning box (irreversible action) ── */
+    .warn-box strong{font-weight:700;}
     .warn-box{
       border-left:3px solid #f59e0b;
       background:rgba(245,158,11,0.08);
@@ -343,6 +345,7 @@
       .steps{gap:0;}
     }
   </style>
+  <script type="module" src="/migration-i18n.js"></script>
 </head>
 <body>
   <script type="module" src="/dp-topbar.js"></script>
@@ -371,58 +374,63 @@
 
     <!-- ── Step 1: Ready to migrate ── -->
     <div class="card screen active" id="screen-1">
-      <h1 id="screen1Title">Move to a more private, more secure account</h1>
+      <h1 id="screen1Title">Account migration</h1>
       <p class="lead" id="screen1Lead">
-        We're rolling out a new account system built around usernames instead of email addresses.
-        Migrating takes a couple of minutes and everything you own — coins, transactions, gifts, UGC,
-        friends, chats — comes with you automatically.
+        Accounts are moving to a new system that identifies you by username instead of email address.
+        Migration transfers your coins, transactions, gifts, UGC, friends and chats to the new account.
+        Review the information below before you proceed.
       </p>
 
       <ul class="feature-list" id="screen1FeatureList">
         <li>
           <div class="fi-icon"><svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-4z"/></svg></div>
           <div>
-            <div class="fi-title">Your real email stays private</div>
-            <div class="fi-desc">Your profile and public activity will no longer be tied to the email address you signed up with.</div>
+            <div class="fi-title">Email address no longer exposed</div>
+            <div class="fi-desc">Your profile and public activity will no longer be linked to the email address you registered with.</div>
           </div>
         </li>
         <li>
           <div class="fi-icon"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div>
           <div>
-            <div class="fi-title">Stronger account security</div>
-            <div class="fi-desc">Separating your login identity from your real email reduces your exposure to phishing and credential-stuffing attacks.</div>
+            <div class="fi-title">Improved account security</div>
+            <div class="fi-desc">Separating your sign-in identity from your personal email reduces exposure to phishing and credential-stuffing attacks.</div>
           </div>
         </li>
         <li>
           <div class="fi-icon"><svg viewBox="0 0 24 24"><path d="M20 7L9 18l-5-5"/></svg></div>
           <div>
-            <div class="fi-title">Nothing gets left behind</div>
-            <div class="fi-desc">Coins, purchases, notes, friends, followers, chats and posts are all carried over to your new account for you.</div>
+            <div class="fi-title">Data is transferred</div>
+            <div class="fi-desc">Coins, purchases, notes, friends, followers, chats and posts are transferred to your new account automatically.</div>
           </div>
         </li>
         <li>
           <div class="fi-icon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 11-14h-7l1-6z"/></svg></div>
           <div>
-            <div class="fi-title">Ready for what's next</div>
-            <div class="fi-desc">Newer features are being built around the username-based system going forward.</div>
+            <div class="fi-title">Future feature support</div>
+            <div class="fi-desc">Newer features are being built around the username-based system.</div>
           </div>
         </li>
       </ul>
+
+      <div class="warn-box" id="screen1Warning">
+        <strong>This change is permanent.</strong> Your sign-in email will change, your current email will stop working for sign-in,
+        and the migration cannot be undone once it starts.
+      </div>
 
       <div class="status-card" id="screen1SpecialCard" style="display:none;"></div>
 
       <div class="hint" id="eligibilityMessage"></div>
 
       <div class="btn-row" id="screen1Actions">
-        <button id="startBtn" class="btn">Get started</button>
-        <button id="laterBtn" class="btn ghost">Maybe later</button>
+        <button id="startBtn" class="btn">Begin migration</button>
+        <button id="laterBtn" class="btn ghost">Not now</button>
       </div>
     </div>
 
     <!-- ── Step 2: Choose a username ── -->
     <div class="card screen" id="screen-2">
       <h1>Choose a username</h1>
-      <p class="lead">This becomes your new sign-in identity. You can share it publicly without exposing your real email.</p>
+      <p class="lead">Your username becomes your new sign-in identity and is visible to other users. It cannot be changed after migration.</p>
 
       <div class="field">
         <label class="field-label" for="usernameInput">Username</label>
@@ -441,8 +449,8 @@
 
     <!-- ── Step 3: Reauthenticate ── -->
     <div class="card screen" id="screen-3">
-      <h1>Confirm it's you</h1>
-      <p class="lead">For your security, enter your current password to continue with the migration.</p>
+      <h1>Verify your identity</h1>
+      <p class="lead">Enter your current password to confirm that you are the owner of this account.</p>
 
       <div class="field">
         <label class="field-label" for="passwordInput">Password</label>
@@ -458,8 +466,8 @@
 
     <!-- ── Step 4: Profile preview ── -->
     <div class="card screen" id="screen-4">
-      <h1>Here's your account after migrating</h1>
-      <p class="lead">Double-check this looks right before continuing.</p>
+      <h1>Review your new account</h1>
+      <p class="lead">Verify that the details below are correct before continuing.</p>
 
       <div class="confirm-row" id="previewRow">
         <!-- filled dynamically -->
@@ -473,21 +481,21 @@
 
     <!-- ── Step 5: Accept terms ── -->
     <div class="card screen" id="screen-5">
-      <h1>Before you continue</h1>
-      <p class="lead">A quick summary of what migration means for your account:</p>
+      <h1>Terms of migration</h1>
+      <p class="lead">Read the following carefully. By continuing, you acknowledge each point.</p>
 
       <ul class="bullet-list">
         <li>Your new sign-in email will be your username <code>@users.darkpurpleof.github.io</code> — your old email will no longer work to sign in.</li>
-        <li>All of your data (coins, transactions, gifts, UGC, friends, followers, chats and posts) is copied to the new account automatically.</li>
-        <li>This process cannot be undone once it starts.</li>
-        <li>You'll be signed out and asked to sign back in with your new username when it's finished.</li>
+        <li>All of your data (coins, transactions, gifts, UGC, friends, followers, chats and posts) is transferred to the new account.</li>
+        <li>This process cannot be paused, cancelled or undone once it starts.</li>
+        <li>You will be signed out when it finishes and must sign in again with your new username.</li>
       </ul>
 
       <div class="check-row">
         <input type="checkbox" id="termsCheckbox" />
         <label for="termsCheckbox">
           I have read and agree to the <a href="/terms" target="_blank" style="color:var(--accent);font-weight:500;">Terms and Conditions</a>,
-          and I understand this migration is permanent and cannot be reversed.
+          and I understand that this migration is permanent and cannot be reversed.
         </label>
       </div>
 
@@ -499,22 +507,22 @@
 
     <!-- ── Step 6: Ready to migrate? ── -->
     <div class="card screen" id="screen-6">
-      <h1>Ready to migrate?</h1>
-      <p class="lead">This is your last chance to double-check everything before we start.</p>
+      <h1>Final confirmation</h1>
+      <p class="lead">This is the last step before the migration begins. Confirm that the details below are correct.</p>
 
       <div class="transition-row" id="finalTransitionRow">
         <!-- filled dynamically -->
       </div>
 
       <div class="step6-list">
-        <div class="step6-item"><div class="step6-bullet">✓</div><div>Your existing data, coins, gifts, UGC, chats and friends will be copied over automatically.</div></div>
-        <div class="step6-item"><div class="step6-bullet">✓</div><div>Your old email address will stop working for sign-in once the migration completes.</div></div>
-        <div class="step6-item"><div class="step6-bullet">✓</div><div>You will be signed out and asked to sign in again with your new username when everything is done.</div></div>
+        <div class="step6-item"><div class="step6-bullet">✓</div><div>Your data, coins, gifts, UGC, chats and friends will be transferred to the new account.</div></div>
+        <div class="step6-item"><div class="step6-bullet">✓</div><div>Your current email address will no longer work for sign-in once the migration completes.</div></div>
+        <div class="step6-item"><div class="step6-bullet">✓</div><div>You will be signed out and must sign in again with your new username.</div></div>
       </div>
 
       <div class="warn-box">
-        Once you select <strong>Start migration</strong>, the process cannot be paused, cancelled, or reversed.
-        Keep this tab open until it finishes.
+        <strong>Warning:</strong> once you select <strong>Start migration</strong>, the process cannot be paused, cancelled or reversed.
+        Do not close this tab until it finishes.
       </div>
 
       <div class="btn-row">
@@ -525,8 +533,8 @@
 
     <!-- ── Step 7: Progress ── -->
     <div class="card screen" id="screen-7">
-      <h1>Migrating your account</h1>
-      <p class="lead">Please keep this tab open — this usually takes less than a minute.</p>
+      <h1>Migration in progress</h1>
+      <p class="lead">Do not close or refresh this tab. This usually takes less than a minute.</p>
 
       <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
@@ -549,7 +557,7 @@
       <div class="success-icon" id="doneIcon">
         <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
       </div>
-      <h1 id="doneTitle">You're all set!</h1>
+      <h1 id="doneTitle">Migration complete</h1>
       <p class="lead" id="doneLead">Your account has been migrated to your new username.</p>
       <div class="success-detail" id="doneDetail"></div>
       <div class="btn-row">
@@ -589,6 +597,7 @@
   const screen1FeatureList = document.getElementById('screen1FeatureList');
   const screen1Actions = document.getElementById('screen1Actions');
   const screen1SpecialCard = document.getElementById('screen1SpecialCard');
+  const screen1Warning = document.getElementById('screen1Warning');
   const eligibilityMessage = document.getElementById('eligibilityMessage');
   const startBtn = document.getElementById('startBtn');
   const laterBtn = document.getElementById('laterBtn');
@@ -670,8 +679,8 @@
     resetScreen1Content();
     if (isAlreadyMigratedEmail(email) && oldEmail) {
       showScreen1Status(
-        'Your migration is done!',
-        `Your account was succesfully migrated to <strong>${escapeHtml(email)}</strong> from <strong>${escapeHtml(oldEmail)}</strong>, you can now enjoy all features again, and in December 31, 2026 you may claim a special reward!!`,
+        'Migration complete',
+        MIG.mt('migratedOk', { from: escapeHtml(oldEmail), to: escapeHtml(email) }),
         { showFeatures: true }
       );
       markAllStepsCompleted();
@@ -682,10 +691,10 @@
     }
 
     if (isAdminEmail(email)) {
-      const adminTitle = displayName ? `${displayName} does not need to be migrated` : 'This account does not need to be migrated';
+      const adminTitle = displayName ? `${displayName} does not require migration` : 'This account does not require migration';
       showScreen1Status(
         adminTitle,
-        `This is an admin account, and it will forever remain a <strong>${escapeHtml(email)}</strong> account, it does no need to be migrated`
+        MIG.mt('adminAcct', { email: escapeHtml(email) })
       );
       markAllStepsCompleted();
       goStep(8, false, false);
@@ -696,8 +705,8 @@
 
     if (isAlreadyMigratedEmail(email)) {
       showScreen1Status(
-        'This account does not need to be migrated',
-        "Your account is already using our latest innovations, you don't need to migrate it",
+        'This account does not require migration',
+        'This account already uses the username-based system. No further action is required.',
         { showFeatures: true }
       );
       markAllStepsCompleted();
@@ -730,9 +739,13 @@
   const STEP_IDS = Array.from({length:8}, (_,i)=>`si-${i+1}`);
   const CONNECTOR_IDS = Array.from({length:7}, (_,i)=>`sc-${i+1}`);
 
+  const SCREEN1_DEFAULT_TITLE = screen1Title.textContent;
+  const SCREEN1_DEFAULT_LEAD = screen1Lead.textContent.replace(/\s+/g, ' ').trim();
+
   function resetScreen1Content(){
-    screen1Title.textContent = "You're already enjoying:";
-    screen1Lead.textContent = 'These are the benefits your account already gets with the new username-based experience.';
+    screen1Title.textContent = SCREEN1_DEFAULT_TITLE;
+    screen1Lead.textContent = SCREEN1_DEFAULT_LEAD;
+    screen1Warning.style.display = 'block';
     screen1FeatureList.style.display = 'flex';
     screen1Actions.style.display = 'flex';
     screen1SpecialCard.style.display = 'none';
@@ -744,18 +757,16 @@
 
   function showScreen1Status(title, text, options = {}){
     const { showFeatures = false, showActions = false } = options;
-    screen1Title.textContent = showFeatures ? "You're already enjoying:" : title;
+    screen1Title.textContent = title;
     screen1Lead.textContent = showFeatures
-      ? 'These are the benefits your account already gets with the new username-based experience.'
+      ? 'Benefits of the username-based account system:'
       : '';
+    screen1Warning.style.display = 'none';
     screen1FeatureList.style.display = showFeatures ? 'flex' : 'none';
     screen1Actions.style.display = showActions ? 'flex' : 'none';
     eligibilityMessage.style.display = 'none';
     screen1SpecialCard.style.display = 'block';
-    screen1SpecialCard.innerHTML = `
-      <h2 class="status-title">${escapeHtml(title)}</h2>
-      <p class="status-text">${text}</p>
-    `;
+    screen1SpecialCard.innerHTML = `<p class="status-text">${text}</p>`;
   }
 
   function markAllStepsCompleted(){
@@ -939,7 +950,7 @@
       <div class="confirm-meta">
         <div class="c-title">${escapeHtml(displayName)}</div>
         <div class="c-by">${escapeHtml(newEmail)}</div>
-        <div class="c-desc">Everything currently on your account will transfer here automatically.</div>
+        <div class="c-desc">All data on your current account will be transferred to this account.</div>
       </div>
     `;
   }
@@ -1061,10 +1072,7 @@
       doneIcon.innerHTML = `<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`;
       doneTitle.textContent = "You're all set!";
       doneLead.textContent = 'Your account has been migrated to your new username.';
-      doneDetail.innerHTML = `
-        Your new sign-in email is <strong>${escapeHtml(newEmail)}</strong>.<br>
-        You'll need to sign back in to continue.
-      `;
+      doneDetail.innerHTML = MIG.mt('doneDetail', { email: escapeHtml(newEmail) });
       loginAgainBtn.style.display = 'inline-block';
       goStep(8, false);
     } else {

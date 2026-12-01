@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DarkPurpleOF's Website</title>
+
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#171717;
+  --card:#1f1f1f;
+  --text:#eaeaea;
+  --muted:#a8a8a8;
+  --accent:#6b21a8;
+  --accent-strong:#5b21b6;
+  --border:rgba(255,255,255,0.1);
+  --border-strong:rgba(255,255,255,0.28);
+  --hover:rgba(255,255,255,0.06);
+}
+body.light{
+  --bg:#f6f8fb;
+  --card:#ffffff;
+  --text:#0f172a;
+  --muted:#475569;
+  --border:rgba(0,0,0,0.1);
+  --border-strong:rgba(0,0,0,0.3);
+  --hover:rgba(0,0,0,0.05);
+}
+*{box-sizing:border-box;}
+html,body{
+  margin:0;
+  min-height:100%;
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+body{display:flex;flex-direction:column;min-height:100vh;}
+dp-topbar{display:block;position:sticky;top:0;z-index:100;}
+button{font:inherit;color:inherit;}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
+main.wrapper{
+  flex:1;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  padding:72px 16px 48px;
+}
+.card{
+  width:100%;
+  max-width:520px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:4px;
+  padding:24px;
+}
+h1{margin:0 0 6px;font-size:18px;font-weight:700;letter-spacing:-0.01em;}
+p{margin:0;font-size:14px;line-height:1.5;color:var(--muted);}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:28px;}
+.btn{
+  padding:9px 16px;border-radius:4px;
+  background:transparent;border:1px solid var(--border-strong);
+  font-weight:600;font-size:14px;cursor:pointer;
+  transition:background .15s, border-color .15s, opacity .15s;
+}
+.btn:hover{background:var(--hover);border-color:var(--accent);}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+a.inline{color:var(--accent);text-decoration:underline;}
+body:not(.light) a.inline{color:#c9a8ff;}
+
+#toast{
+  position:fixed;top:18px;left:50%;transform:translateX(-50%);
+  padding:10px 14px;border-radius:4px;font-weight:700;font-size:14px;
+  display:none;z-index:99999;color:#fff;max-width:90vw;
+}
+#toast.purple{background:var(--accent-strong);}
+#toast.red{background:#c00;}
+#toast.yellow{background:#e6b800;color:#222;}
+</style>
+
+<script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore-compat.js"></script>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyCAPZF2zwU6z5rhikrIVZ4TVxf1tS5aTbA",
+    authDomain: "darkpurpleof-s-website.firebaseapp.com",
+    projectId: "darkpurpleof-s-website",
+    storageBucket: "darkpurpleof-s-website.appspot.com",
+    messagingSenderId: "520651082420",
+    appId: "1:520651082420:web:bb05c0c3fd64517952e5e1"
+  };
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
+</script>
+
+<script type="module" src="/dp-topbar.js"></script>
+</head>
+<body>
+<dp-topbar></dp-topbar>
+
+<main class="wrapper">
+  <section class="card" id="card" role="region" aria-label="Account deactivated">
+    <h1 id="title">Checking your account…</h1>
+    <p id="text"></p>
+    <div class="actions">
+      <button type="button" class="btn" id="reactivate-btn" hidden disabled>Reactivate</button>
+    </div>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<script>
+// ---- i18n: the language comes from the address bar (/es/reactivate, /de/reactivate, /ru/reactivate,
+// /ja/reactivate). Anything else, including /reactivate, is English.
+const I18N = {
+  en: {
+    pageTitle: "DarkPurpleOF's Website",
+    checking: 'Checking your account…',
+    deactivatedTitle: 'Account Deactivated',
+    deactivatedText: 'Your account is currently deactivated.',
+    reactivate: 'Reactivate',
+    reactivating: 'Reactivating…',
+    notLoggedIn: 'Not logged in',
+    pleaseLogin: 'Please {link} first.',
+    loginLink: 'log in',
+    reactivated: 'Account reactivated!',
+    errInvalidTicket: 'Your login expired. Please log in again.',
+    errNotDeactivated: 'This account is not deactivated.',
+    errUserDisabled: 'This account has been disabled.',
+    errInternal: 'Something went wrong on our side. Please try again.',
+    errConnect: 'Couldn’t connect to the server.',
+    errRequest: 'Request failed ({status})',
+    errFailed: 'Failed to reactivate!'
+  },
+  es: {
+    pageTitle: 'Sitio web de DarkPurpleOF',
+    checking: 'Comprobando tu cuenta…',
+    deactivatedTitle: 'Cuenta desactivada',
+    deactivatedText: 'Tu cuenta está desactivada actualmente.',
+    reactivate: 'Reactivar',
+    reactivating: 'Reactivando…',
+    notLoggedIn: 'No has iniciado sesión',
+    pleaseLogin: 'Por favor, {link} primero.',
+    loginLink: 'inicia sesión',
+    reactivated: '¡Cuenta reactivada!',
+    errInvalidTicket: 'Tu inicio de sesión expiró. Vuelve a iniciar sesión.',
+    errNotDeactivated: 'Esta cuenta no está desactivada.',
+    errUserDisabled: 'Esta cuenta ha sido deshabilitada.',
+    errInternal: 'Algo salió mal por nuestra parte. Inténtalo de nuevo.',
+    errConnect: 'No se pudo conectar con el servidor.',
+    errRequest: 'La solicitud falló ({status})',
+    errFailed: '¡No se pudo reactivar!'
+  },
+  de: {
+    pageTitle: 'Website von DarkPurpleOF',
+    checking: 'Dein Konto wird geprüft…',
+    deactivatedTitle: 'Konto deaktiviert',
+    deactivatedText: 'Dein Konto ist derzeit deaktiviert.',
+    reactivate: 'Reaktivieren',
+    reactivating: 'Wird reaktiviert…',
+    notLoggedIn: 'Nicht angemeldet',
+    pleaseLogin: 'Bitte {link}, um fortzufahren.',
+    loginLink: 'melde dich an',
+    reactivated: 'Konto reaktiviert!',
+    errInvalidTicket: 'Deine Anmeldung ist abgelaufen. Bitte melde dich erneut an.',
+    errNotDeactivated: 'Dieses Konto ist nicht deaktiviert.',
+    errUserDisabled: 'Dieses Konto wurde gesperrt.',
+    errInternal: 'Auf unserer Seite ist etwas schiefgelaufen. Bitte versuche es erneut.',
+    errConnect: 'Verbindung zum Server fehlgeschlagen.',
+    errRequest: 'Anfrage fehlgeschlagen ({status})',
+    errFailed: 'Reaktivierung fehlgeschlagen!'
+  },
+  ru: {
+    pageTitle: 'Сайт DarkPurpleOF',
+    checking: 'Проверяем ваш аккаунт…',
+    deactivatedTitle: 'Аккаунт деактивирован',
+    deactivatedText: 'Ваш аккаунт сейчас деактивирован.',
+    reactivate: 'Восстановить',
+    reactivating: 'Восстановление…',
+    notLoggedIn: 'Вы не вошли в систему',
+    pleaseLogin: 'Сначала {link}.',
+    loginLink: 'войдите в аккаунт',
+    reactivated: 'Аккаунт восстановлен!',
+    errInvalidTicket: 'Срок действия входа истёк. Войдите снова.',
+    errNotDeactivated: 'Этот аккаунт не деактивирован.',
+    errUserDisabled: 'Этот аккаунт отключён.',
+    errInternal: 'На нашей стороне произошла ошибка. Повторите попытку.',
+    errConnect: 'Не удалось подключиться к серверу.',
+    errRequest: 'Ошибка запроса ({status})',
+    errFailed: 'Не удалось восстановить аккаунт!'
+  },
+  ja: {
+    pageTitle: 'DarkPurpleOF のウェブサイト',
+    checking: 'アカウントを確認しています…',
+    deactivatedTitle: 'アカウントは無効化されています',
+    deactivatedText: 'お使いのアカウントは現在無効化されています。',
+    reactivate: '再有効化',
+    reactivating: '再有効化中…',
+    notLoggedIn: 'ログインしていません',
+    pleaseLogin: 'まず{link}してください。',
+    loginLink: 'ログイン',
+    reactivated: 'アカウントを再有効化しました！',
+    errInvalidTicket: 'ログインの有効期限が切れました。もう一度ログインしてください。',
+    errNotDeactivated: 'このアカウントは無効化されていません。',
+    errUserDisabled: 'このアカウントは無効になっています。',
+    errInternal: 'サーバー側で問題が発生しました。もう一度お試しください。',
+    errConnect: 'サーバーに接続できませんでした。',
+    errRequest: 'リクエストに失敗しました（{status}）',
+    errFailed: '再有効化に失敗しました！'
+  }
+};
+
+const LANG = (() => {
+  const m = /^\/(es|de|ru|ja)(?=\/|$)/i.exec(location.pathname);
+  return m ? m[1].toLowerCase() : 'en';
+})();
+
+function t(key, vars){
+  const raw = (I18N[LANG] && I18N[LANG][key]) ?? I18N.en[key] ?? key;
+  return String(raw).replace(/\{(\w+)\}/g, (_, k) => (vars && vars[k] != null ? vars[k] : ''));
+}
+
+// Same prefixes the topbar uses: English has none, the others are /es, /de, /ru, /ja.
+const PREFIX = LANG === 'en' ? '' : '/' + LANG;
+const LOGIN_PATH = PREFIX + '/login';
+const HOME_PATH = PREFIX ? PREFIX + '/' : '/';
+
+document.documentElement.lang = LANG;
+document.title = t('pageTitle');
+document.getElementById('card').setAttribute('aria-label', t('deactivatedTitle'));
+document.getElementById('title').textContent = t('checking');
+document.getElementById('reactivate-btn').textContent = t('reactivate');
+
+// ---- logic ----
+// A deactivated (disabled) account can't hold a Firebase session, so /login hands this page a
+// short-lived ticket in sessionStorage instead. The backend swaps it for a custom token once
+// the account is re-enabled, and the page signs in with that token.
+const REACTIVATE_URL = ['localhost', '127.0.0.1'].includes(location.hostname) || location.hostname.endsWith('.local')
+  ? 'http://localhost:8888/auth/reactivate'
+  : 'https://darkpurpleofswebsite.netlify.app/auth/reactivate';
+
+const $ = id => document.getElementById(id);
+const auth = firebase.auth();
+const btn = $('reactivate-btn');
+
+if (localStorage.getItem('theme') === 'light') document.body.classList.add('light');
+
+function showToast(msg, color = 'purple', duration = 3500){
+  const el = $('toast');
+  el.textContent = msg;
+  el.className = color;
+  el.style.display = 'block';
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { el.style.display = 'none'; el.className = ''; }, duration);
+}
+
+// server error code -> translation key
+const ERROR_KEYS = {
+  'reactivate/invalid-ticket': 'errInvalidTicket',
+  'reactivate/not-deactivated': 'errNotDeactivated',
+  'auth/user-disabled': 'errUserDisabled',
+  'auth/internal-error': 'errInternal'
+};
+
+let ticket = sessionStorage.getItem('reactivate_ticket');
+let handled = false;
+
+function showSignedOut(){
+  $('title').textContent = t('notLoggedIn');
+  // the sentence has a {link} slot, so the link text and the words around it can be ordered per language
+  const [before, after] = t('pleaseLogin').split('{link}');
+  const link = document.createElement('a');
+  link.className = 'inline';
+  link.href = LOGIN_PATH;
+  link.textContent = t('loginLink');
+  $('text').replaceChildren(before || '', link, after || '');
+  btn.hidden = true;
+}
+
+function showDeactivated(){
+  document.title = t('deactivatedTitle') + ' · ' + t('pageTitle');
+  $('title').textContent = t('deactivatedTitle');
+  $('text').textContent = t('deactivatedText');
+  btn.textContent = t('reactivate');
+  btn.hidden = false;
+  btn.disabled = false;
+}
+
+if (ticket) {
+  handled = true;
+  showDeactivated();
+}
+
+// No ticket: a normal signed-in user has nothing to reactivate, anyone else must log in first.
+auth.onAuthStateChanged(user => {
+  if (handled) return;
+  handled = true;
+  if (user) window.location.replace(HOME_PATH);
+  else showSignedOut();
+});
+
+btn.addEventListener('click', async () => {
+  if (!ticket) return;
+
+  btn.disabled = true;
+  const label = btn.textContent;
+  btn.textContent = t('reactivating');
+
+  try {
+    const res = await fetch(REACTIVATE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ticket })
+    });
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok || !data.customToken){
+      if (data.error === 'reactivate/invalid-ticket'){
+        sessionStorage.removeItem('reactivate_ticket');
+        ticket = null;
+        showSignedOut();
+        showToast(t(ERROR_KEYS[data.error]), 'red');
+        return;
+      }
+      throw new Error(ERROR_KEYS[data.error] ? t(ERROR_KEYS[data.error]) : t('errRequest', { status: res.status }));
+    }
+
+    sessionStorage.removeItem('reactivate_ticket');
+    ticket = null;
+    await auth.signInWithCustomToken(data.customToken);
+
+    showToast(t('reactivated'), 'purple');
+    setTimeout(() => { window.location.href = HOME_PATH; }, 600);
+  } catch (err) {
+    console.error(err);
+    showToast(err instanceof TypeError ? t('errConnect') : (err.message || t('errFailed')), 'red');
+    btn.disabled = false;
+    btn.textContent = label;
+  }
+});
+</script>
+</body>
+</html>

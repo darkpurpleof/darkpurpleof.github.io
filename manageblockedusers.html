@@ -10,131 +10,204 @@
   <script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore-compat.js"></script>
 
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
     :root{
-      --bg:#171717;
-      --card:#1f1f1f;
-      --muted:#9ca3af;
+      --bg:#141414;
+      --card:#1c1c1c;
+      --card-2:#262626;
+      --muted:#a3a3ad;
       --accent:#6b21a8;
       --accent-strong:#5b21b6;
-      --text:#eaeaea;
-      --border:rgba(255,255,255,0.07);
-      --hover:rgba(255,255,255,0.035);
+      --accent-text:#c9a8ff;
+      --accent-soft:rgba(147,51,234,0.2);
+      --text:#ececec;
+      --line:rgba(255,255,255,0.16);
+      --line-strong:rgba(255,255,255,0.36);
+      --danger:#ef4444;
     }
     body.light{
-      --bg:#f6f8fb;
-      --card:#fff;
+      --bg:#f3f4f8;
+      --card:#ffffff;
+      --card-2:#eceef4;
       --muted:#475569;
+      --accent-text:#5b21b6;
+      --accent-soft:rgba(107,33,168,0.1);
       --text:#0f172a;
-      --border:rgba(0,0,0,0.07);
-      --hover:rgba(0,0,0,0.02);
+      --line:rgba(0,0,0,0.18);
+      --line-strong:rgba(0,0,0,0.42);
     }
 
-    *{box-sizing:border-box;}
-    html,body{margin:0;height:100%;overflow-x:hidden;}
+    *{box-sizing:border-box;border-radius:0;}
+    html,body{margin:0;min-height:100%;overflow-x:hidden;}
     body{
-      font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+      font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
       background:var(--bg);
       color:var(--text);
       display:flex;
       flex-direction:column;
       min-height:100vh;
     }
+    button{font:inherit;color:inherit;}
+    :focus-visible{outline:3px solid var(--accent-text);outline-offset:2px;}
 
-    dp-topbar{display:block;position:sticky;top:0;z-index:100;}
+    dp-topbar{display:block;position:relative !important;top:auto !important;z-index:100;}
 
     main.page{
       flex:1;
       width:100%;
-      max-width:640px;
+      max-width:1000px;
       margin:0 auto;
-      padding:32px 20px 60px;
+      padding:28px 20px 70px;
     }
 
-    .page-head{ margin-bottom:22px; }
-    .page-head h1{ margin:0; font-size:20px; font-weight:700; letter-spacing:-0.01em; }
-    .page-head p{ margin:6px 0 0; font-size:13.5px; color:var(--muted); }
-
-    .block-row{ display:flex; gap:8px; margin-bottom:14px; }
-    .block-row input{
-      flex:1; min-width:0; padding:11px 13px; border-radius:10px;
-      border:1px solid var(--border); background:var(--card); color:var(--text); font-size:14px;
+    /* header */
+    .page-head{
+      display:flex;align-items:stretch;justify-content:space-between;gap:16px;
+      padding-bottom:18px;margin-bottom:18px;
+      border-bottom:2px solid var(--line-strong);
     }
-    .block-row input::placeholder{ color:var(--muted); }
-    .block-row input:focus{ outline:2px solid var(--accent); outline-offset:1px; }
+    .page-head h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-0.02em;}
+    .page-head p{margin:8px 0 0;font-size:14px;color:var(--muted);max-width:52ch;line-height:1.5;}
+    .stats{display:flex;gap:10px;flex:none;}
+    .stat{
+      min-width:104px;padding:10px 14px;
+      border:2px solid var(--line);background:var(--card);
+      display:flex;flex-direction:column;justify-content:center;
+    }
+    .stat b{font-size:26px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;}
+    .stat span{margin-top:6px;font-size:12px;color:var(--muted);font-weight:600;}
+    .stat.hot{border-color:var(--accent);background:var(--accent-soft);}
+    .stat.hot b{color:var(--accent-text);}
 
+    /* toolbar */
+    .field{
+      display:flex;align-items:center;gap:10px;height:50px;
+      padding:0 14px;margin-bottom:16px;
+      border:2px solid var(--line-strong);background:var(--card);color:var(--muted);
+    }
+    .field:focus-within{border-color:var(--accent);color:var(--accent-text);}
+    .field input{
+      flex:1;min-width:0;background:transparent;border:0;outline:0;
+      color:var(--text);font:500 15px/1 Inter, system-ui, sans-serif;
+    }
+    .field input::placeholder{color:var(--muted);}
+    .ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square;flex:none;}
+
+    /* buttons */
     .btn{
-      display:inline-flex; align-items:center; justify-content:center; gap:6px;
-      padding:11px 16px; border-radius:10px; border:1px solid var(--border);
-      background:transparent; color:var(--text); cursor:pointer; font-family:inherit;
-      font-weight:600; font-size:13.5px; white-space:nowrap;
-      transition:background .15s, opacity .15s, transform .05s;
+      display:inline-flex;align-items:center;justify-content:center;gap:6px;
+      padding:9px 14px;border:2px solid var(--line-strong);
+      background:transparent;cursor:pointer;
+      font-weight:700;font-size:13px;white-space:nowrap;
     }
-    .btn:hover{ background:var(--hover); }
-    .btn:active{ transform:translateY(1px); }
-    .btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
-    .btn:disabled{ opacity:.45; cursor:not-allowed; }
-    .btn.primary{ background:var(--accent); border-color:transparent; color:#fff; }
-    .btn.primary:hover{ background:var(--accent-strong); }
-    .btn.ghost{ background:transparent; }
-    .btn.small{ padding:7px 10px; font-size:12.5px; border-radius:8px; }
-    .btn.danger-text{ background:transparent; border:none; color:#e06565; padding:6px 4px; font-weight:600; }
-    .btn.danger-text:hover{ text-decoration:underline; background:none; }
+    .btn:hover{border-color:var(--accent);background:var(--accent-soft);}
+    .btn:disabled{opacity:.45;cursor:not-allowed;}
+    .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+    .btn.primary:hover{background:var(--accent-strong);border-color:var(--accent-strong);}
 
-    .toolbar{ display:flex; align-items:center; gap:10px; margin-bottom:6px; }
-    .search-wrap{ position:relative; flex:1; min-width:0; }
-    .search-wrap input{
-      width:100%; padding:9px 12px 9px 32px; border-radius:9px;
-      border:1px solid var(--border); background:var(--card); color:var(--text); font-size:13.5px;
-    }
-    .search-wrap svg{
-      position:absolute; left:10px; top:50%; transform:translateY(-50%);
-      width:14px; height:14px; color:var(--muted); pointer-events:none;
-    }
+    /* block-by-email panel */
+    .panel{border:2px solid var(--line-strong);background:var(--card);padding:16px;margin-bottom:18px;}
+    .panel h2{margin:0 0 4px;font-size:15px;font-weight:800;}
+    .panel p{margin:0 0 12px;font-size:13px;color:var(--muted);}
+    .panel-row{display:flex;gap:8px;}
+    .panel-row .field{flex:1;min-width:0;margin:0;height:44px;}
+    .panel-row .btn{height:44px;padding:0 20px;}
 
-    .count-pill{ font-size:12.5px; color:var(--muted); white-space:nowrap; padding:0 2px; }
-
-    .list{
-      margin-top:14px; display:flex; flex-direction:column; border:1px solid var(--border);
-      border-radius:12px; overflow:hidden; background:var(--card);
+    /* toolbar */
+    .toolbar{display:flex;gap:8px;margin-bottom:10px;}
+    .toolbar .field{flex:1;min-width:0;margin:0;}
+    .select{
+      height:50px;padding:0 12px;min-width:150px;
+      border:2px solid var(--line-strong);background:var(--card);color:var(--text);
+      font:600 13.5px Inter, system-ui, sans-serif;cursor:pointer;
     }
-    .row{
-      display:flex; align-items:center; gap:12px; padding:12px 14px; border-bottom:1px solid var(--border); min-width:0;
-    }
-    .row:last-child{ border-bottom:none; }
-    .row:hover{ background:var(--hover); }
+    .select:focus-visible{border-color:var(--accent);}
 
-    .pfp{
-      width:38px; height:38px; border-radius:8px; background-size:cover; background-position:center; background-repeat:no-repeat;
-      border:1px solid var(--border); flex-shrink:0;
+    /* selection bar */
+    .selbar{
+      display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+      padding:10px 14px;margin-bottom:12px;
+      border:2px solid var(--line);background:var(--card);
     }
-    .row-info{ flex:1; min-width:0; }
-    .row-name{ font-weight:600; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .row-sub{ font-size:12.5px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .row-actions{ display:flex; gap:6px; flex-shrink:0; }
+    .selbar .grow{flex:1;}
+    .selbar .meta{font-size:13px;color:var(--muted);font-weight:600;}
+    .checkrow{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:700;font-size:13.5px;background:transparent;border:0;padding:0;}
 
-    .empty-state{
-      padding:36px 20px; text-align:center; color:var(--muted); font-size:13.5px;
+    .cb{width:24px;height:24px;flex:none;border:2px solid var(--line-strong);display:grid;place-items:center;background:var(--card);color:#fff;cursor:pointer;padding:0;}
+    .cb .ico{width:16px;height:16px;stroke-width:3;opacity:0;}
+    .cb.on{background:var(--accent);border-color:var(--accent);}
+    .cb.on .ico{opacity:1;}
+    .cb.mixed{background:var(--accent-soft);border-color:var(--accent);}
+    .cb.mixed::after{content:"";width:10px;height:3px;background:var(--accent-text);}
+
+    /* list */
+    .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:12px;}
+    .card{
+      display:flex;align-items:center;gap:14px;padding:14px;
+      border:2px solid var(--line);background:var(--card);min-width:0;
     }
-    .empty-state strong{ display:block; color:var(--text); font-size:14.5px; margin-bottom:4px; }
+    .card:hover{border-color:var(--line-strong);background:var(--card-2);}
+    .card.picked{border-color:var(--accent);background:var(--accent-soft);}
+    .card-info{flex:1;min-width:0;}
+    .card-name{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .card-sub{margin-top:2px;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .card-actions{display:flex;gap:6px;flex:none;}
+    .card-actions .btn{padding:8px 12px;}
 
-    .footer-row{ display:flex; justify-content:space-between; align-items:center; margin-top:16px; }
+    .av{position:relative;width:60px;height:60px;flex:none;}
+    .av-in{position:absolute;inset:0;overflow:hidden;border:2px solid var(--line);background:var(--accent-soft);opacity:.55;}
+    .av-in img{width:100%;height:100%;object-fit:cover;display:block;}
+    .av .ban{position:absolute;inset:0;color:var(--danger);pointer-events:none;}
+    .ban svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:3;}
+
+    /* skeleton + empty */
+    .skel .av-in{opacity:1;background:var(--card-2);}
+    .skel .bar{height:12px;background:var(--card-2);margin:6px 0;}
+    .skel .bar.w1{width:55%;} .skel .bar.w2{width:80%;}
+    .skel .btnbox{width:84px;height:34px;background:var(--card-2);}
+    .empty{
+      grid-column:1/-1;
+      border:2px solid var(--line);background:var(--card);
+      padding:56px 20px;text-align:center;
+      display:flex;flex-direction:column;align-items:center;gap:10px;
+    }
+    .empty .bigicon{
+      width:84px;height:84px;display:grid;place-items:center;margin-bottom:6px;
+      border:2px solid var(--accent);background:var(--accent-soft);color:var(--accent-text);
+    }
+    .empty .bigicon .ico{width:44px;height:44px;stroke-width:1.75;}
+    .empty strong{font-size:18px;font-weight:800;}
+    .empty span{font-size:14px;color:var(--muted);max-width:44ch;line-height:1.5;}
+
+    /* dialog */
+    .dlg{position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px;}
+    .dlg.on{display:flex;}
+    .dlg-box{width:100%;max-width:420px;background:var(--card);border:2px solid var(--line-strong);padding:22px;}
+    .dlg-box p{margin:0 0 20px;font-size:15px;font-weight:600;line-height:1.5;overflow-wrap:anywhere;}
+    .dlg-actions{display:flex;justify-content:flex-end;gap:8px;}
 
     #toast{
-      position:fixed; top:18px; left:50%; transform:translateX(-50%);
-      padding:10px 14px; border-radius:10px; font-weight:700; font-size:13.5px;
-      display:none; z-index:99999; color:#fff;
+      position:fixed;top:18px;left:50%;transform:translateX(-50%);
+      padding:10px 16px;font-weight:700;font-size:13.5px;
+      display:none;z-index:99999;color:#fff;border:2px solid #fff;max-width:90vw;
     }
-    #toast.purple{ background:var(--accent-strong); }
-    #toast.yellow{ background:#e6b800; color:#222; }
-    #toast.red{ background:#c00; }
+    #toast.purple{background:var(--accent-strong);}
+    #toast.yellow{background:#e6b800;color:#222;border-color:#222;}
+    #toast.red{background:#c00;}
 
-    @media (max-width:480px){
-      main.page{ padding:22px 14px 48px; }
-      .block-row{ flex-direction:column; }
-      .block-row .btn{ width:100%; }
+    @media (max-width:640px){
+      main.page{padding:20px 14px 56px;}
+      .page-head{flex-direction:column;}
+      .stats{width:100%;} .stat{flex:1;}
+      .card{flex-wrap:wrap;}
+      .card-actions{width:100%;}
+      .card-actions .btn{flex:1;}
+      .panel-row{flex-direction:column;} .panel-row .btn{width:100%;}
+      .toolbar{flex-direction:column;} .select{height:46px;width:100%;}
+      .toolbar .field,.panel-row .field{flex:none;width:100%;}
+      .toolbar .field{height:46px;} .panel-row .field,.panel-row .btn{height:46px;}
     }
   </style>
 </head>
@@ -144,24 +217,54 @@
 
   <main class="page" aria-label="Manage blocked users">
     <div class="page-head">
-      <h1 id="t-title">Blocked users</h1>
-      <p id="t-subtitle">Manage the users you have blocked from your account.</p>
-    </div>
-
-    <div class="toolbar">
-      <div class="search-wrap">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="searchInput" type="text" placeholder="Search blocked users" aria-label="Search blocked users">
+      <div>
+        <h1 id="t-title">Blocked users</h1>
+        <p id="t-subtitle">Manage the users you have blocked from your account.</p>
+      </div>
+      <div class="stats" aria-live="polite">
+        <div class="stat hot"><b id="statTotal">–</b><span id="t-statBlocked">Blocked</span></div>
       </div>
     </div>
 
-    <div id="listContainer" class="list" aria-live="polite">
-      <div class="empty-state" id="loadingState">Loading…</div>
+    <section class="panel" aria-labelledby="t-blockTitle">
+      <h2 id="t-blockTitle">Block a user</h2>
+      <p id="t-blockHint">Enter the email address of the account you want to block.</p>
+      <div class="panel-row">
+        <label class="field">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14"/><path d="M3 7l9 6 9-6"/></svg>
+          <input id="blockInput" type="email" placeholder="name@example.com" autocomplete="off" spellcheck="false">
+        </label>
+        <button type="button" class="btn primary" id="blockBtn">Block</button>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <label class="field">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="searchInput" type="text" placeholder="Search blocked users" aria-label="Search blocked users" autocomplete="off">
+      </label>
+      <select id="sortSelect" class="select" aria-label="Sort"></select>
     </div>
 
-    <div class="footer-row"></div>
+    <div class="selbar" id="selbar" style="display:none;">
+      <button type="button" class="checkrow" id="selAll" role="checkbox" aria-checked="false"><span class="cb" id="selAllBox"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span id="t-selectAll">Select all</span></button>
+      <span class="grow"></span>
+      <span class="meta" id="selMeta"></span>
+      <button type="button" class="btn" id="bulkBtn" disabled>Unblock selected</button>
+    </div>
+
+    <div id="listContainer" class="list" aria-live="polite"></div>
   </main>
 
+  <div id="dlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgMsg">
+    <div class="dlg-box">
+      <p id="dlgMsg"></p>
+      <div class="dlg-actions">
+        <button type="button" class="btn" id="dlgCancel"></button>
+        <button type="button" class="btn primary" id="dlgOk"></button>
+      </div>
+    </div>
+  </div>
   <div id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -177,19 +280,40 @@
     const auth = firebase.auth();
     const db = firebase.firestore();
 
+    const DEFAULT_PFP = '/org-owner.jpg';
     const SUPPORTED_LANGS = ['en', 'es', 'ru', 'de', 'ja'];
     const I18N = {
       en: {
         title: 'Blocked users',
-        subtitle: 'Manage the users you have blocked from your account.',
+        subtitle: 'Add, review and unblock the people you’ve blocked.',
+        blockTitle: 'Block a user',
+        blockHint: 'Enter the email address of the account you want to block.',
+        blockBtn: 'Block',
+        invalidEmail: 'Enter a valid email address',
+        cannotBlockSelf: 'You can’t block yourself',
+        alreadyBlocked: 'Already blocked',
+        notFound: 'No account found with that email',
+        blockedToast: 'Blocked {email}',
+        failedBlock: 'Failed to block',
+        sortRecent: 'Recently blocked',
+        sortAz: 'Name A–Z',
+        sortZa: 'Name Z–A',
+        selectAll: 'Select all',
+        selectedN: '{n} selected',
+        unblockSelected: 'Unblock selected',
+        confirmUnblockN: 'Unblock {n} users?',
+        unblockedN: 'Unblocked {n} users',
+        shownOf: 'Showing {shown} of {total}',
         searchPlaceholder: 'Search blocked users',
         loading: 'Loading…',
+        statBlocked: 'Blocked',
         noBlockedUsersTitle: 'No blocked users',
         noBlockedUsersBody: 'Anyone you block will show up here.',
         noMatchesTitle: 'No matches',
         noMatchesBody: 'Try a different name or email.',
         view: 'View',
         unblock: 'Unblock',
+        cancel: 'Cancel',
         confirmUnblock: 'Unblock {email}?',
         userDataNotFound: 'User data not found',
         failedLoad: 'Failed to load blocked users',
@@ -201,15 +325,35 @@
       },
       es: {
         title: 'Usuarios bloqueados',
-        subtitle: 'Administra los usuarios que has bloqueado desde tu cuenta.',
+        subtitle: 'Añade, revisa y desbloquea a las personas que has bloqueado.',
+        blockTitle: 'Bloquear a un usuario',
+        blockHint: 'Escribe el correo de la cuenta que quieres bloquear.',
+        blockBtn: 'Bloquear',
+        invalidEmail: 'Introduce un correo válido',
+        cannotBlockSelf: 'No puedes bloquearte a ti mismo',
+        alreadyBlocked: 'Ya está bloqueado',
+        notFound: 'No se encontró ninguna cuenta con ese correo',
+        blockedToast: 'Bloqueado {email}',
+        failedBlock: 'No se pudo bloquear',
+        sortRecent: 'Más recientes',
+        sortAz: 'Nombre A–Z',
+        sortZa: 'Nombre Z–A',
+        selectAll: 'Seleccionar todo',
+        selectedN: '{n} seleccionados',
+        unblockSelected: 'Desbloquear seleccionados',
+        confirmUnblockN: '¿Desbloquear a {n} usuarios?',
+        unblockedN: 'Desbloqueados {n} usuarios',
+        shownOf: 'Mostrando {shown} de {total}',
         searchPlaceholder: 'Buscar usuarios bloqueados',
         loading: 'Cargando…',
+        statBlocked: 'Bloqueados',
         noBlockedUsersTitle: 'No hay usuarios bloqueados',
         noBlockedUsersBody: 'Cualquier persona que bloquees aparecerá aquí.',
         noMatchesTitle: 'Sin resultados',
         noMatchesBody: 'Prueba con otro nombre o correo.',
         view: 'Ver',
         unblock: 'Desbloquear',
+        cancel: 'Cancelar',
         confirmUnblock: '¿Desbloquear a {email}?',
         userDataNotFound: 'No se encontraron los datos del usuario',
         failedLoad: 'No se pudieron cargar los usuarios bloqueados',
@@ -221,15 +365,35 @@
       },
       ru: {
         title: 'Заблокированные пользователи',
-        subtitle: 'Управляйте пользователями, которых вы заблокировали в аккаунте.',
+        subtitle: 'Добавляйте, просматривайте и разблокируйте людей, которых вы заблокировали.',
+        blockTitle: 'Заблокировать пользователя',
+        blockHint: 'Введите email аккаунта, который хотите заблокировать.',
+        blockBtn: 'Заблокировать',
+        invalidEmail: 'Введите корректный email',
+        cannotBlockSelf: 'Нельзя заблокировать себя',
+        alreadyBlocked: 'Уже заблокирован',
+        notFound: 'Аккаунт с таким email не найден',
+        blockedToast: 'Заблокирован {email}',
+        failedBlock: 'Не удалось заблокировать',
+        sortRecent: 'Недавние',
+        sortAz: 'Имя А–Я',
+        sortZa: 'Имя Я–А',
+        selectAll: 'Выбрать все',
+        selectedN: 'Выбрано: {n}',
+        unblockSelected: 'Разблокировать выбранных',
+        confirmUnblockN: 'Разблокировать пользователей: {n}?',
+        unblockedN: 'Разблокировано пользователей: {n}',
+        shownOf: 'Показано {shown} из {total}',
         searchPlaceholder: 'Поиск среди заблокированных',
         loading: 'Загрузка…',
+        statBlocked: 'Заблокировано',
         noBlockedUsersTitle: 'Заблокированных пользователей нет',
         noBlockedUsersBody: 'Все, кого вы заблокируете, будут показаны здесь.',
         noMatchesTitle: 'Совпадений нет',
         noMatchesBody: 'Попробуйте другое имя или email.',
         view: 'Открыть',
         unblock: 'Разблокировать',
+        cancel: 'Отмена',
         confirmUnblock: 'Разблокировать {email}?',
         userDataNotFound: 'Данные пользователя не найдены',
         failedLoad: 'Не удалось загрузить заблокированных пользователей',
@@ -241,15 +405,35 @@
       },
       de: {
         title: 'Blockierte Nutzer',
-        subtitle: 'Verwalte die Nutzer, die du in deinem Konto blockiert hast.',
+        subtitle: 'Blockierte Personen hinzufügen, ansehen und entsperren.',
+        blockTitle: 'Nutzer blockieren',
+        blockHint: 'Gib die E-Mail-Adresse des Kontos ein, das du blockieren möchtest.',
+        blockBtn: 'Blockieren',
+        invalidEmail: 'Gib eine gültige E-Mail ein',
+        cannotBlockSelf: 'Du kannst dich nicht selbst blockieren',
+        alreadyBlocked: 'Bereits blockiert',
+        notFound: 'Kein Konto mit dieser E-Mail gefunden',
+        blockedToast: '{email} blockiert',
+        failedBlock: 'Blockieren fehlgeschlagen',
+        sortRecent: 'Zuletzt blockiert',
+        sortAz: 'Name A–Z',
+        sortZa: 'Name Z–A',
+        selectAll: 'Alle auswählen',
+        selectedN: '{n} ausgewählt',
+        unblockSelected: 'Ausgewählte entsperren',
+        confirmUnblockN: '{n} Nutzer entsperren?',
+        unblockedN: '{n} Nutzer entsperrt',
+        shownOf: '{shown} von {total} angezeigt',
         searchPlaceholder: 'Blockierte Nutzer suchen',
         loading: 'Wird geladen…',
+        statBlocked: 'Blockiert',
         noBlockedUsersTitle: 'Keine blockierten Nutzer',
         noBlockedUsersBody: 'Alle von dir blockierten Personen werden hier angezeigt.',
         noMatchesTitle: 'Keine Treffer',
         noMatchesBody: 'Versuche es mit einem anderen Namen oder einer anderen E-Mail.',
         view: 'Ansehen',
         unblock: 'Entsperren',
+        cancel: 'Abbrechen',
         confirmUnblock: '{email} entsperren?',
         userDataNotFound: 'Nutzerdaten nicht gefunden',
         failedLoad: 'Blockierte Nutzer konnten nicht geladen werden',
@@ -261,15 +445,35 @@
       },
       ja: {
         title: 'ブロックしたユーザー',
-        subtitle: 'アカウントでブロックしたユーザーを管理します。',
+        subtitle: 'ブロックした相手の追加・確認・解除ができます。',
+        blockTitle: 'ユーザーをブロック',
+        blockHint: 'ブロックしたいアカウントのメールアドレスを入力してください。',
+        blockBtn: 'ブロック',
+        invalidEmail: '有効なメールアドレスを入力してください',
+        cannotBlockSelf: '自分自身はブロックできません',
+        alreadyBlocked: 'すでにブロック済みです',
+        notFound: 'このメールのアカウントが見つかりません',
+        blockedToast: '{email} をブロックしました',
+        failedBlock: 'ブロックに失敗しました',
+        sortRecent: 'ブロックが新しい順',
+        sortAz: '名前 A–Z',
+        sortZa: '名前 Z–A',
+        selectAll: 'すべて選択',
+        selectedN: '{n}件選択中',
+        unblockSelected: '選択したユーザーのブロックを解除',
+        confirmUnblockN: '{n}人のブロックを解除しますか？',
+        unblockedN: '{n}人のブロックを解除しました',
+        shownOf: '{total}件中{shown}件を表示',
         searchPlaceholder: 'ブロックしたユーザーを検索',
         loading: '読み込み中…',
+        statBlocked: 'ブロック中',
         noBlockedUsersTitle: 'ブロックしたユーザーはいません',
         noBlockedUsersBody: 'ブロックした相手はここに表示されます。',
         noMatchesTitle: '一致する結果がありません',
         noMatchesBody: '別の名前またはメールアドレスで試してください。',
         view: '表示',
         unblock: 'ブロック解除',
+        cancel: 'キャンセル',
         confirmUnblock: '{email} のブロックを解除しますか？',
         userDataNotFound: 'ユーザーデータが見つかりません',
         failedLoad: 'ブロックしたユーザーの読み込みに失敗しました',
@@ -289,6 +493,22 @@
     const listContainer = document.getElementById('listContainer');
     const searchInput = document.getElementById('searchInput');
     const toastEl = document.getElementById('toast');
+    const statTotal = document.getElementById('statTotal');
+    const blockInput = document.getElementById('blockInput');
+    const blockBtn = document.getElementById('blockBtn');
+    const sortSelect = document.getElementById('sortSelect');
+    const selbar = document.getElementById('selbar');
+    const selAll = document.getElementById('selAll');
+    const selAllBox = document.getElementById('selAllBox');
+    const selMeta = document.getElementById('selMeta');
+    const bulkBtn = document.getElementById('bulkBtn');
+    const EMAIL_RE = /^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+    const selected = new Set();
+    let sortMode = 'recent';
+    let busy = false;
+
+    const BLOCK_ICON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>';
+    const BAN_SVG = '<span class="ban" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18"/><path d="M9.3 9.3l25.4 25.4"/></svg></span>';
 
     function normalizeLang(v) {
       const s = String(v || '').trim().toLowerCase();
@@ -314,21 +534,60 @@
       document.title = t('title');
       document.getElementById('t-title').textContent = t('title');
       document.getElementById('t-subtitle').textContent = t('subtitle');
+      document.getElementById('t-statBlocked').textContent = t('statBlocked');
+      document.getElementById('t-blockTitle').textContent = t('blockTitle');
+      document.getElementById('t-blockHint').textContent = t('blockHint');
+      document.getElementById('t-selectAll').textContent = t('selectAll');
+      blockBtn.textContent = t('blockBtn');
+      bulkBtn.textContent = t('unblockSelected');
+      sortSelect.innerHTML = [['recent', 'sortRecent'], ['az', 'sortAz'], ['za', 'sortZa']]
+        .map(([v, k]) => `<option value="${v}"${v === sortMode ? ' selected' : ''}>${escapeHtml(t(k))}</option>`).join('');
       searchInput.placeholder = t('searchPlaceholder');
       searchInput.setAttribute('aria-label', t('searchPlaceholder'));
-      const loadingState = document.getElementById('loadingState');
-      if (loadingState && loadingState.textContent.trim() === 'Loading…') loadingState.textContent = t('loading');
+      document.getElementById('dlgCancel').textContent = t('cancel');
     }
 
+    let toastTimer = null;
     function showToast(message, color = 'purple', duration = 3000) {
       if (!toastEl) return;
       toastEl.textContent = message;
       toastEl.className = color;
       toastEl.style.display = 'block';
-      setTimeout(() => {
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
         toastEl.style.display = 'none';
         toastEl.className = '';
       }, duration);
+    }
+
+    /* Custom confirm dialog (no native confirm()) */
+    function confirmDialog(message, okLabel) {
+      return new Promise(resolve => {
+        const dlg = document.getElementById('dlg');
+        const ok = document.getElementById('dlgOk');
+        const cancel = document.getElementById('dlgCancel');
+        document.getElementById('dlgMsg').textContent = message;
+        ok.textContent = okLabel;
+        cancel.textContent = t('cancel');
+        const done = value => {
+          dlg.classList.remove('on');
+          ok.removeEventListener('click', onOk);
+          cancel.removeEventListener('click', onCancel);
+          dlg.removeEventListener('click', onBackdrop);
+          document.removeEventListener('keydown', onKey);
+          resolve(value);
+        };
+        const onOk = () => done(true);
+        const onCancel = () => done(false);
+        const onBackdrop = e => { if (e.target === dlg) done(false); };
+        const onKey = e => { if (e.key === 'Escape') done(false); };
+        ok.addEventListener('click', onOk);
+        cancel.addEventListener('click', onCancel);
+        dlg.addEventListener('click', onBackdrop);
+        document.addEventListener('keydown', onKey);
+        dlg.classList.add('on');
+        cancel.focus();
+      });
     }
 
     async function fetchUserData(email) {
@@ -352,66 +611,140 @@
       }[c]));
     }
 
-    function renderList(filter = '') {
+    function setStats(total) {
+      statTotal.textContent = total == null ? '–' : String(total);
+    }
+
+    function skeletonHTML(n = 4) {
+      let html = '';
+      for (let i = 0; i < n; i++) {
+        html += '<div class="card skel" aria-hidden="true"><span class="av"><span class="av-in"></span></span>' +
+          '<div class="card-info"><div class="bar w1"></div><div class="bar w2"></div></div><div class="btnbox"></div></div>';
+      }
+      return html;
+    }
+
+    function emptyHTML(title, body) {
+      return '<div class="empty"><div class="bigicon">' + BLOCK_ICON + '</div><strong>' + escapeHtml(title) + '</strong><span>' + escapeHtml(body) + '</span></div>';
+    }
+
+    function makeAvatar(url) {
+      const av = document.createElement('span');
+      av.className = 'av';
+      const inner = document.createElement('span');
+      inner.className = 'av-in';
+      const img = document.createElement('img');
+      img.alt = '';
+      img.src = url || DEFAULT_PFP;
+      img.addEventListener('error', () => {
+        if (img.dataset.fb) { img.remove(); return; }
+        img.dataset.fb = '1';
+        img.src = DEFAULT_PFP;
+      });
+      inner.appendChild(img);
+      av.appendChild(inner);
+      av.insertAdjacentHTML('beforeend', BAN_SVG);
+      return av;
+    }
+
+    function sortedVisible(filter) {
       const normalized = (filter || '').toLowerCase().trim();
-      const visible = blockedDetails.filter(b => {
+      const list = blockedDetails.filter(b => {
         if (!b) return false;
         return !normalized ||
           (b.displayName && b.displayName.toLowerCase().includes(normalized)) ||
           b.email.toLowerCase().includes(normalized) ||
           (b.tagline && b.tagline.toLowerCase().includes(normalized));
       });
+      const byName = (x, y) => (x.displayName || x.email).toLowerCase().localeCompare((y.displayName || y.email).toLowerCase());
+      if (sortMode === 'az') list.sort(byName);
+      else if (sortMode === 'za') list.sort((x, y) => byName(y, x));
+      else list.sort((x, y) => y.idx - x.idx);
+      return list;
+    }
+
+    function updateSelectionBar(visible) {
+      const total = blockedList.length;
+      selbar.style.display = total ? 'flex' : 'none';
+      const visSel = visible.filter(v => selected.has(v.email)).length;
+      const all = visible.length > 0 && visSel === visible.length;
+      selAllBox.className = 'cb' + (all ? ' on' : (visSel > 0 ? ' mixed' : ''));
+      selAll.setAttribute('aria-checked', all ? 'true' : (visSel > 0 ? 'mixed' : 'false'));
+      const parts = [];
+      if (visible.length !== total) parts.push(t('shownOf', { shown: visible.length, total }));
+      if (selected.size) parts.push(t('selectedN', { n: selected.size }));
+      selMeta.textContent = parts.join(' · ');
+      bulkBtn.disabled = selected.size === 0 || busy;
+    }
+
+    function renderList(filter = '') {
+      const visible = sortedVisible(filter);
+      setStats(blockedList.length);
+      updateSelectionBar(visible);
 
       if (visible.length === 0) {
         listContainer.innerHTML = blockedList.length === 0
-          ? `<div class="empty-state"><strong>${escapeHtml(t('noBlockedUsersTitle'))}</strong>${escapeHtml(t('noBlockedUsersBody'))}</div>`
-          : `<div class="empty-state"><strong>${escapeHtml(t('noMatchesTitle'))}</strong>${escapeHtml(t('noMatchesBody'))}</div>`;
+          ? emptyHTML(t('noBlockedUsersTitle'), t('noBlockedUsersBody'))
+          : emptyHTML(t('noMatchesTitle'), t('noMatchesBody'));
         return;
       }
 
       listContainer.innerHTML = '';
       visible.forEach(item => {
-        const row = document.createElement('div');
-        row.className = 'row';
+        const picked = selected.has(item.email);
+        const card = document.createElement('div');
+        card.className = 'card' + (picked ? ' picked' : '');
 
-        const pfp = document.createElement('div');
-        pfp.className = 'pfp';
-        pfp.style.backgroundImage = `url('${item.profile_picture || '/org-owner.jpg'}')`;
+        const cb = document.createElement('button');
+        cb.type = 'button';
+        cb.className = 'cb' + (picked ? ' on' : '');
+        cb.setAttribute('role', 'checkbox');
+        cb.setAttribute('aria-checked', picked ? 'true' : 'false');
+        cb.setAttribute('aria-label', item.displayName || item.email);
+        cb.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+        cb.onclick = () => {
+          if (selected.has(item.email)) selected.delete(item.email); else selected.add(item.email);
+          renderList(searchInput.value);
+        };
 
+        const hasName = item.displayName && item.displayName !== item.email;
         const info = document.createElement('div');
-        info.className = 'row-info';
-        info.innerHTML = `
-          <div class="row-name">${escapeHtml(item.displayName || item.email)}</div>
-          <div class="row-sub">${escapeHtml(item.tagline || item.email)}</div>
-        `;
+        info.className = 'card-info';
+        info.innerHTML =
+          `<div class="card-name">${escapeHtml(item.displayName || item.email)}</div>` +
+          (hasName ? `<div class="card-sub">${escapeHtml(item.email)}</div>` : '') +
+          (item.tagline ? `<div class="card-sub">${escapeHtml(item.tagline)}</div>` : '');
 
         const actions = document.createElement('div');
-        actions.className = 'row-actions';
+        actions.className = 'card-actions';
 
         const viewBtn = document.createElement('button');
-        viewBtn.className = 'btn small';
+        viewBtn.className = 'btn';
         viewBtn.textContent = t('view');
         viewBtn.onclick = () => { window.location.href = `/viewprofile?profile=${encodeURIComponent(item.email)}`; };
 
         const unblockBtn = document.createElement('button');
-        unblockBtn.className = 'btn small';
+        unblockBtn.className = 'btn';
         unblockBtn.textContent = t('unblock');
         unblockBtn.onclick = async () => {
-          if (!confirm(t('confirmUnblock', { email: item.email }))) return;
-          await unblockEmail(item.email);
+          const ok = await confirmDialog(t('confirmUnblock', { email: item.email }), t('unblock'));
+          if (!ok) return;
+          await unblockEmails([item.email], t('unblocked', { email: item.email }));
         };
 
         actions.appendChild(viewBtn);
         actions.appendChild(unblockBtn);
-        row.appendChild(pfp);
-        row.appendChild(info);
-        row.appendChild(actions);
-        listContainer.appendChild(row);
+        card.appendChild(cb);
+        card.appendChild(makeAvatar(item.profile_picture));
+        card.appendChild(info);
+        card.appendChild(actions);
+        listContainer.appendChild(card);
       });
     }
 
     async function loadBlockedUsers(email) {
-      listContainer.innerHTML = `<div class="empty-state">${escapeHtml(t('loading'))}</div>`;
+      setStats(null);
+      listContainer.innerHTML = skeletonHTML();
       try {
         const userSnap = await db.collection('user_data').doc(email).get();
         if (!userSnap.exists) {
@@ -424,38 +757,93 @@
         const data = userSnap.data();
         blockedList = Array.isArray(data.blockedUsers) ? data.blockedUsers.slice() : [];
         const emails = blockedList.slice(0, 200);
-        const detailPromises = emails.map(async e => {
+        const detailPromises = emails.map(async (e, idx) => {
           const ud = await fetchUserData(e).catch(() => null);
           return {
             email: e,
+            idx,
             displayName: ud && ud['display name'] ? ud['display name'] : e,
-            profile_picture: ud && ud.profile_picture ? ud.profile_picture : '/org-owner.jpg',
+            profile_picture: ud && ud.profile_picture ? ud.profile_picture : DEFAULT_PFP,
             tagline: ud && ud.tagline ? ud.tagline : ''
           };
         });
         blockedDetails = await Promise.all(detailPromises);
+        Array.from(selected).forEach(e => { if (!blockedList.includes(e)) selected.delete(e); });
         renderList(searchInput.value);
       } catch (err) {
         console.error('loadBlockedUsers', err);
+        listContainer.innerHTML = '';
         showToast(t('failedLoad'), 'red', 3000);
       }
     }
 
-    async function unblockEmail(email) {
+    async function unblockEmails(emails, successMsg) {
       if (!currentUserEmail) return showToast(t('notSignedIn'), 'yellow');
+      if (busy) return;
+      busy = true; renderList(searchInput.value);
       try {
         await db.collection('user_data').doc(currentUserEmail).update({
-          blockedUsers: firebase.firestore.FieldValue.arrayRemove(email)
+          blockedUsers: firebase.firestore.FieldValue.arrayRemove(...emails)
         });
-        showToast(t('unblocked', { email }), 'purple', 2000);
+        emails.forEach(e => selected.delete(e));
+        showToast(successMsg, 'purple', 2000);
+        busy = false;
         await loadBlockedUsers(currentUserEmail);
       } catch (e) {
-        console.error('unblockEmail', e);
+        console.error('unblockEmails', e);
         showToast(t('failedUnblock'), 'red', 3000);
+      } finally {
+        busy = false; renderList(searchInput.value);
+      }
+    }
+
+    async function blockEmail(raw) {
+      const email = String(raw || '').trim();
+      if (!currentUserEmail) return showToast(t('notSignedIn'), 'yellow');
+      if (!EMAIL_RE.test(email)) return showToast(t('invalidEmail'), 'yellow');
+      if (email.toLowerCase() === currentUserEmail.toLowerCase()) return showToast(t('cannotBlockSelf'), 'yellow');
+      if (blockedList.some(e => e.toLowerCase() === email.toLowerCase())) return showToast(t('alreadyBlocked'), 'yellow');
+      if (busy) return;
+      busy = true; blockBtn.disabled = true;
+      try {
+        let docId = null;
+        for (const candidate of Array.from(new Set([email, email.toLowerCase()]))) {
+          const snap = await db.collection('user_data').doc(candidate).get();
+          if (snap.exists) { docId = candidate; break; }
+        }
+        if (!docId) { showToast(t('notFound'), 'yellow'); return; }
+        await db.collection('user_data').doc(currentUserEmail).update({
+          blockedUsers: firebase.firestore.FieldValue.arrayUnion(docId)
+        });
+        blockInput.value = '';
+        showToast(t('blockedToast', { email: docId }), 'purple', 2000);
+        busy = false;
+        await loadBlockedUsers(currentUserEmail);
+      } catch (e) {
+        console.error('blockEmail', e);
+        showToast(t('failedBlock'), 'red', 3000);
+      } finally {
+        busy = false; blockBtn.disabled = false; renderList(searchInput.value);
       }
     }
 
     searchInput.addEventListener('input', () => renderList(searchInput.value));
+    sortSelect.addEventListener('change', () => { sortMode = sortSelect.value; renderList(searchInput.value); });
+    blockBtn.addEventListener('click', () => blockEmail(blockInput.value));
+    blockInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); blockEmail(blockInput.value); } });
+    selAll.addEventListener('click', () => {
+      const visible = sortedVisible(searchInput.value);
+      const all = visible.length > 0 && visible.every(v => selected.has(v.email));
+      visible.forEach(v => { if (all) selected.delete(v.email); else selected.add(v.email); });
+      renderList(searchInput.value);
+    });
+    bulkBtn.addEventListener('click', async () => {
+      const emails = Array.from(selected);
+      if (!emails.length) return;
+      const ok = await confirmDialog(t('confirmUnblockN', { n: emails.length }), t('unblock'));
+      if (!ok) return;
+      await unblockEmails(emails, t('unblockedN', { n: emails.length }));
+    });
 
     async function resolveLanguage(user) {
       let lang = '';
@@ -469,6 +857,9 @@
       applyTranslations();
     }
 
+    applyTranslations();
+    listContainer.innerHTML = skeletonHTML();
+
     auth.onAuthStateChanged(async user => {
       await resolveLanguage(user);
 
@@ -477,7 +868,9 @@
         currentUserEmail = null;
         blockedList = [];
         blockedDetails = [];
-        listContainer.innerHTML = `<div class="empty-state">${escapeHtml(t('loginToSee'))}</div>`;
+        setStats(0);
+        selected.clear();
+        listContainer.innerHTML = emptyHTML(t('loginToManage'), t('loginToSee'));
         return;
       }
 
