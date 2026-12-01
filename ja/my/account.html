@@ -1852,7 +1852,7 @@
       try { await auth.signOut(); toast.show(t('logged_out'), 'green'); setTimeout(() => window.location.href = '/login', 500); }
       catch (e) { toast.show(t('logout_failed'), 'red'); }
     }
-    const DEACTIVATE_ENDPOINT = 'http://localhost:8888/auth/deactivate';
+    const DEACTIVATE_ENDPOINT = 'https://darkpurpleofswebsite.netlify.app/auth/deactivate';
     async function deactivateAccount() {
       const btn = $('#btnDeactConfirm');
       btn.disabled = true;

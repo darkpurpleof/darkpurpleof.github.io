@@ -245,9 +245,7 @@ document.getElementById('reactivate-btn').textContent = t('reactivate');
 // A deactivated (disabled) account can't hold a Firebase session, so /login hands this page a
 // short-lived ticket in sessionStorage instead. The backend swaps it for a custom token once
 // the account is re-enabled, and the page signs in with that token.
-const REACTIVATE_URL = ['localhost', '127.0.0.1'].includes(location.hostname) || location.hostname.endsWith('.local')
-  ? 'http://localhost:8888/auth/reactivate'
-  : 'https://darkpurpleofswebsite.netlify.app/auth/reactivate';
+const REACTIVATE_URL = "https://darkpurpleofswebsite.netlify.app/auth/reactivate";
 
 const $ = id => document.getElementById(id);
 const auth = firebase.auth();
