@@ -354,10 +354,12 @@ btn.addEventListener('click', async () => {
     showToast(t('reactivated'), 'purple');
 
     // Inside the Android app: hand the token over so the app signs in as well (it then reopens the launcher)
-    const appBridge = window.DarkPurpleOFReactivate;
-    if (appBridge && typeof appBridge.signIn === 'function') {
-      appBridge.signIn(data.customToken);
-      return;
+    // (no typeof check: it isn't reliable for Android's injected Java objects)
+    if (window.DarkPurpleOFReactivate) {
+      try {
+        window.DarkPurpleOFReactivate.signIn(data.customToken);
+        return;
+      } catch (e) { console.error('app handover failed', e); }
     }
 
     setTimeout(() => { window.location.href = HOME_PATH; }, 600);
