@@ -270,6 +270,20 @@ const ERROR_KEYS = {
   'auth/internal-error': 'errInternal'
 };
 
+// The Android app opens /reactivate?ticket=... : keep the ticket where /login would have put it
+// (sessionStorage) and take it out of the address bar so it isn't left in the history.
+(() => {
+  try {
+    const params = new URLSearchParams(location.search);
+    const fromUrl = params.get('ticket');
+    if (!fromUrl) return;
+    sessionStorage.setItem('reactivate_ticket', fromUrl);
+    params.delete('ticket');
+    const qs = params.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+  } catch (e) { console.error(e); }
+})();
+
 let ticket = sessionStorage.getItem('reactivate_ticket');
 let handled = false;
 
@@ -338,6 +352,14 @@ btn.addEventListener('click', async () => {
     await auth.signInWithCustomToken(data.customToken);
 
     showToast(t('reactivated'), 'purple');
+
+    // Inside the Android app: hand the token over so the app signs in as well (it then reopens the launcher)
+    const appBridge = window.DarkPurpleOFReactivate;
+    if (appBridge && typeof appBridge.signIn === 'function') {
+      appBridge.signIn(data.customToken);
+      return;
+    }
+
     setTimeout(() => { window.location.href = HOME_PATH; }, 600);
   } catch (err) {
     console.error(err);
