@@ -117,6 +117,7 @@ function replaceInlineRich(text, options) {
   // Patterns without start anchors — we will search for earliest match anywhere in the remaining string
   const patterns = [
     {type: 'link_md', re: /\[([^\]]+)]\((https?:\/\/[^\s)]+)\)/i},
+    {type: 'bold', re: /\*\*(.+?)\*\*/s},
     {type: 'bold', re: /\*(.*?)\*/s},
     {type: 'italic', re: /_(.*?)_/s},
     {type: 'code', re: /`(.*?)`/s},
@@ -322,7 +323,7 @@ function parseMarkdownToFragment(md, options) {
       const ol = document.createElement('ol'); let j = i; while (j < lines.length) { const lm = /^\s*(\d+)\.\s+(.*)$/.exec(lines[j]); if (!lm) break; const li = document.createElement('li'); li.appendChild(replaceInlineRich(lm[2], options)); ol.appendChild(li); j++; } container.appendChild(ol); i = j; continue;
     }
 
-    if (raw.trim() === '') { container.appendChild(document.createElement('br')); i++; continue; }
+    if (raw.trim() === '') { i++; continue; }
     const p = document.createElement('p'); p.appendChild(replaceInlineRich(raw, options)); container.appendChild(p); i++;
   }
 
@@ -385,12 +386,13 @@ class RichTextElement extends HTMLElement {
     const contentSource = (typeof rawText === 'string') ? rawText : (this.textContent ?? '');
 
     const chatComponents = this.hasAttribute('chat-components');
-    const modeAttr = (this.getAttribute('mode') || 'rich').toLowerCase();
+    const defaultMode = /markdown/i.test(this.localName) ? 'markdown' : 'rich';
+    const modeAttr = (this.getAttribute('mode') || defaultMode).toLowerCase();
     const mode = modeAttr === 'markdown' ? 'markdown' : 'rich';
     const text = chatComponents ? this.preprocessForChatComponents(contentSource) : contentSource;
 
     // build contents
-    const wrapper = document.createElement('div'); wrapper.className = 'dp-richtext-root';
+    const wrapper = document.createElement('div'); wrapper.className = 'dp-richtext-root' + (mode === 'markdown' ? ' is-markdown' : '');
     const options = {emojiMap: this.emojiMap, primaryColor: this.primaryColor, component: this, noName: this.getString('noname')};
 
     try {
@@ -416,7 +418,11 @@ class RichTextElement extends HTMLElement {
       .dp-richtext-root * { color: inherit; }
       .dp-richtext-root a { color: var(--accent, #6b21a8); text-decoration: underline; cursor: pointer; }
       .dp-richtext-root code { background:#f3f3f3; padding:0 4px; border-radius:3px; color:#111; }
+      .dp-richtext-root.is-markdown { white-space: normal; }
+      .is-markdown > :first-child { margin-top:0; }
+      .is-markdown > :last-child { margin-bottom:0; }
       .md-heading { font-weight:700; margin:6px 0; }
+      .is-markdown .md-heading { margin:16px 0 6px; }
       .md-h1 { font-size:22px; }
       .md-h2 { font-size:18px; }
       .md-h3 { font-size:16px; }

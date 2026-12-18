@@ -111,6 +111,14 @@
     "Moderate": ["Средний", "中", "Mittel", "Medio"],
     "High": ["Высокий", "高", "Hoch", "Alto"],
 
+    /* ---- Consent screen: connected apps block ---- */
+    "Once you authorize, this app will show up in your connected apps. There you can see what it can access, when it was last used, and revoke access at any time.": [
+      "После авторизации это приложение появится в списке подключённых приложений. Там вы увидите, к чему у него есть доступ и когда оно использовалось в последний раз, и сможете отозвать доступ в любой момент.",
+      "認可すると、このアプリは連携アプリに表示されます。そこで、アクセスできる内容や最終使用日を確認し、いつでもアクセスを取り消せます。",
+      "Sobald du autorisierst, erscheint diese App in deinen verbundenen Apps. Dort siehst du, worauf sie zugreifen kann und wann sie zuletzt verwendet wurde, und kannst den Zugriff jederzeit widerrufen.",
+      "Al autorizar, esta aplicación aparecerá en tus aplicaciones conectadas. Allí podrás ver a qué puede acceder, cuándo se usó por última vez y revocar el acceso en cualquier momento."],
+    "Manage connected apps": ["Управление подключёнными приложениями", "連携アプリを管理", "Verbundene Apps verwalten", "Administrar aplicaciones conectadas"],
+
     /* ---- Connected apps page ---- */
     "Connected apps": ["Подключённые приложения", "連携アプリ", "Verbundene Apps", "Aplicaciones conectadas"],
     "Apps and services that can access your account. Revoke access at any time.": ["Приложения и сервисы, у которых есть доступ к вашему аккаунту. Вы можете отозвать доступ в любой момент.", "あなたのアカウントにアクセスできるアプリとサービス。アクセスはいつでも取り消せます。", "Apps und Dienste, die auf dein Konto zugreifen können. Du kannst den Zugriff jederzeit widerrufen.", "Aplicaciones y servicios que pueden acceder a tu cuenta. Puedes revocar el acceso en cualquier momento."],
@@ -187,10 +195,10 @@
       "<b>Dies ist eine offizielle App.</b> Vergewissere dich vor der Autorisierung, dass du sie aus einer vertrauenswürdigen Quelle heruntergeladen hast – offizielle Apps verlangen dein Passwort niemals an anderer Stelle als auf dieser Seite.",
       "<b>Esta es una aplicación oficial.</b> Asegúrate de haberla descargado de una fuente de confianza antes de autorizar: las aplicaciones oficiales nunca te pedirán la contraseña en ningún sitio que no sea esta página."],
     "#authorizeFootnote": [
-      "Продолжая, вы разрешаете приложению использовать ваши данные в соответствии с его условиями и политикой конфиденциальности. Вы можете отозвать доступ в любой момент в <a href=\"/connected-apps.html\">настройках</a>.",
-      "続行すると、このアプリが独自の利用規約とプライバシーポリシーに従ってあなたの情報を使用することを許可したことになります。アクセス権は<a href=\"/connected-apps.html\">設定</a>からいつでも取り消せます。",
-      "Wenn du fortfährst, erlaubst du dieser App, deine Daten gemäß ihren eigenen Nutzungsbedingungen und ihrer Datenschutzerklärung zu verwenden. Du kannst den Zugriff jederzeit in den <a href=\"/connected-apps.html\">Einstellungen</a> widerrufen.",
-      "Al continuar, permites que esta aplicación use tu información de acuerdo con sus propios términos y política de privacidad. Puedes revocar el acceso en cualquier momento desde <a href=\"/connected-apps.html\">Ajustes</a>."]
+      "Продолжая, вы разрешаете приложению использовать ваши данные в соответствии с его условиями и политикой конфиденциальности. Вы можете отозвать доступ в любой момент в <a href=\"/connected-apps\">настройках</a>.",
+      "続行すると、このアプリが独自の利用規約とプライバシーポリシーに従ってあなたの情報を使用することを許可したことになります。アクセス権は<a href=\"/connected-apps\">設定</a>からいつでも取り消せます。",
+      "Wenn du fortfährst, erlaubst du dieser App, deine Daten gemäß ihren eigenen Nutzungsbedingungen und ihrer Datenschutzerklärung zu verwenden. Du kannst den Zugriff jederzeit in den <a href=\"/connected-apps\">Einstellungen</a> widerrufen.",
+      "Al continuar, permites que esta aplicación use tu información de acuerdo con sus propios términos y política de privacidad. Puedes revocar el acceso en cualquier momento desde <a href=\"/connected-apps\">Ajustes</a>."]
   };
 
   function tr(s) {

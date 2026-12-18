@@ -60,8 +60,9 @@ h1{margin:0;font-size:clamp(26px,5vw,36px);line-height:1.1;font-weight:750;lette
 .big-n small{font-size:13px;font-weight:600;opacity:.7;margin-left:4px}
 
 /* tabs */
-.tabs{display:flex;border-bottom:1px solid var(--ov)}
-.tab{flex:1;min-height:52px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;color:var(--mu);
+.tabs{display:flex;border-bottom:1px solid var(--ov);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;padding:0 18px;white-space:nowrap;min-height:52px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;color:var(--mu);
   border-bottom:3px solid transparent;margin-bottom:-1px;transition:color .2s,border-color .2s,background .2s}
 .tab:hover{background:rgba(207,174,255,.06)}
 .tab.on{color:var(--p);border-bottom-color:var(--p)}
@@ -146,10 +147,34 @@ body.lock #snack{bottom:calc(88px + env(safe-area-inset-bottom))}
 .sw input:checked::after{left:23px;top:3px;width:22px;height:22px;background:var(--onpc)}
 .sw input:disabled{opacity:.45}
 
+
+/* product items + oauth clients */
+.card.mi .img{background-size:contain;background-repeat:no-repeat}
+.card.oc .img{display:grid;place-items:center;font-size:44px;font-weight:700;color:var(--mu)}
+.xcard{display:grid;gap:14px;align-content:start;min-width:0;padding:16px;background:var(--s2);border:1px solid var(--ov);border-radius:var(--r2);transition:background .2s,border-color .2s}
+.xcard:hover{background:var(--s3);border-color:var(--ol)}
+.xh{display:flex;gap:12px;align-items:center;min-width:0}
+.xh .av{width:48px;height:48px;border-radius:12px;font-size:18px}
+.xh h3{margin:0;font-size:17px;font-weight:650;line-height:1.3;overflow-wrap:anywhere}
+.xt{min-width:0}
+.xk{display:grid;gap:6px;min-width:0}
+.xk>.lbl{color:var(--mu);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+.idr{display:flex;align-items:center;gap:6px;min-width:0}
+.idr code{flex:1;min-width:0;overflow-wrap:anywhere;user-select:all;padding:8px 10px;border-radius:var(--r1);background:var(--s1);border:1px solid var(--ov)}
+.uris{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.uris li{color:var(--mu);overflow-wrap:anywhere}
+.ov.wide>div{width:min(520px,100%)}
+.ov .hint{font-size:13px;margin-top:-6px}
+.fg{display:grid;gap:6px}
+.fg>.lbl{font-size:13px;font-weight:600}
+.fg.bad>.lbl{color:var(--er)}
+.warn .btn{margin-left:auto;flex:none}
+
 /* editor */
-#ed{position:fixed;inset:0;z-index:2000;background:var(--bg);display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+#ed,#pg{position:fixed;inset:0;z-index:2000;background:var(--bg);display:grid;grid-template-rows:auto minmax(0,1fr) auto;
   visibility:hidden;opacity:0;transform:translateY(24px);transition:transform .35s var(--ed),opacity .25s,visibility 0s .35s}
-#ed.on{visibility:visible;opacity:1;transform:none;transition-delay:0s}
+#ed.on,#pg.on{visibility:visible;opacity:1;transform:none;transition-delay:0s}
 .ed-head{background:var(--s1);border-bottom:1px solid var(--ov)}
 .ed-top{display:flex;align-items:center;gap:8px;padding:8px 12px 4px 8px;padding-top:calc(8px + env(safe-area-inset-top))}
 .ed-top h2{margin:0;font-size:20px;font-weight:650;flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.25}
@@ -187,6 +212,17 @@ body.lock #snack{bottom:calc(88px + env(safe-area-inset-bottom))}
 @keyframes ind{from{margin-left:-40%}to{margin-left:100%}}
 .ed-bot{display:flex;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--ov);background:var(--s1)}
 #bk{flex:0 0 auto}#nx{flex:1}
+
+/* shared page editor extras (product items + OAuth clients) */
+.step>p.hint{font-size:13px;margin-top:-8px}
+.rl.scp{gap:8px}
+.rl.scp label{padding:0 14px;border-radius:var(--r1);background:var(--s2);border:1px solid var(--ov);transition:background .2s,border-color .2s}
+.rl.scp label:has(input:checked){background:var(--tc);border-color:var(--p);color:var(--ont)}
+.pv .xh h4{margin:0}
+.pv .cons{display:grid;gap:10px;padding:0 4px}
+.pv .cons .sub{font-size:14px}
+.pv .av{width:48px;height:48px;border-radius:12px;font-size:18px}
+.pv .ck small{white-space:normal}
 
 /* overlays: confirm + report */
 .ov{position:fixed;inset:0;z-index:2500;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.7);animation:fade .2s both}
@@ -305,6 +341,8 @@ body.lock #snack{bottom:calc(88px + env(safe-area-inset-bottom))}
   <nav class="tabs" role="tablist">
     <button class="tab on" data-tab="store" type="button" role="tab" aria-selected="true"><svg class="i"><use href="#i-store"/></svg><span data-i="tabStore">Store</span><span id="n-store"></span></button>
     <button class="tab" data-tab="dev" type="button" role="tab" aria-selected="false"><svg class="i"><use href="#i-code"/></svg><span data-i="tabDev">Development</span><span id="n-dev"></span></button>
+    <button class="tab" data-tab="multi" type="button" role="tab" aria-selected="false"><svg class="i"><use href="#i-box"/></svg><span data-i="tabMulti">Product items</span><span id="n-multi"></span></button>
+    <button class="tab" data-tab="oauth" type="button" role="tab" aria-selected="false"><svg class="i"><use href="#i-key"/></svg><span data-i="tabOauth">OAuth clients</span><span id="n-oauth"></span></button>
   </nav>
 
   <section id="store-panel" class="panel">
@@ -315,6 +353,16 @@ body.lock #snack{bottom:calc(88px + env(safe-area-inset-bottom))}
     <div id="dev-warn" class="warn hidden"><svg class="i"><use href="#i-warn"/></svg><span data-i="devWarn"></span></div>
     <div id="dev-empty" class="empty hidden" data-i="devEmpty"></div>
     <div id="dev-grid" class="grid"></div>
+  </section>
+  <section id="multi-panel" class="panel hidden">
+    <div id="multi-err" class="warn hidden" role="alert"><svg class="i"><use href="#i-warn"/></svg><span></span></div>
+    <div id="multi-empty" class="empty hidden" data-i="multiEmpty"></div>
+    <div id="multi-grid" class="grid"></div>
+  </section>
+  <section id="oauth-panel" class="panel hidden">
+    <div id="oauth-err" class="warn hidden" role="alert"><svg class="i"><use href="#i-warn"/></svg><span data-i="clientsErr"></span><button class="btn tonal sm" id="oauth-retry" type="button" data-i="tryAgain">Try again</button></div>
+    <div id="oauth-empty" class="empty hidden" data-i="oauthEmpty"></div>
+    <div id="oauth-grid" class="grid"></div>
   </section>
 </main>
 <button class="fab" id="fab" type="button"><svg class="i"><use href="#i-add"/></svg><span data-i="newItem">New item</span></button>
@@ -350,6 +398,9 @@ body.lock #snack{bottom:calc(88px + env(safe-area-inset-bottom))}
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
 <symbol id="i-link" viewBox="0 0 24 24"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></symbol>
 <symbol id="i-verified" viewBox="0 0 24 24"><path d="m23 12-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12zm-12.91 4.72-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M20 2H4c-1 0-2 .9-2 2v3.01c0 .72.43 1.34 1 1.69V20c0 1.1 1.1 2 2 2h14c.9 0 2-.9 2-2V8.7c.57-.35 1-.97 1-1.69V4c0-1.1-1-2-2-2zm-5 12H9v-2h6v2zm5-7H4V4h16v3z"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><path d="M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></symbol>
 </defs></svg>
 
 <script>
@@ -368,12 +419,13 @@ const earn=p=>p==null||p===""?0:Math.round(Number(p)*SHARE*100)/100;
 const cssUrl=u=>`url('${String(u||DEFAULT_IMG).replace(/["'\\()\s]/g,c=>"%"+c.charCodeAt(0).toString(16).toUpperCase().padStart(2,"0"))}')`;
 const HASH=/^[a-fA-F0-9]{64}$/, ID_RE=/^[A-Za-z0-9][A-Za-z0-9._-]{1,63}$/, VER_RE=/^[0-9A-Za-z][0-9A-Za-z._+-]{0,31}$/;
 let user=null, ud={}, udRef=null, unsub=[], tab="store", items={store:[],dev:[]}, S=null, D=null;
+let multi={list:[],err:""}, oauth={list:null,max:10,busy:false,err:false};
 
 /* ---------- layers: every overlay owns one history entry so the phone's back gesture closes it ---------- */
 const stack=[];let backing=false;
 const layer=fn=>{history.pushState({dp:1},"");stack.push(fn)};
 const back=()=>{if(backing)return;backing=true;history.back()};
-const lock=()=>document.body.classList.toggle("lock",!!document.querySelector("#ed.on,#dt.on,.ov"));
+const lock=()=>document.body.classList.toggle("lock",!!document.querySelector("#ed.on,#pg.on,#dt.on,.ov"));
 addEventListener("popstate",()=>{backing=false;const fn=stack.pop();if(fn)fn()});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&stack.length)back()});
 
@@ -546,7 +598,70 @@ rs4|Offensive language|Lenguaje ofensivo|Оскорбительные выраж
 rs5|Impersonation|Suplantación de identidad|Выдача себя за другого|Identitätsmissbrauch|なりすまし
 rs6|Spam or scam|Spam o estafa|Спам или мошенничество|Spam oder Betrug|スパムまたは詐欺
 rs7|Sexually explicit content|Contenido sexualmente explícito|Сексуальный контент|Sexuell explizite Inhalte|性的に露骨なコンテンツ
-rs8|Harassment or bullying|Acoso o intimidación|Травля или домогательства|Belästigung oder Mobbing|嫌がらせやいじめ`;
+rs8|Harassment or bullying|Acoso o intimidación|Травля или домогательства|Belästigung oder Mobbing|嫌がらせやいじめ
+tabMulti|Product items|Artículos de producto|Товары|Produkt-Artikel|プロダクトアイテム
+tabOauth|OAuth clients|Clientes OAuth|OAuth-клиенты|OAuth-Clients|OAuthクライアント
+newMulti|New product item|Nuevo artículo de producto|Новый товар|Neuer Produkt-Artikel|新規プロダクトアイテム
+newClient|New client|Nuevo cliente|Новый клиент|Neuer Client|新規クライアント
+multiEmpty|No product items yet. Tap New product item to create your first one.|Aún no hay artículos de producto. Toca Nuevo artículo de producto para crear el primero.|Товаров пока нет. Нажмите «Новый товар», чтобы создать первый.|Noch keine Produkt-Artikel. Tippe auf Neuer Produkt-Artikel, um deinen ersten zu erstellen.|プロダクトアイテムはまだありません。「新規プロダクトアイテム」をタップして最初のアイテムを作成しましょう。
+oauthEmpty|No OAuth clients yet. Tap New client to let your app sign people in with DarkPurpleOF.|Aún no hay clientes OAuth. Toca Nuevo cliente para que tu app permita iniciar sesión con DarkPurpleOF.|OAuth-клиентов пока нет. Нажмите «Новый клиент», чтобы ваше приложение могло входить через DarkPurpleOF.|Noch keine OAuth-Clients. Tippe auf Neuer Client, damit deine App Anmeldungen mit DarkPurpleOF anbieten kann.|OAuthクライアントはまだありません。「新規クライアント」をタップして、アプリでDarkPurpleOFログインを使えるようにしましょう。
+multiId|ID {n}|ID {n}|ID {n}|ID {n}|ID {n}
+multiNewTitle|New product item|Nuevo artículo de producto|Новый товар|Neuer Produkt-Artikel|新規プロダクトアイテム
+multiNewSub|You receive 70% of each sale. The ID is assigned automatically.|Recibes el 70% de cada venta. El ID se asigna automáticamente.|Вы получаете 70% с каждой продажи. ID назначается автоматически.|Du erhältst 70 % jedes Verkaufs. Die ID wird automatisch vergeben.|売上の70%があなたの取り分です。IDは自動で割り当てられます。
+fIcon|Icon URL (https, optional)|URL del icono (https, opcional)|URL значка (https, необязательно)|Icon-URL (https, optional)|アイコンURL(https、任意)
+multiPriceHint|Whole number from 5 to 999,999. Left empty, the price is 5.|Número entero de 5 a 999,999. Si lo dejas vacío, el precio es 5.|Целое число от 5 до 999 999. Если оставить пустым, цена будет 5.|Ganze Zahl von 5 bis 999.999. Leer gelassen, beträgt der Preis 5.|5〜999,999の整数。空欄の場合、価格は5になります。
+eMultiName|Name cannot be empty|El nombre no puede estar vacío|Название не может быть пустым|Name darf nicht leer sein|名前は必須です
+eMultiPrice|Whole number from 5 to 999,999|Número entero de 5 a 999,999|Целое число от 5 до 999 999|Ganze Zahl von 5 bis 999.999|5〜999,999の整数
+eIcon|Icon must start with https://|El icono debe empezar con https://|Значок должен начинаться с https://|Das Icon muss mit https:// beginnen|アイコンは https:// で始まる必要があります
+create|Create|Crear|Создать|Erstellen|作成
+creating|Creating…|Creando…|Создание…|Wird erstellt…|作成中…
+multiCreated|Product item created (ID {n})|Artículo de producto creado (ID {n})|Товар создан (ID {n})|Produkt-Artikel erstellt (ID {n})|プロダクトアイテムを作成しました(ID {n})
+ocTitle|New OAuth client|Nuevo cliente OAuth|Новый OAuth-клиент|Neuer OAuth-Client|新規OAuthクライアント
+ocSub|Lets your app sign people in with their DarkPurpleOF account.|Permite que tu app inicie sesión con la cuenta de DarkPurpleOF de las personas.|Позволяет вашему приложению входить через аккаунт DarkPurpleOF.|Ermöglicht deiner App, Personen mit ihrem DarkPurpleOF-Konto anzumelden.|アプリでDarkPurpleOFアカウントによるログインを使えるようにします。
+ocName|Client name|Nombre del cliente|Название клиента|Client-Name|クライアント名
+ocLogo|Logo URL (https, optional)|URL del logo (https, opcional)|URL логотипа (https, необязательно)|Logo-URL (https, optional)|ロゴURL(https、任意)
+ocRedirects|Redirect URIs, one per line|URI de redirección, una por línea|URI перенаправления, по одному в строке|Redirect-URIs, eine pro Zeile|リダイレクトURI(1行に1つ)
+ocRedirectsHint|Use https, a custom app scheme or http://localhost. No fragments or credentials. Up to 10.|Usa https, un esquema de app propio o http://localhost. Sin fragmentos ni credenciales. Hasta 10.|Используйте https, собственную схему приложения или http://localhost. Без фрагментов и учётных данных. До 10.|Nutze https, ein eigenes App-Schema oder http://localhost. Keine Fragmente oder Zugangsdaten. Bis zu 10.|https、アプリ独自のスキーム、または http://localhost を使用できます。フラグメントや認証情報は不可。最大10件。
+ocScopes|Scopes|Permisos (scopes)|Права доступа (scopes)|Scopes|スコープ
+ocConf|Confidential client|Cliente confidencial|Конфиденциальный клиент|Vertraulicher Client|機密クライアント
+ocConfSub|Gets a client secret for server-side apps. Off means a public client that uses PKCE.|Recibe un client secret para apps de servidor. Desactivado crea un cliente público que usa PKCE.|Выдаётся client secret для серверных приложений. Выключено: публичный клиент с PKCE.|Erhält ein Client-Secret für serverseitige Apps. Aus bedeutet öffentlicher Client mit PKCE.|サーバー側アプリ向けにclient secretが発行されます。オフの場合はPKCEを使う公開クライアントになります。
+eOcName|Name must be 3-40 characters|El nombre debe tener de 3 a 40 caracteres|Название должно содержать от 3 до 40 символов|Der Name muss 3–40 Zeichen lang sein|名前は3〜40文字にしてください
+eOcBrand|Name cannot imitate DarkPurpleOF|El nombre no puede imitar a DarkPurpleOF|Название не должно имитировать DarkPurpleOF|Der Name darf DarkPurpleOF nicht imitieren|名前でDarkPurpleOFを装うことはできません
+eOcLogo|Logo must be an https:// URL (max 500 characters)|El logo debe ser una URL https:// (máx. 500 caracteres)|Логотип должен быть ссылкой https:// (до 500 символов)|Das Logo muss eine https://-URL sein (max. 500 Zeichen)|ロゴは https:// のURLにしてください(最大500文字)
+eOcRedirects|Add at least one redirect URI|Añade al menos una URI de redirección|Добавьте хотя бы один URI перенаправления|Füge mindestens eine Redirect-URI hinzu|リダイレクトURIを1つ以上追加してください
+eOcRedirectsMax|At most 10 redirect URIs|Como máximo 10 URI de redirección|Не более 10 URI перенаправления|Höchstens 10 Redirect-URIs|リダイレクトURIは最大10件です
+eOcRedirectBad|Not a valid URI: {u}|URI no válida: {u}|Недопустимый URI: {u}|Ungültige URI: {u}|無効なURIです: {u}
+eOcScopes|Pick at least one scope|Elige al menos un permiso|Выберите хотя бы одно право|Wähle mindestens einen Scope|スコープを1つ以上選択してください
+secretTitle|Save your client secret|Guarda tu client secret|Сохраните client secret|Speichere dein Client-Secret|client secretを保存してください
+secretWarn|Store it now. It is shown only once and cannot be recovered later.|Guárdalo ahora. Solo se muestra una vez y no se podrá recuperar después.|Сохраните сейчас. Он показывается только один раз, восстановить его позже нельзя.|Speichere es jetzt. Es wird nur einmal angezeigt und lässt sich später nicht wiederherstellen.|今すぐ保存してください。表示は1回のみで、後から復元できません。
+copy|Copy|Copiar|Копировать|Kopieren|コピー
+copiedOk|Copied|Copiado|Скопировано|Kopiert|コピーしました
+done|Done|Listo|Готово|Fertig|完了
+clientCreated|OAuth client created|Cliente OAuth creado|OAuth-клиент создан|OAuth-Client erstellt|OAuthクライアントを作成しました
+ocIdLbl|Client ID|ID de cliente|ID клиента|Client-ID|クライアントID
+ocScopesLbl|Scopes|Permisos|Права доступа|Scopes|スコープ
+ocRedirectsLbl|Redirect URIs|URI de redirección|URI перенаправления|Redirect-URIs|リダイレクトURI
+ocPublicChip|Public|Público|Публичный|Öffentlich|公開
+ocConfChip|Confidential|Confidencial|Конфиденциальный|Vertraulich|機密
+ocOfficial|Official|Oficial|Официальный|Offiziell|公式
+ocCreated|Created {d}|Creado el {d}|Создан {d}|Erstellt am {d}|作成日 {d}
+clientsErr|Could not load your OAuth clients|No se pudieron cargar tus clientes OAuth|Не удалось загрузить ваши OAuth-клиенты|Deine OAuth-Clients konnten nicht geladen werden|OAuthクライアントを読み込めませんでした
+ocScopesLocked|Special scopes were set by an admin and can't be changed here.|Un administrador asignó permisos especiales y no se pueden cambiar aquí.|Особые права выданы администратором и не могут быть изменены здесь.|Spezielle Scopes wurden von einem Admin gesetzt und können hier nicht geändert werden.|特別なスコープは管理者が設定したため、ここでは変更できません。
+ocRotate|Generate a new client secret|Generar un nuevo client secret|Сгенерировать новый client secret|Neues Client-Secret erzeugen|新しいclient secretを発行
+ocRotateSub|Shown once after saving. The current secret stops working immediately.|Se muestra una sola vez al guardar. El secret actual deja de funcionar de inmediato.|Показывается один раз после сохранения. Текущий secret сразу перестанет работать.|Wird nach dem Speichern einmal angezeigt. Das aktuelle Secret funktioniert sofort nicht mehr.|保存後に1回だけ表示されます。現在のsecretはすぐに使えなくなります。
+ocRotateTitle|Generate a new secret?|¿Generar un nuevo secret?|Сгенерировать новый secret?|Neues Secret erzeugen?|新しいsecretを発行しますか?
+ocRotateText|The current secret stops working as soon as you save. Update your app with the new one.|El secret actual dejará de funcionar al guardar. Actualiza tu app con el nuevo.|Текущий secret перестанет работать сразу после сохранения. Обновите приложение с новым.|Das aktuelle Secret funktioniert nach dem Speichern sofort nicht mehr. Aktualisiere deine App mit dem neuen.|保存するとすぐに現在のsecretは使えなくなります。新しいsecretでアプリを更新してください。
+stAccess|Access|Acceso|Доступ|Zugriff|アクセス
+ocBasicsH|Describe your app|Describe tu app|Опишите приложение|Beschreibe deine App|アプリを説明
+ocBasicsSub|People see this when they sign in with DarkPurpleOF.|La gente lo ve al iniciar sesión con DarkPurpleOF.|Это увидят люди при входе через DarkPurpleOF.|Das sehen Leute bei der Anmeldung mit DarkPurpleOF.|DarkPurpleOFでログインする際に表示されます。
+ocAccessH|Set up access|Configura el acceso|Настройте доступ|Zugriff einrichten|アクセスを設定
+ocAccessSub|Where people return to your app, and what it can read.|A dónde vuelve la gente a tu app y qué puede leer.|Куда возвращаются пользователи и что может читать приложение.|Wohin Leute zu deiner App zurückkehren und was sie lesen darf.|ログイン後の戻り先と、アプリが読み取れる内容です。
+ocPvWants|wants to access your DarkPurpleOF account|quiere acceder a tu cuenta de DarkPurpleOF|запрашивает доступ к вашему аккаунту DarkPurpleOF|möchte auf dein DarkPurpleOF-Konto zugreifen|DarkPurpleOFアカウントへのアクセスを求めています
+ocScopesN|Scopes: {n}|Permisos: {n}|Права: {n}|Scopes: {n}|スコープ: {n}
+ocRedirN|Redirects: {n}|Redirecciones: {n}|Перенаправления: {n}|Redirects: {n}|リダイレクト: {n}
+copyId|Copy ID|Copiar ID|Копировать ID|ID kopieren|IDをコピー
+ocRotateOk|Generate|Generar|Сгенерировать|Erzeugen|発行
+saving|Saving…|Guardando…|Сохранение…|Wird gespeichert…|保存中…`;
 const LC=["en","es","ru","de","ja"],I18N={en:{},es:{},ru:{},de:{},ja:{}};
 TBL.trim().split("\n").forEach(l=>{const p=l.split("|");LC.forEach((c,i)=>I18N[c][p[0]]=p[i+1])});
 let lang="en";
@@ -558,7 +673,7 @@ const SRV={"Development publishing allowed":"cPerm","Fields valid":"cFields","ID
 const srvLabel=l=>SRV[l]?t(SRV[l]):/^Balance covers/.test(l)?t("cBalance",{fee:DEV_FEE}):l;
 function applyI18n(){document.documentElement.lang=lang;document.title=t("title");document.querySelectorAll("[data-i]").forEach(el=>{el.textContent=t(el.dataset.i)});
   $("dt-x").setAttribute("aria-label",t("back"));$("dt-link").setAttribute("aria-label",t("copyLink"));refreshLegacy()}
-function setLang(l){if(l===lang&&document.documentElement.dataset.i18n)return;lang=l;document.documentElement.dataset.i18n="1";applyI18n();render("store");render("dev")}
+function setLang(l){if(l===lang&&document.documentElement.dataset.i18n)return;lang=l;document.documentElement.dataset.i18n="1";applyI18n();render("store");render("dev");renderMulti();renderOauth()}
 
 /* ---------- list ---------- */
 function card(it,dev,i){
@@ -593,10 +708,13 @@ function sub(kind,col){
     e=>{console.error(kind+" snapshot",e);snack(t(e.code==="permission-denied"?"noPermRead":"couldNotLoad"),true)});
 }
 async function userRef(email){for(const e of [email,email.toLowerCase()]){const r=db.collection("user_data").doc(e);if((await r.get()).exists)return r}return db.collection("user_data").doc(email)}
+const FABKEY={store:"newItem",dev:"newItem",multi:"newMulti",oauth:"newClient"};
 function setTab(k){
   tab=k;document.querySelectorAll(".tab").forEach(b=>{const on=b.dataset.tab===k;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
-  $("store-panel").classList.toggle("hidden",k!=="store");$("dev-panel").classList.toggle("hidden",k!=="dev");
+  Object.keys(FABKEY).forEach(p=>$(p+"-panel").classList.toggle("hidden",k!==p));
+  const fs=$("fab").querySelector("span");fs.dataset.i=FABKEY[k];fs.textContent=t(FABKEY[k]);
   refreshDev();
+  if(k==="oauth"&&user&&oauth.list===null)loadClients();
 }
 function refreshDev(){const ok=canDev();$("dev-warn").classList.toggle("hidden",ok);$("fab").classList.toggle("hidden",tab==="dev"&&!ok)}
 
@@ -862,9 +980,279 @@ async function publish(){
   }catch(err){console.error("save",err);S.busy=false;nx.disabled=false;nx.textContent=t("tryAgain");snack(t("reachFail",{msg:err.message}),true)}
 }
 
+/* ---------- product items (multipurchase/<id>) ---------- */
+const MULTI_ICON="https://darkpurpleof.github.io/assets/defaultmulti.png";
+const MULTI_MAP={name:"m-name",description:"m-description",price:"m-price",icon:"m-icon"};
+const multiEarn=p=>Math.floor(p*SHARE); // same rounding as the server (multi-submit: Math.floor(p*0.7))
+function multiCard(it){
+  const a=document.createElement("article");a.className="card mi";
+  const p=Number(it.price)||0;
+  a.innerHTML=`<div class="img" style="background-image:${cssUrl(it.icon||MULTI_ICON)}"></div>
+  <div class="body"><h3>${esc(it.name||t("noName"))}</h3>
+  <div class="meta"><span class="chip p">${ic("coin")}${fmt(p)} DF$</span><span class="chip t">${ic("trend")}${esc(t("youEarn",{n:fmt(multiEarn(p))}))}</span><span class="chip s">${esc(t("multiId",{n:it.id}))}</span></div>
+  <p>${esc(it.description)}</p>
+  <div class="acts"><button class="btn text sm" data-edit type="button" aria-label="${esc(t("editAria",{name:it.name||t("noName")}))}">${ic("edit")}${esc(t("edit"))}</button><button class="btn text sm" data-copy type="button" aria-label="${esc(t("copyId"))}">${ic("copy")}${esc(t("copyId"))}</button></div></div>`;
+  a.querySelector("[data-edit]").addEventListener("click",()=>openMulti(it));
+  a.querySelector("[data-copy]").addEventListener("click",()=>copyText(String(it.id)));
+  return a;
+}
+function renderMulti(){
+  const g=$("multi-grid"),n=multi.list.length;g.innerHTML="";
+  multi.list.forEach(it=>g.appendChild(multiCard(it)));
+  $("multi-empty").classList.toggle("hidden",n>0||!!multi.err);
+  $("multi-err").classList.toggle("hidden",!multi.err);
+  if(multi.err)$("multi-err").querySelector("span").textContent=t(multi.err);
+  $("n-multi").textContent=n?`(${n})`:"";
+}
+function subMulti(){
+  $("multi-grid").innerHTML='<div class="skel"></div>'.repeat(3);
+  // the backend has no "list" endpoint, so read the author's own items straight from Firestore
+  return db.collection("multipurchase").where("author","==",user.email).onSnapshot(s=>{
+    multi={list:s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(+b.id||0)-(+a.id||0)),err:""};renderMulti()},
+    e=>{console.error("multipurchase snapshot",e);multi={list:[],err:e.code==="permission-denied"?"noPermRead":"couldNotLoad"};renderMulti();snack(t(multi.err),true)});
+}
+/* ---------- shared full-page editor (product items + OAuth clients), same shell as the dev/store editor ---------- */
+let PG=null;
+function pageEd(c){
+  if(PG)return null;
+  const last=c.panes.length,r=document.createElement("div");
+  r.id="pg";r.setAttribute("role","dialog");r.setAttribute("aria-modal","true");
+  const P=PG={root:r,step:0,touched:new Set(),srv:{},gen:"",busy:false,after:null,q:s=>r.querySelector(s)};
+  r.innerHTML=`<div class="ed-head"><header class="ed-top"><button class="ibtn" id="x" type="button" aria-label="${esc(t("close"))}">${ic("close")}</button><h2>${esc(c.title)}</h2></header>
+   <div class="steps">${c.steps.map((x,i)=>`<div class="stp" data-s="${i}"><i></i><span>${esc(x)}</span></div>`).join("")}</div></div>
+  <div class="ed-mid"><div class="stage">${c.panes.map(x=>`<section class="step"><h3>${esc(x.h)}</h3>${x.sub?`<p>${esc(x.sub)}</p>`:""}${x.html}</section>`).join("")}
+   <section class="step"><h3>${esc(t("reviewH"))}</h3><p id="rv-sub"></p><div id="rv" class="checks"></div><div class="warn hidden" id="pg-gen" role="alert">${ic("warn")}<span></span></div></section></div>
+   <aside class="side"><div class="pv">${c.aside}</div></aside></div>
+  <footer class="ed-bot"><button class="btn tonal" id="bk" type="button">${esc(t("back"))}</button><button class="btn" id="nx" type="button">${esc(t("next"))}</button></footer>`;
+  const nx=P.q("#nx"),bk=P.q("#bk"),errs=()=>({...P.srv,...c.errors(P)});
+  P.showErr=force=>{const e=errs();
+    r.querySelectorAll("[data-f]").forEach(el=>{const f=el.dataset.f,m=e[f]&&(force||P.touched.has(f)||P.srv[f]);el.classList.toggle("bad",!!m);const fe=el.querySelector(".fe");if(m&&fe)fe.textContent=e[f]});
+    return e};
+  P.review=()=>{
+    const e=errs(),keys=Object.keys(e),box=P.q("#rv");
+    const bad=keys.map(f=>`<div class="ck fail"><span class="dot">${ic("warn")}</span><div><b>${esc(c.labels[f]||f)}</b><small>${esc(e[f])}</small></div>${c.fstep[f]!=null?`<button class="btn tonal" type="button" data-s="${c.fstep[f]}">${esc(t("fix"))}</button>`:""}</div>`);
+    const ok=(c.review(P)||[]).map(x=>`<div class="ck"><span class="dot">${ic("check")}</span><div><b>${esc(x.label)}</b>${x.value?`<small>${esc(x.value)}</small>`:""}</div></div>`);
+    box.innerHTML=bad.concat(ok).join("");
+    box.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>P.go(+b.dataset.s));
+    const g=P.q("#pg-gen");g.classList.toggle("hidden",!P.gen);g.querySelector("span").textContent=P.gen;
+    P.q("#rv-sub").textContent=keys.length||P.gen?t("reviewFail"):t("reviewPass");
+    nx.disabled=P.busy||keys.length>0;
+  };
+  P.go=(n,first)=>{
+    if(n<0||n>last)return;
+    r.querySelectorAll(".step").forEach((el,i)=>el.classList.toggle("on",i===n));
+    r.querySelectorAll(".stp").forEach((el,i)=>{el.classList.toggle("on",i===n);el.classList.toggle("done",i<n)});
+    P.step=n;bk.style.display=n?"":"none";
+    nx.textContent=n===last?c.okLabel:n===last-1?t("reviewBtn"):t("next");
+    if(!first)P.q(".ed-mid").scrollTop=0;
+    if(n===last)P.review();else nx.disabled=false;
+  };
+  P.sync=()=>{c.sync(P);P.showErr(false);if(P.step===last)P.review()};
+  const onEv=ev=>{const el=ev.target.closest("[data-f]");if(el){P.touched.add(el.dataset.f);delete P.srv[el.dataset.f]}P.sync()};
+  r.addEventListener("input",onEv);r.addEventListener("change",onEv);
+  const next=async()=>{
+    if(P.busy)return;
+    if(P.step<last){const e=P.showErr(true);
+      if(Object.keys(e).some(f=>c.fstep[f]===P.step))return snack(t("fixFields"),true);
+      return P.go(P.step+1)}
+    P.busy=true;nx.disabled=true;nx.textContent=c.busyLabel;P.gen="";
+    try{
+      const res=await c.submit(P);
+      if(res.cancel){P.busy=false;nx.disabled=false;nx.textContent=c.okLabel;return}
+      if(!res.ok){P.srv=res.errors||{};P.gen=res.general||(Object.keys(P.srv).length?"":t("rejected"));P.busy=false;nx.textContent=c.okLabel;P.review();P.showErr(true);return snack(t("rejected"),true)}
+      P.after=res.after||null;back();
+    }catch(err){console.error("page editor save",err);P.busy=false;nx.disabled=false;nx.textContent=t("tryAgain");snack(t("reachFail",{msg:err.message}),true)}
+  };
+  P.q("#x").onclick=back;bk.onclick=()=>P.go(P.step-1);nx.onclick=next;
+  layer(()=>{r.classList.remove("on");setTimeout(()=>r.remove(),400);PG=null;lock();if(P.after){const f=P.after;P.after=null;setTimeout(f,0)}});
+  document.body.appendChild(r);
+  requestAnimationFrame(()=>{r.classList.add("on");lock();P.go(0,true);P.sync();const f=r.querySelector("input:not([type=checkbox]),textarea");if(f)f.focus({preventScroll:true})});
+  return P;
+}
+function openMulti(it){
+  if(!user)return snack(t("signInEdit"),true);
+  if(isLegacy())return snack(t("legacyBlock"),true);
+  const edit=!!it,o=it||{};
+  const F=(P,f)=>P.q("#f-m-"+f);
+  const val=P=>({name:F(P,"name").value,description:F(P,"description").value,price:F(P,"price").value.trim(),icon:F(P,"icon").value.trim()});
+  const okPrice=v=>/^\d{1,7}$/.test(v.price)&&+v.price>=5&&+v.price<=999999;
+  const priceOf=v=>okPrice(v)?+v.price:5;
+  pageEd({
+    title:edit?t("editTitle",{name:o.name||t("item")}):t("multiNewTitle"),
+    steps:[t("stBasics"),t("stPricing"),t("stReview")],
+    fstep:{"m-name":0,"m-description":0,"m-price":1,"m-icon":1},
+    labels:{"m-name":t("fName"),"m-description":t("fDesc"),"m-price":t("fPrice"),"m-icon":t("fIcon")},
+    okLabel:edit?t("saveChanges"):t("create"),busyLabel:t(edit?"saving":"creating"),
+    panes:[
+      {h:t("nameIt"),sub:edit?t("nameItSub"):t("multiNewSub"),html:
+        tf("m-name",esc(t("fName")),o.name||"",{attr:'maxlength="80" autocomplete="off"'})+
+        tf("m-description",esc(t("fDesc")),o.description||"",{area:1,attr:'maxlength="1800"'})},
+      {h:t("priceIt"),sub:t("multiPriceHint"),html:
+        tf("m-price",esc(t("fPrice")),o.price!=null?String(o.price):"",{attr:'inputmode="numeric" autocomplete="off"'})+
+        `<div class="earn"><span class="lbl">${esc(t("earnPerSale"))}</span><span class="big-n"><span id="en">0</span><small>DF$</small></span>
+         <div class="bar"><i class="you" id="b1" style="flex:70"></i><i class="fee" id="b2" style="flex:30"></i></div>
+         <div class="legend"><span>${esc(t("shareYou"))}</span><span>${esc(t("platform"))} <b id="fee">0</b> DF$</span></div></div>`+
+        tf("m-icon",esc(t("fIcon")),o.icon||"",{attr:'type="url" autocapitalize="off" autocomplete="off"'})}
+    ],
+    aside:`<div class="img" id="pv-i" style="background-size:contain;background-repeat:no-repeat"></div><div class="body"><div class="meta"><span class="chip p" id="pv-p"></span><span class="chip t" id="pv-e"></span>${edit?`<span class="chip s">${esc(t("multiId",{n:o.id}))}</span>`:""}</div><h4 id="pv-n"></h4><p id="pv-d"></p></div>`,
+    errors:P=>{const v=val(P),e={};
+      if(!v.name.trim())e["m-name"]=t("eMultiName");
+      if(v.price!==""&&!okPrice(v))e["m-price"]=t("eMultiPrice");
+      if(v.icon&&!/^https:\/\/\S+$/i.test(v.icon))e["m-icon"]=t("eIcon");
+      return e},
+    sync:P=>{const v=val(P),p=priceOf(v),e=multiEarn(p),q=P.q;
+      q("#pv-i").style.backgroundImage=cssUrl(v.icon||MULTI_ICON);q("#pv-n").textContent=v.name.trim()||t("untitled");q("#pv-d").textContent=v.description.trim()||t("previewDesc");
+      q("#pv-p").textContent=fmt(p)+" DF$";q("#pv-e").textContent=t("youEarn",{n:fmt(e)});
+      tween(q("#en"),e);q("#fee").textContent=fmt(p-e)},
+    review:P=>{const v=val(P),p=priceOf(v);
+      return[{label:t("fName"),value:v.name.trim()},...(v.description.trim()?[{label:t("fDesc"),value:v.description.trim().slice(0,140)}]:[]),
+        {label:t("fPrice"),value:`${fmt(p)} DF$ · ${t("youEarn",{n:fmt(multiEarn(p))})}`}]},
+    submit:async P=>{
+      const v=val(P),item={name:v.name.trim(),description:v.description.trim(),price:v.price===""?null:+v.price,icon:v.icon};
+      const body={action:"save",mode:edit?"edit":"create",item};
+      if(edit){body.docId=String(o.id);item.id=String(o.id)}
+      const tok=await user.getIdToken();
+      const r=await fetch(BACKEND+"multi/submit",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify(body)});
+      const j=await r.json().catch(()=>null);
+      if(!j)throw new Error("Server error ("+r.status+")");
+      if(!j.ok){const srv={},other=[];(j.errors||[]).forEach(x=>{if(MULTI_MAP[x.field])srv[MULTI_MAP[x.field]]=x.msg;else other.push(x.msg)});return{ok:false,errors:srv,general:other.join(" ")}}
+      return{ok:true,after:()=>snack(edit?t("saved"):t("multiCreated",{n:j.id}))}; // the Firestore listener updates the card
+    }
+  });
+}
+
+/* ---------- OAuth clients (/oauth/clients) ---------- */
+const OC_SCOPES=["profile:read","email:read","username:read","avatar:read","profile:badge","offline_access"];
+const OC_MAP={name:"c-name",image:"c-image",redirect_uris:"c-redirects",scopes:"c-scopes"};
+const copyText=x=>navigator.clipboard.writeText(x).then(()=>snack(t("copiedOk")),()=>snack(t("actionErr"),true));
+async function oauthFetch(method,body){
+  const tok=await user.getIdToken();
+  const r=await fetch(BACKEND+"oauth/clients",{method,headers:{Authorization:"Bearer "+tok,...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>null);
+  return{r,j,msg:(j&&(j.error_description||j.message||(typeof j.error==="string"?j.error:"")))||"Server error ("+r.status+")"};
+}
+async function loadClients(){
+  if(!user||oauth.busy)return;
+  const u=user;oauth.busy=true;oauth.err=false;renderOauth();
+  try{
+    const {r,j,msg}=await oauthFetch("GET");
+    if(!r.ok||!j||!Array.isArray(j.clients))throw new Error(msg);
+    if(u===user){oauth.list=j.clients.slice().sort((a,b)=>(b.created_at||0)-(a.created_at||0));oauth.max=j.max||10}
+  }catch(e){console.error("oauth clients",e);if(u===user){oauth.err=true;oauth.list=oauth.list||[]}}
+  finally{if(u===user){oauth.busy=false;renderOauth()}}
+}
+function clientCard(c){
+  const a=document.createElement("article");a.className="card mi oc";
+  const nm=c.name||t("noName"),d=c.created_at?new Date(+c.created_at).toLocaleDateString(lang,{dateStyle:"medium"}):"",img=/^https:/i.test(c.image||"");
+  const sc=c.scopes||[],ru=c.redirect_uris||[];
+  a.innerHTML=`<div class="img" style="${img?"background-image:"+cssUrl(c.image):""}">${img?"":esc((nm[0]||"?").toUpperCase())}</div>
+  <div class="body"><h3><button class="open" type="button">${esc(nm)}</button>${c.verified?` <span class="vb" title="${esc(t("verified"))}"><img src="/assets/verified.png" alt="${esc(t("verified"))}"></span>`:""}</h3>
+  <div class="meta"><span class="chip ${c.confidential?"p":"s"}">${ic("key")}${esc(t(c.confidential?"ocConfChip":"ocPublicChip"))}</span>${c.official?`<span class="chip t">${esc(t("ocOfficial"))}</span>`:""}
+   <span class="chip s" title="${esc(sc.join(", "))}">${esc(t("ocScopesN",{n:sc.length}))}</span><span class="chip s" title="${esc(ru.join("\n"))}">${esc(t("ocRedirN",{n:ru.length}))}</span></div>
+  ${d?`<div class="rate"><span>${esc(t("ocCreated",{d}))}</span></div>`:""}
+  <div class="idr"><code>${esc(c.client_id)}</code><button class="ibtn sm" type="button" data-copy aria-label="${esc(t("copy"))}">${ic("copy")}</button></div>
+  <div class="acts"><button class="btn text sm" data-edit type="button" aria-label="${esc(t("editAria",{name:nm}))}">${ic("edit")}${esc(t("edit"))}</button></div></div>`;
+  a.querySelector("[data-copy]").addEventListener("click",()=>copyText(c.client_id));
+  a.querySelector("[data-edit]").addEventListener("click",()=>openClient(c));
+  a.querySelector(".open").addEventListener("click",()=>openClient(c));
+  return a;
+}
+function renderOauth(){
+  const g=$("oauth-grid"),list=oauth.list;g.innerHTML="";
+  if(oauth.busy&&list===null)g.innerHTML='<div class="skel"></div>'.repeat(2);
+  (list||[]).forEach(c=>g.appendChild(clientCard(c)));
+  $("oauth-empty").classList.toggle("hidden",!(list&&!list.length&&!oauth.err));
+  $("oauth-err").classList.toggle("hidden",!oauth.err);
+  $("n-oauth").textContent=list&&list.length?`(${list.length})`:"";
+}
+function secretDlg(secret){
+  const el=document.createElement("div");el.className="ov";el.id="sd";
+  el.innerHTML=`<div role="alertdialog" aria-modal="true"><h3>${esc(t("secretTitle"))}</h3><p>${esc(t("secretWarn"))}</p>
+  <div class="idr"><code>${esc(secret)}</code><button class="ibtn sm" type="button" data-c aria-label="${esc(t("copy"))}">${ic("copy")}</button></div>
+  <div class="a"><button class="btn" type="button" data-d>${esc(t("done"))}</button></div></div>`;
+  el.querySelector("[data-c]").onclick=()=>copyText(secret);el.querySelector("[data-d]").onclick=back;
+  layer(()=>{el.remove();lock()});document.body.appendChild(el);lock();el.querySelector("[data-d]").focus();
+}
+function openClient(c){
+  if(!user)return snack(t("signInEdit"),true);
+  if(isLegacy())return snack(t("legacyBlock"),true);
+  const edit=!!c,orig=c||{};
+  // scopes an admin set by hand (token:create, admin:*, ...) can't be sent through the self-serve API, so they stay read-only
+  const locked=edit&&(orig.scopes||[]).some(x=>!OC_SCOPES.includes(x)),have=edit?(orig.scopes||[]):["profile:read"];
+  const val=P=>({name:P.q("#f-c-name").value,image:P.q("#f-c-image").value.trim(),redirects:P.q("#f-c-redirects").value,
+    scopes:locked?have:[...P.root.querySelectorAll('input[name="sc"]:checked')].map(x=>x.value),
+    conf:!edit&&P.q("#f-c-conf").checked,rot:edit&&!!orig.confidential&&P.q("#f-c-rot").checked});
+  const clean=v=>{const e={},n=v.name.replace(/[\u0000-\u001f\u007f]/g,"").replace(/\s+/g," ").trim();
+    if(n.length<3||n.length>40)e.name=t("eOcName");else if(/darkpurpleof/i.test(n))e.name=t("eOcBrand");
+    if(v.image&&!(v.image.length<=500&&/^https:\/\/\S+$/i.test(v.image)))e.image=t("eOcLogo");
+    const list=[...new Set(v.redirects.split(/\r?\n/).map(x=>x.trim()).filter(Boolean))];
+    if(!list.length)e.redirect_uris=t("eOcRedirects");
+    else if(list.length>10)e.redirect_uris=t("eOcRedirectsMax");
+    else{const bad=list.find(u=>{try{const x=new URL(u);return u.length>300||u.includes("__")||!!x.hash||!!x.username||!!x.password}catch{return true}});
+      if(bad)e.redirect_uris=t("eOcRedirectBad",{u:bad.slice(0,60)})}
+    if(!v.scopes.length)e.scopes=t("eOcScopes");
+    return{e,list}};
+  // edit sends only what changed, so values an admin set by hand (e.g. a "__" redirect or an official name) aren't re-validated
+  const same=(a,b)=>[...a].sort().join("\n")===[...b].sort().join("\n");
+  const check=v=>{const {e,list}=clean(v);if(!edit)return{e,list,d:null};
+    const d={};
+    if(v.name.trim()!==(orig.name||""))d.name=v.name.trim();
+    if((v.image||null)!==(orig.image||null))d.image=v.image||null;
+    if(JSON.stringify(list)!==JSON.stringify(orig.redirect_uris||[]))d.redirect_uris=list;
+    if(!locked&&!same(v.scopes,have))d.scopes=v.scopes;
+    if(v.rot)d.rotate_secret=true;
+    if(!("name" in d))delete e.name;if(!("image" in d))delete e.image;if(!("redirect_uris" in d))delete e.redirect_uris;if(locked||!("scopes" in d))delete e.scopes;
+    return{e,list,d}};
+  const toField=e=>{const o={};Object.entries(e).forEach(([k,m])=>{o[OC_MAP[k]]=m});return o};
+  const scopesHtml=locked
+    ?`<div class="meta">${have.map(x=>`<span class="chip s mono">${esc(x)}</span>`).join("")}</div><p class="hint">${esc(t("ocScopesLocked"))}</p>`
+    :`<div class="rl scp" role="group" aria-label="${esc(t("ocScopes"))}">${OC_SCOPES.map(x=>`<label><input type="checkbox" name="sc" value="${x}" ${have.includes(x)?"checked":""}><span class="mono">${x}</span></label>`).join("")}</div>`;
+  pageEd({
+    title:edit?t("editTitle",{name:orig.name||t("item")}):t("ocTitle"),
+    steps:[t("stBasics"),t("stAccess"),t("stReview")],
+    fstep:{"c-name":0,"c-image":0,"c-redirects":1,"c-scopes":1},
+    labels:{"c-name":t("ocName"),"c-image":t("ocLogo"),"c-redirects":t("ocRedirectsLbl"),"c-scopes":t("ocScopesLbl")},
+    okLabel:t(edit?"saveChanges":"create"),busyLabel:t(edit?"saving":"creating"),
+    panes:[
+      {h:t("ocBasicsH"),sub:t("ocBasicsSub"),html:
+        tf("c-name",esc(t("ocName")),orig.name||"",{attr:'maxlength="60" autocomplete="off"'})+
+        tf("c-image",esc(t("ocLogo")),orig.image||"",{attr:'type="url" autocapitalize="off" autocomplete="off"'})+
+        (edit?"":sw("c-conf",esc(t("ocConf")),esc(t("ocConfSub")),false))},
+      {h:t("ocAccessH"),sub:t("ocAccessSub"),html:
+        tf("c-redirects",esc(t("ocRedirects")),(orig.redirect_uris||[]).join("\n"),{area:1,attr:'rows="3" autocapitalize="off" spellcheck="false"'})+
+        `<p class="hint">${esc(t("ocRedirectsHint"))}</p>`+
+        `<div class="fg" data-f="c-scopes"><span class="lbl">${esc(t("ocScopes"))}</span>${scopesHtml}<i class="fe"></i></div>`+
+        (edit&&orig.confidential?sw("c-rot",esc(t("ocRotate")),esc(t("ocRotateSub")),false):"")}
+    ],
+    aside:`<div class="cons"><div class="xh"><span class="av" id="pv-av"></span><h4 id="pv-n"></h4></div><p class="sub" style="margin:0">${esc(t("ocPvWants"))}</p><div class="meta" id="pv-sc"></div><div class="meta"><span class="chip s" id="pv-ty"></span></div></div>`,
+    errors:P=>toField(check(val(P)).e),
+    sync:P=>{const v=val(P),q=P.q,nm=v.name.trim()||t("untitled"),img=/^https:\/\/\S+$/i.test(v.image),av=q("#pv-av");
+      q("#pv-n").textContent=nm;av.style.backgroundImage=img?cssUrl(v.image):"";av.textContent=img?"":(nm[0]||"?").toUpperCase();
+      q("#pv-sc").innerHTML=v.scopes.map(x=>`<span class="chip s mono">${esc(x)}</span>`).join("");
+      q("#pv-ty").textContent=t((edit?orig.confidential:v.conf)?"ocConfChip":"ocPublicChip")},
+    review:P=>{const v=val(P),{list}=clean(v),rows=[{label:t("ocName"),value:v.name.trim()},
+      {label:t("ocRedirectsLbl"),value:list.join(", ")},{label:t("ocScopesLbl"),value:v.scopes.join(", ")},
+      {label:t(edit?"ocIdLbl":"ocConf"),value:edit?orig.client_id:t((v.conf)?"ocConfChip":"ocPublicChip")}];
+      if(v.rot)rows.push({label:t("ocRotate"),value:t("ocRotateSub")});return rows},
+    submit:async P=>{
+      const v=val(P),{list,d}=check(v);
+      if(edit&&!Object.keys(d).length)return{ok:true}; // nothing changed
+      if(edit&&d.rotate_secret&&!await confirmDlg(t("ocRotateTitle"),t("ocRotateText"),t("ocRotateOk")))return{cancel:true};
+      // create: image must always be sent (the API rejects a missing value but accepts null)
+      const body=edit?{id:orig.client_id,...d}:{name:v.name.trim(),image:v.image||null,redirect_uris:list,scopes:v.scopes,confidential:v.conf};
+      const {r,j,msg}=await oauthFetch("POST",body);
+      if(!r.ok||!j||!j.client)return{ok:false,errors:{},general:msg};
+      oauth.list=edit?(oauth.list||[]).map(x=>x.client_id===j.client.client_id?j.client:x):[j.client,...(oauth.list||[])];renderOauth();
+      // the secret dialog opens only after this page has finished closing (each overlay owns one history entry)
+      return{ok:true,after:j.client_secret?()=>secretDlg(j.client_secret):()=>snack(t(edit?"saved":"clientCreated"))};
+    }
+  });
+}
+
 /* ---------- boot ---------- */
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
-$("fab").addEventListener("click",()=>openEditor({mode:"create",isDev:tab==="dev"}));
+$("fab").addEventListener("click",()=>tab==="multi"?openMulti():tab==="oauth"?openClient():openEditor({mode:"create",isDev:tab==="dev"}));
+$("oauth-retry").addEventListener("click",loadClients);
 $("dt-x").onclick=back;$("dt-scrim").onclick=back;
 $("dt-edit").onclick=()=>{if(D)openEditor({mode:"edit",isDev:D.kind==="dev",item:items[D.kind].find(x=>x.id===D.id)})};
 $("dt-link").onclick=()=>{if(!D)return;
@@ -873,10 +1261,12 @@ let lastY=0;addEventListener("scroll",()=>{const y=scrollY;$("fab").classList.to
 setLang(pickLang());setTab("store");
 auth.onAuthStateChanged(async u=>{
   unsub.forEach(f=>f());unsub=[];user=u;refreshLegacy();
-  if(!u){while(stack.length){const fn=stack.pop();fn()}ud={};items={store:[],dev:[]};setLang(pickLang());render("store");render("dev");tween($("bal"),0);refreshDev();return}
+  multi={list:[],err:""};oauth={list:null,max:10,busy:false,err:false};
+  if(!u){while(stack.length){const fn=stack.pop();fn()}ud={};items={store:[],dev:[]};setLang(pickLang());render("store");render("dev");renderMulti();renderOauth();tween($("bal"),0);refreshDev();return}
   udRef=await userRef(u.email);
   unsub.push(udRef.onSnapshot(s=>{ud=s.exists?s.data():{};setLang(pickLang());tween($("bal"),coins(ud));refreshDev()},e=>console.warn("user_data",e)));
-  unsub.push(sub("store","store-items"),sub("dev","development-items"));
+  unsub.push(sub("store","store-items"),sub("dev","development-items"),subMulti());
+  if(tab==="oauth")loadClients();
 });
 })();
 </script>

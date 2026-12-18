@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>Login</title>
 
   <!-- Firebase (compat) -->
@@ -19,11 +19,11 @@
        Dark scheme is default; body.light overrides.
        ============================================================ */
     :root{
-      --md-background: #151218;
+      --md-background: #171717;
       --md-on-background: #E8E0E8;
-      --md-surface: #151218;
+      --md-surface: #171717;
       --md-on-surface: #E8E0E8;
-      --md-surface-dim: #151218;
+      --md-surface-dim: #171717;
       --md-surface-bright: #3C383E;
       --md-surface-container-lowest: #100D12;
       --md-surface-container-low: #1E1A20;
@@ -1341,6 +1341,91 @@
     p.legacy-status{ padding:12px 14px; border:1px solid; border-left-width:4px; border-radius:2px; font-size:13px; font-weight:600; }
     p.legacy-status.tertiary{ background:var(--warning-bg); border-color:var(--warning-border); border-left-color:var(--md-tertiary); color:var(--text); }
     p.legacy-status.error{ background:color-mix(in srgb, var(--md-error-container) 38%, transparent); border-color:var(--md-error); color:var(--text); }
+
+
+
+    .authorize-manage{ margin-top:6px; }
+    .authorize-manage a{ font-weight:600; }
+
+    /* ================= OAUTH CONSENT: PC + PHONE FIX ================= */
+    .authorize-card{ text-align:center; padding:36px 40px; }
+
+    /* consent row: client -> account, always horizontal */
+    .authorize-avatars{
+      display:flex; flex-direction:row; align-items:center; justify-content:center;
+      gap:24px; margin:0 0 24px; padding:28px 20px;
+      background:var(--md-surface-container); border:1px solid var(--md-outline-variant); border-radius:4px;
+    }
+    .authorize-avatar{ width:112px; height:112px; border-radius:6px; }
+    .authorize-avatar.user-avatar{ font-size:40px; }
+    .authorize-link-icon{
+      transform:none; margin:0; flex:0 0 auto;
+      width:52px; height:52px; padding:12px; border-radius:50%;
+      background:var(--brand-deep); color:#fff;
+    }
+    .authorize-link-icon path{ stroke-width:2.8; }
+
+    /* readable header + bigger icons */
+    .authorize-title, .authorize-subtitle, .authorize-wants{ justify-content:center; text-align:center; }
+    .authorize-title{ font-size:19px; }
+    .authorize-title .client-name, body.light .authorize-title .client-name{ color:var(--md-primary); }
+    .verified-badge{ width:20px; height:20px; flex:0 0 20px; }
+    .verified-badge img{ width:20px; height:20px; }
+
+    .authorize-disclaimer svg{ width:22px; height:22px; flex:0 0 22px; color:var(--md-tertiary); }
+    .authorize-account-pill{ padding:12px 14px; gap:12px; }
+    .authorize-account-pill .account-avatar{ width:56px; height:56px; flex:0 0 56px; font-size:20px; }
+    .authorize-switch-btn, body.light .authorize-switch-btn{ color:var(--md-primary); min-height:42px; }
+
+    .authorize-permissions{ gap:12px; }
+    .authorize-permission-item{ gap:12px; font-size:14px; }
+    .authorize-permission-item svg{
+      width:24px; height:24px; flex:0 0 24px; padding:5px; border-radius:50%;
+      background:var(--accent-soft); color:var(--md-primary);
+    }
+    .risk-pill{ font-size:11px; padding:4px 9px; }
+
+    /* buttons side by side: Cancel left, Authorize right */
+    .authorize-actions{ flex-direction:row-reverse; gap:12px; }
+    .authorize-actions .primary-btn, .authorize-actions .ghost-btn{ flex:1; width:auto; min-width:0; min-height:48px; padding:12px 16px; }
+
+    /* ================= PHONE ================= */
+    @media (max-width:600px){
+      .screen-card{ padding:24px 18px calc(28px + env(safe-area-inset-bottom,0px)); }
+      .signin-header h1, h1{ font-size:24px; }
+
+      .input, #identifier, #password{ min-height:48px; font-size:16px; } /* 16px stops iOS zoom */
+      .continue-row{ justify-content:stretch; }
+      .continue-row .adobe-btn{ width:100%; min-height:48px; }
+      .option-btn{ height:52px; font-size:14px; }
+      .oauth-card{ margin-bottom:0; border-left:none; border-right:none; border-radius:0; }
+
+      /* consent screen */
+      .authorize-card{ padding:20px 18px 0; }
+      .authorize-avatars{ padding:20px 12px; gap:14px; margin-bottom:20px; }
+      .authorize-avatar{ width:88px; height:88px; }
+      .authorize-avatar.user-avatar{ font-size:32px; }
+      .authorize-link-icon{ width:42px; height:42px; padding:10px; }
+      .authorize-title{ font-size:18px; }
+      .authorize-footnote{ margin:14px 0 calc(24px + env(safe-area-inset-bottom,0px)); }
+
+      /* sticky action bar */
+      .authorize-actions{
+        position:sticky; bottom:0; z-index:5;
+        margin:0 -18px; padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));
+        background:var(--md-surface-container-low); border-top:1px solid var(--md-outline-variant);
+      }
+      .authorize-actions .primary-btn, .authorize-actions .ghost-btn{ min-height:50px; }
+
+      /* migration dialog becomes a bottom sheet */
+      .sheet-overlay{ align-items:flex-end; padding:0; }
+      .sheet{
+        max-width:100%; border-radius:12px 12px 0 0;
+        padding:24px 20px calc(24px + env(safe-area-inset-bottom,0px));
+        animation:sheet-up .22s ease-out;
+      }
+      @keyframes sheet-up{ from{ transform:translateY(100%); } to{ transform:none; } }
+    }
   </style>
 
   <!-- dp-topbar -->
@@ -1542,7 +1627,8 @@
           <button type="button" class="ghost-btn m3-state" id="authorizeCancelBtn">Cancel</button>
         </div>
 
-        <p class="authorize-footnote" id="authorizeFootnote">By continuing, you allow this app to use your information in accordance with its own terms and privacy policy. You can revoke access at any time from <a href="/connected-apps.html">Settings</a>.</p>
+        <p class="authorize-footnote" id="authorizeFootnote">By continuing, you allow this app to use your information in accordance with its own terms and privacy policy. You can revoke access at any time from <a href="/connected-apps">Settings</a>.</p>
+        <p class="authorize-footnote authorize-manage"><a href="/connected-apps" id="authorizeManageLink">Manage connected apps</a></p>
       </div>
 
       <div class="card screen-card oauth-cancelled-card" id="oauthCancelledCard" style="display:none;">
@@ -2295,10 +2381,23 @@ async function refreshLegacyStatus() {
       return entry;
     }
 
+    // Link to the connected apps manager (shown for every app, official included)
+    const MANAGE_APPS_LABELS = {
+      en: "Manage connected apps", es: "Administrar aplicaciones conectadas", de: "Verbundene Apps verwalten",
+      ru: "Управление подключёнными приложениями", ja: "連携アプリを管理"
+    };
+    function renderManageAppsLink() {
+      const a = document.getElementById("authorizeManageLink");
+      if (!a) return;
+      const lang = String(document.documentElement.lang || navigator.language || "en").slice(0, 2).toLowerCase();
+      a.textContent = MANAGE_APPS_LABELS[lang] || MANAGE_APPS_LABELS.en;
+    }
+
     function renderAuthorizeClient(clientData) {
       authorizeClientImg.src = (clientData && clientData.image) || "/assets/default_client.png";
       authorizeClientImg.onerror = function () { this.src = "/assets/default_client.png"; };
       authorizeClientName.textContent = (clientData && clientData.CN) || "this app";
+      renderManageAppsLink();
 
       // Show verified badge next to name if clientverified OR official
       const isVerified = !!(clientData && (clientData.clientverified || clientData.official === true));

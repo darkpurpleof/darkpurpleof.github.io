@@ -394,6 +394,7 @@ template.innerHTML = `
     .mobile-menu.show a:nth-of-type(2) { animation-delay: 110ms; }
     .mobile-menu.show a:nth-of-type(3) { animation-delay: 150ms; }
     .mobile-menu.show a:nth-of-type(4) { animation-delay: 190ms; }
+    .mobile-menu.show a:nth-of-type(5) { animation-delay: 230ms; }
     .center.mobile-visible { animation: tb-search-in 200ms cubic-bezier(.2, .8, .2, 1); }
 
     /* press feedback */
@@ -462,6 +463,7 @@ template.innerHTML = `
         <a href="/home" data-target="/home">Home</a>
         <a href="/ugc/posts" data-target="/ugc/posts">Posts</a>
         <a href="/creator/dashboard" data-target="/creator/dashboard">Create</a>
+        <a href="/marketplace" data-target="/marketplace">Marketplace</a>
         <a href="/chat" data-target="/chat">Chats</a>
       </nav>
 
@@ -478,6 +480,7 @@ template.innerHTML = `
         <a href="/home" data-target="/home">Home</a>
         <a href="/ugc/posts" data-target="/ugc/posts">Posts</a>
         <a href="/creator/dashboard" data-target="/creator/dashboard">Create</a>
+        <a href="/marketplace" data-target="/marketplace">Marketplace</a>
         <a href="/chat" data-target="/chat">Chats</a>
       </div>
     </div>
@@ -711,6 +714,7 @@ const LOCALE_STRINGS = {
     navHome: 'Home',
     navPosts: 'Posts',
     navCreate: 'Create',
+    navMarketplace: 'Marketplace',
     navChats: 'Chats',
     login: 'Login',
     settings: 'Settings',
@@ -761,6 +765,7 @@ const LOCALE_STRINGS = {
     navHome: 'Inicio',
     navPosts: 'Publicaciones',
     navCreate: 'Crear',
+    navMarketplace: 'Marketplace',
     navChats: 'Chats',
     login: 'Iniciar sesión',
     settings: 'Ajustes',
@@ -811,6 +816,7 @@ const LOCALE_STRINGS = {
     navHome: 'Главная',
     navPosts: 'Посты',
     navCreate: 'Создать',
+    navMarketplace: 'Маркетплейс',
     navChats: 'Чаты',
     login: 'Войти',
     settings: 'Настройки',
@@ -861,6 +867,7 @@ const LOCALE_STRINGS = {
     navHome: 'Start',
     navPosts: 'Beiträge',
     navCreate: 'Erstellen',
+    navMarketplace: 'Marketplace',
     navChats: 'Chats',
     login: 'Anmelden',
     settings: 'Einstellungen',
@@ -911,6 +918,7 @@ const LOCALE_STRINGS = {
     navHome: 'ホーム',
     navPosts: '投稿',
     navCreate: '作成',
+    navMarketplace: 'マーケットプレイス',
     navChats: 'チャット',
     login: 'ログイン',
     settings: '設定',
@@ -1256,6 +1264,452 @@ document.body.appendChild(cv);
 })();
 window.DPSeasonal = { state: DPSeasonal.state, subscribe: DPSeasonal.subscribe, toggleFx: DPSeasonal.toggleFx };
 
+// ---------------------------------------------------------------------------
+// April Fools. Runs on April 1 (local date) or with ?itsnowaprilone=true (remembered for the tab);
+// ?itsnowaprilone=false turns it off again. Nothing is announced: effects start at random, or when a
+// word is typed anywhere outside a text field: ball, logo, spin, askew, dvd, zerg, gravity, float, shy.
+// Everything is visual (transforms / overlays), so whatever gets moved keeps working.
+// ---------------------------------------------------------------------------
+const DPAprilFools = (() => {
+  const SS = 'dp-aprilfools';
+  const warn = e => console.warn('[april fools]', e);
+  const rnd = (a, b) => a + Math.random() * (b - a), ri = (a, b) => Math.floor(rnd(a, b + 1)), pick = a => a[Math.floor(Math.random() * a.length)];
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const FINE = !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
+  const SKIP = 'dp-topbar,dialog,[aria-modal="true"],#ed,#pg,#dt,.ov,.dp-af,script,style,svg *';
+  const SKIPTAG = /^(SCRIPT|STYLE|NOSCRIPT|LINK|META|BR|HEAD|TEMPLATE|DP-TOPBAR|OPTION|OPTGROUP|SOURCE|TRACK|AREA|COL|COLGROUP|TBODY|THEAD|TFOOT|TR)$/;
+  const REPLACED = /^(IMG|VIDEO|CANVAS|SVG|INPUT|SELECT|TEXTAREA)$/;
+  // ownership: mv = translate is driven by gravity/float, rt = rotate is driven by spin/askew/gravity/float, dg = dodging right now
+  const mv = new WeakSet(), rt = new WeakSet(), dg = new WeakSet();
+  const undo = [], timers = [], active = {};
+  let on = false, inited = false, fake = null, styleEl = null, buf = '', pendingLogo = false, uid = 0;
+  const mouse = { x: -1, y: -1, t: performance.now(), seen: false };
+  const cnt = p => Object.keys(active).filter(k => k.startsWith(p)).length;
+
+  function mode() {
+    let q = '';
+    try { q = (new URLSearchParams(location.search).get('itsnowaprilone') || '').toLowerCase(); } catch (e) { warn(e); }
+    const yes = q === 'true' || q === '1', no = q === 'false' || q === '0' || q === 'off';
+    try { if (yes) sessionStorage.setItem(SS, '1'); else if (no) sessionStorage.removeItem(SS); } catch (e) { warn(e); }
+    if (no) return false;
+    let forced = yes;
+    try { forced = forced || sessionStorage.getItem(SS) === '1'; } catch (e) { warn(e); }
+    if (forced) return true;
+    const d = new Date(), reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    return d.getMonth() === 3 && d.getDate() === 1 && !reduce;
+  }
+
+  const fieldy = el => !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable);
+  function typing() { let a = document.activeElement; while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement; return fieldy(a); }
+  const modalOpen = () => !!document.querySelector('dialog[open],#ed.on,#pg.on,#dt.on,.ov');
+
+  // every element on the page (cards, divs, anything): visible ones by default, the whole document with o.all
+  function scan(o = {}) {
+    const W = innerWidth, H = innerHeight, nodes = document.body.getElementsByTagName('*'), out = [], fx = new Map(), skip = o.skip || [];
+    const isFixed = el => {
+      if (!el || el === document.body || el === document.documentElement) return false;
+      if (fx.has(el)) return fx.get(el);
+      const p = getComputedStyle(el).position, v = p === 'fixed' || p === 'sticky' || isFixed(el.parentElement); fx.set(el, v); return v;
+    };
+    for (let i = 0; i < nodes.length && i < 3500; i++) {
+      const el = nodes[i];
+      if (SKIPTAG.test(el.tagName) || skip.some(s => s.has(el)) || el.closest(SKIP)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 20 || r.height < 14 || r.width * r.height > W * H * (o.maxFrac || .45)) continue;
+      if (!o.all && (r.bottom < 0 || r.top > H || r.right < 0 || r.left > W)) continue;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0 || (cs.display === 'inline' && !REPLACED.test(el.tagName))) continue;
+      if (isFixed(el)) continue;
+      out.push({ el, r });
+    }
+    shuffle(out);
+    if (!o.flat) return out.slice(0, o.max || 9999);
+    const res = []; // flat: no element inside another chosen one, so nothing moves twice
+    for (const x of out) { if (res.length >= (o.max || 9999)) break; if (res.some(y => y.el.contains(x.el) || x.el.contains(y.el))) continue; res.push(x); }
+    return res;
+  }
+
+  /* ---------- shared pointer / idle tracking ---------- */
+  const touch = () => { mouse.t = performance.now(); };
+  function track(e) {
+    if (e.pointerType === 'touch' || (e.clientX === mouse.x && e.clientY === mouse.y)) return; // synthetic moves after layout changes
+    mouse.x = e.clientX; mouse.y = e.clientY; mouse.seen = true; touch();
+    if (fake) { fake.remove(); fake = null; }
+    document.documentElement.classList.remove('dp-af-nocursor');
+    if (pendingLogo && !active.logo) { pendingLogo = false; timers.push(setTimeout(logo, 3000)); } // the logo comes back after it dragged the cursor away
+  }
+
+  /* ---------- anything near the cursor recedes / anything you click gets squished (max 2 times per element) ---------- */
+  const Dodge = (() => {
+    let used = new WeakMap(), t0 = 0;
+    const n = el => used.get(el) || 0;
+    function candidate(el) { // the element under the cursor, or the nearest ancestor that still has dodges left
+      if (!el) return null;
+      if (el instanceof SVGElement && el.ownerSVGElement) el = el.ownerSVGElement;
+      if (!el.closest || el.closest(SKIP)) return null;
+      const W = innerWidth, H = innerHeight;
+      for (let e = el; e && e !== document.body && e !== document.documentElement; e = e.parentElement) {
+        if (n(e) >= 2 || mv.has(e) || dg.has(e)) continue;
+        const r = e.getBoundingClientRect();
+        if (r.width < 16 || r.height < 12) continue;
+        if (r.width * r.height > W * H * .3) return null;
+        const cs = getComputedStyle(e);
+        if (cs.position === 'fixed' || cs.position === 'sticky') return null;
+        if (cs.display === 'inline' && !REPLACED.test(e.tagName)) continue;
+        return { el: e, r };
+      }
+      return null;
+    }
+    function flee(c, x, y) {
+      const { el, r } = c, W = innerWidth, H = innerHeight, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      let vx = cx - x, vy = cy - y, l = Math.hypot(vx, vy);
+      if (l < 1) { vx = Math.random() - .5; vy = Math.random() - .5; l = Math.hypot(vx, vy); }
+      const m = rnd(60, 120), dx = clamp(vx / l * m, 8 - r.left, W - 8 - r.right), dy = clamp(vy / l * m, 8 - r.top, H - 8 - r.bottom);
+      if (Math.hypot(dx, dy) < 14) return false; // cornered, stay put
+      used.set(el, n(el) + 1); dg.add(el);
+      const to = { translate: `${dx}px ${dy}px`, scale: .88 }, home = { translate: '0px 0px', scale: 1 };
+      const a = el.animate([home, to], { duration: 260, easing: 'cubic-bezier(.2,1.4,.4,1)', fill: 'forwards' });
+      timers.push(setTimeout(() => { const b = el.animate([to, home], { duration: 450, easing: 'ease-in-out' }); a.cancel(); b.onfinish = b.oncancel = () => dg.delete(el); }, rnd(1800, 3200)));
+      return true;
+    }
+    const PTS = [[0, 0], [18, 0], [-18, 0], [0, 18], [0, -18]];
+    function onMove(e) {
+      if (e.pointerType === 'touch') return;
+      const t = performance.now(); if (t - t0 < 90) return; t0 = t;
+      for (const [px, py] of PTS) { const c = candidate(document.elementFromPoint(e.clientX + px, e.clientY + py)); if (c && flee(c, e.clientX, e.clientY)) break; }
+    }
+    function onClick(e) { // the click itself always goes through; the squish plays alongside it and never moves the hit area
+      if (!e.isTrusted) return;
+      const c = candidate(e.target); if (!c) return;
+      const el = c.el; used.set(el, n(el) + 1); dg.add(el);
+      const a = el.animate([{ scale: 1, opacity: 1 }, { scale: .6, opacity: .35, offset: .35 }, { scale: 1, opacity: 1 }], { duration: 900, easing: 'ease-in-out' });
+      a.onfinish = a.oncancel = () => dg.delete(el);
+    }
+    return {
+      start() { addEventListener('pointermove', onMove, { passive: true }); addEventListener('click', onClick, true); },
+      stop() { removeEventListener('pointermove', onMove); removeEventListener('click', onClick, true); },
+      reset() { used = new WeakMap(); }
+    };
+  })();
+
+  /* ---------- 3 FPS badly drawn pink bouncy ball (forever) ---------- */
+  function ball() {
+    if (!on || cnt('ball') >= 3) return;
+    const id = 'ball' + (++uid), S = 84, cv = document.createElement('canvas'); cv.width = cv.height = S; cv.className = 'dp-af';
+    cv.style.cssText = 'position:fixed;left:0;top:0;width:84px;height:84px;pointer-events:none;z-index:2147483000';
+    const c = cv.getContext && cv.getContext('2d'); if (!c) return;
+    document.body.appendChild(cv);
+    let x = rnd(0, Math.max(1, innerWidth - S)), y = rnd(0, Math.max(1, innerHeight - S)), vx = pick([-1, 1]) * rnd(220, 330), vy = pick([-1, 1]) * rnd(180, 280), sq = 0;
+    const wob = (r, j) => { c.beginPath(); const N = 13, st = rnd(0, 6.28); for (let i = 0; i <= N + 1; i++) { const a = st + i / N * 6.283, rr = r + rnd(-j, j), px = S / 2 + Math.cos(a) * rr * (1 + sq), py = S / 2 + Math.sin(a) * rr * (1 - sq); i ? c.lineTo(px, py) : c.moveTo(px, py); } };
+    function draw() {
+      c.clearRect(0, 0, S, S); c.lineJoin = c.lineCap = 'round';
+      c.fillStyle = '#ff8ccb'; wob(27, 3); c.fill();
+      c.strokeStyle = '#e0268a'; c.lineWidth = 3; wob(27, 3.5); c.stroke(); c.lineWidth = 2; wob(29, 4.5); c.stroke();
+      c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(S / 2 - 14 + rnd(-2, 2), S / 2 - 10 + rnd(-2, 2)); c.lineTo(S / 2 - 8 + rnd(-2, 2), S / 2 - 17 + rnd(-2, 2)); c.stroke();
+      c.strokeStyle = 'rgba(180,20,100,.45)'; c.lineWidth = 2;
+      for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(S / 2 + 4 + rnd(-3, 3), S / 2 + 8 + i * 5 + rnd(-2, 2)); c.lineTo(S / 2 + 20 + rnd(-3, 3), S / 2 - 2 + i * 5 + rnd(-2, 2)); c.stroke(); }
+    }
+    function place() { cv.style.transform = `translate(${x}px,${y}px)`; draw(); }
+    const iv = setInterval(() => { // 3 frames per second
+      const W = innerWidth, H = innerHeight; x += vx / 3; y += vy / 3; sq = 0;
+      if (x < 0) { x = 0; vx = Math.abs(vx); sq = .18; } else if (x > W - S) { x = Math.max(0, W - S); vx = -Math.abs(vx); sq = .18; }
+      if (y < 0) { y = 0; vy = Math.abs(vy); sq = -.18; } else if (y > H - S) { y = Math.max(0, H - S); vy = -Math.abs(vy); sq = -.18; }
+      place();
+    }, 333);
+    active[id] = () => { clearInterval(iv); cv.remove(); delete active[id]; }; place();
+  }
+
+  /* ---------- 3 FPS confetti (forever) ---------- */
+  function confetti() {
+    if (!on || active.confetti) return;
+    const cv = document.createElement('canvas'); cv.className = 'dp-af';
+    cv.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2147482999';
+    const c = cv.getContext && cv.getContext('2d'); if (!c) return;
+    const size = () => { cv.width = innerWidth; cv.height = innerHeight; };
+    size(); addEventListener('resize', size); document.body.appendChild(cv);
+    const COL = ['#ff5252', '#ffd740', '#ff80ab', '#40c4ff', '#e040fb', '#ff9100', '#3b0cd3'];
+    const P = Array.from({ length: clamp(Math.round(innerWidth / 9), 40, 140) }, () => ({ x: rnd(0, innerWidth), y: rnd(0, innerHeight), w: rnd(6, 12), h: rnd(10, 18), a: rnd(0, 6.28), va: rnd(-.9, .9), vx: rnd(-30, 30), vy: rnd(90, 200), col: pick(COL) }));
+    const iv = setInterval(() => { // 3 frames per second
+      const W = cv.width, H = cv.height; c.clearRect(0, 0, W, H);
+      for (const p of P) {
+        p.y += p.vy / 3; p.x += p.vx / 3 + Math.sin(p.a * 2) * 6; p.a += p.va;
+        if (p.y > H + 20) { p.y = -20; p.x = rnd(0, W); }
+        c.save(); c.translate(p.x, p.y); c.rotate(p.a); c.fillStyle = p.col; c.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); c.restore();
+      }
+    }, 333);
+    active.confetti = () => { clearInterval(iv); removeEventListener('resize', size); cv.remove(); delete active.confetti; };
+  }
+
+  /* ---------- mini logo follows the cursor forever, drags it away when you go AFK (PC only) ---------- */
+  function mkFake() {
+    const f = document.createElement('div'); f.className = 'dp-af';
+    f.style.cssText = 'position:fixed;left:0;top:0;width:16px;height:22px;pointer-events:none;z-index:2147483002';
+    f.innerHTML = '<svg width="16" height="22" viewBox="0 0 16 22"><path d="M1 1v17l4.5-4.2 3 6.7 3-1.4-3-6.5H15z" fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+    document.body.appendChild(f); return f;
+  }
+  function logo() {
+    if (!on || active.logo || !FINE) return;
+    const el = document.createElement('div'); el.className = 'dp-af';
+    el.style.cssText = "position:fixed;left:0;top:0;width:22px;height:22px;border-radius:5px;background:#6a1b9a url('/org-owner.jpg') center/cover;border:1px solid rgba(255,255,255,.35);box-shadow:0 2px 6px rgba(0,0,0,.4);pointer-events:none;z-index:2147483001;opacity:0;transition:opacity .3s";
+    document.body.appendChild(el);
+    let x = mouse.seen ? mouse.x + 24 : -50, y = mouse.seen ? mouse.y + 24 : -50, m = 'follow', last = performance.now(), raf, ex = 0, ey = 0, vs = 0, gone = false;
+    const AFK = rnd(7000, 12000);
+    const exit = () => { const W = innerWidth, H = innerHeight, d = [x, W - x, y, H - y], i = d.indexOf(Math.min(...d)); return [[-60, y], [W + 60, y], [x, -60], [x, H + 60]][i]; };
+    function walk(dt, acc) {
+      vs = Math.min(520, vs + acc * dt); const dx = ex - x, dy = ey - y, d = Math.hypot(dx, dy);
+      if (d < 8) return true;
+      const s = Math.min(d, vs * dt); x += dx / d * s; y += dy / d * s; return false;
+    }
+    function stop() {
+      if (gone) return; gone = true; cancelAnimationFrame(raf); el.remove(); if (fake) { fake.remove(); fake = null; } delete active.logo;
+      if (on) pendingLogo = true; // it will be back as soon as the mouse moves again
+    }
+    function loop(now) {
+      if (gone) return;
+      const dt = Math.min(.05, (now - last) / 1000); last = now; const idle = now - mouse.t;
+      if (m === 'follow') {
+        if (mouse.seen) {
+          el.style.opacity = 1; const k = Math.min(1, dt * 7); x += (mouse.x + 18 - x) * k; y += (mouse.y + 18 - y) * k;
+          if (idle > AFK) m = 'grab';
+        }
+      } else if (m === 'grab') {
+        if (idle < AFK - 1500) m = 'follow';
+        else {
+          const k = Math.min(1, dt * 8); x += (mouse.x + 6 - x) * k; y += (mouse.y + 8 - y) * k;
+          if (Math.hypot(mouse.x + 6 - x, mouse.y + 8 - y) < 3) { m = 'drag'; fake = mkFake(); document.documentElement.classList.add('dp-af-nocursor'); [ex, ey] = exit(); vs = 60; }
+        }
+      } else if (m === 'drag') {
+        if (!fake) { m = 'leave'; [ex, ey] = exit(); vs = 200; } // the real mouse moved: cursor is back, logo runs
+        else {
+          const end = walk(dt, 260); fake.style.transform = `translate(${x - 6}px,${y - 8}px)`;
+          if (end) { stop(); return; } // cursor stays hidden until the mouse moves again
+        }
+      } else if (walk(dt, 300)) { stop(); return; }
+      el.style.transform = `translate(${x}px,${y}px)`; raf = requestAnimationFrame(loop);
+    }
+    active.logo = stop; raf = requestAnimationFrame(loop);
+  }
+
+  /* ---------- spinning content / askew: they never stop, and they pick any element in the whole document ---------- */
+  function spin() {
+    scan({ all: true, max: ri(3, 6), maxFrac: .35, skip: [rt] }).forEach(({ el }) => {
+      rt.add(el);
+      const a = el.animate([{ rotate: '0deg' }, { rotate: `${pick([-1, 1]) * 360}deg` }], { duration: rnd(3000, 12000), iterations: Infinity, easing: 'linear' });
+      undo.push(() => { a.cancel(); rt.delete(el); });
+    });
+  }
+  function askew() {
+    scan({ all: true, max: ri(15, 30), maxFrac: .6, skip: [rt] }).forEach(({ el, r }) => {
+      rt.add(el);
+      const big = r.width * r.height > innerWidth * innerHeight * .35, deg = +(rnd(-5, 5) * (big ? .3 : 1)).toFixed(2), sr = el.style.rotate;
+      const a = el.animate([{ rotate: '0deg' }, { rotate: `${deg}deg` }], { duration: 500, easing: 'ease-out', fill: 'forwards' });
+      a.onfinish = () => { el.style.rotate = `${deg}deg`; a.cancel(); };
+      undo.push(() => { a.cancel(); el.style.rotate = sr; rt.delete(el); });
+    });
+  }
+
+  /* ---------- DVD screensaver (forever, up to 2) ---------- */
+  function dvd() {
+    if (!on || cnt('dvd') >= 2) return;
+    const id = 'dvd' + (++uid), w = 130, h = 64, el = document.createElement('div'); el.className = 'dp-af';
+    el.style.cssText = 'position:fixed;left:0;top:0;width:130px;height:64px;pointer-events:none;z-index:2147483000';
+    el.innerHTML = '<svg viewBox="0 0 130 64" width="130" height="64"><text x="65" y="38" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-style="italic" font-size="44" fill="currentColor">DVD</text><ellipse cx="65" cy="52" rx="46" ry="8" fill="currentColor"/><text x="65" y="55.5" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="10" fill="#000">VIDEO</text></svg>';
+    document.body.appendChild(el);
+    const cols = ['#ff3b30', '#bd34c761', '#0a84ff', '#ffcc00', '#bf5af2', '#ff9f0a', '#64d2ff'];
+    let ci = ri(0, cols.length - 1), x = rnd(0, Math.max(1, innerWidth - w)), y = rnd(0, Math.max(1, innerHeight - h)), vx = pick([-1, 1]) * rnd(130, 190), vy = pick([-1, 1]) * rnd(100, 150), last = performance.now(), raf;
+    el.style.color = cols[ci];
+    function loop(now) {
+      const dt = Math.min(.05, (now - last) / 1000); last = now; const W = innerWidth, H = innerHeight; let hx = false, hy = false;
+      x += vx * dt; y += vy * dt;
+      if (x < 0) { x = 0; vx = Math.abs(vx); hx = true; } else if (x > W - w) { x = Math.max(0, W - w); vx = -Math.abs(vx); hx = true; }
+      if (y < 0) { y = 0; vy = Math.abs(vy); hy = true; } else if (y > H - h) { y = Math.max(0, H - h); vy = -Math.abs(vy); hy = true; }
+      if (hx || hy) { ci = (ci + 1) % cols.length; el.style.color = cols[ci]; if (hx && hy) el.animate([{ scale: 1 }, { scale: 1.6 }, { scale: 1 }], { duration: 600 }); }
+      el.style.transform = `translate(${x}px,${y}px)`; raf = requestAnimationFrame(loop);
+    }
+    active[id] = () => { cancelAnimationFrame(raf); el.remove(); delete active[id]; };
+    raf = requestAnimationFrame(loop);
+  }
+
+  /* ---------- zerg rush: a swarm of rings eats holes into every element of the page, forever; click them to squash ---------- */
+  const Zerg = (() => {
+    const COL = ['#ea4335', '#4285f4', '#fbbc05', '#771cc1'], bugs = [], bitten = new Map();
+    let raf = 0, last = 0, pool = [], poolAt = -1e9, pending = 0, had = false;
+    const maskOK = !!(window.CSS && CSS.supports && CSS.supports('mask-image', 'radial-gradient(#000,#000)'));
+    const getPool = now => { if (now - poolAt > 1500) { pool = scan({ max: 500, maxFrac: .6 }).map(x => x.el); poolAt = now; } return pool; };
+    const bitesOf = el => (bitten.get(el) || { bites: [] }).bites.length;
+    const pickTarget = now => { const p = getPool(now).filter(el => el.isConnected && bitesOf(el) < 10); return p.length ? pick(p) : null; };
+    function retarget(b, now) { b.tgt = pickTarget(now); b.ox = rnd(.15, .85); b.oy = rnd(.15, .85); b.since = now; b.chew = 0; }
+    function kill(b) { if (b.dead) return; b.dead = true; b.el.classList.add('dp-af-splat'); setTimeout(() => b.el.remove(), 260); }
+    function spawn(now) {
+      const W = innerWidth, H = innerHeight, p = [[rnd(0, W), -24], [W + 24, rnd(0, H)], [rnd(0, W), H + 24], [-24, rnd(0, H)]][ri(0, 3)];
+      const el = document.createElement('div'); el.className = 'dp-af dp-af-bug'; el.style.borderColor = pick(COL); document.body.appendChild(el);
+      const b = { el, x: p[0], y: p[1], tgt: null, ox: 0, oy: 0, sp: rnd(90, 150), chew: 0, since: now, rt: 0, wx: undefined, wt: 0, dead: false };
+      retarget(b, now);
+      el.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); kill(b); });
+      bugs.push(b); had = true;
+    }
+    function bite(el, r, x, y) {
+      let st = bitten.get(el);
+      if (!st) { st = { bites: [], o: el.style.opacity, mi: el.style.maskImage, mc: el.style.maskComposite, wmi: el.style.webkitMaskImage, wmc: el.style.webkitMaskComposite }; bitten.set(el, st); }
+      st.bites.push({ x, y, r: clamp(Math.min(r.width, r.height) * .2, 9, 30) * rnd(.8, 1.2) });
+      if (maskOK) {
+        const g = st.bites.map(b => `radial-gradient(circle ${b.r}px at ${b.x}px ${b.y}px,transparent 96%,#000 100%)`).join(',');
+        el.style.maskImage = g; el.style.webkitMaskImage = g; el.style.maskComposite = 'intersect'; el.style.webkitMaskComposite = st.bites.map(() => 'source-in').join(',');
+      } else el.style.opacity = String(Math.max(.35, 1 - st.bites.length * .08));
+    }
+    function gg() { const g = document.createElement('div'); g.className = 'dp-af dp-af-gg'; g.textContent = 'GG'; document.body.appendChild(g); setTimeout(() => g.remove(), 1900); }
+    function loop(now) {
+      const dt = Math.min(.05, (now - last) / 1000); last = now; const W = innerWidth, H = innerHeight;
+      for (let i = bugs.length - 1; i >= 0; i--) {
+        const b = bugs[i]; if (b.dead) { bugs.splice(i, 1); continue; }
+        let r = b.tgt && b.tgt.isConnected ? b.tgt.getBoundingClientRect() : null, px, py;
+        const out = !r || r.bottom < 10 || r.top > H - 10 || r.right < 10 || r.left > W - 10 || r.width < 4;
+        if ((out || now - b.since > 4500 || (b.tgt && bitesOf(b.tgt) >= 10)) && now > b.rt) { b.rt = now + 400; retarget(b, now); r = b.tgt ? b.tgt.getBoundingClientRect() : null; }
+        if (r && !(r.bottom < 0 || r.top > H || r.right < 0 || r.left > W)) { px = r.left + r.width * b.ox; py = r.top + r.height * b.oy; }
+        else { if (b.wx === undefined || now > b.wt) { b.wx = rnd(20, W - 20); b.wy = rnd(20, H - 20); b.wt = now + 2500; } px = b.wx; py = b.wy; r = null; } // nothing left to eat here: roam
+        const dx = px - b.x, dy = py - b.y, d = Math.hypot(dx, dy);
+        if (d > 5) { const s = Math.min(d, b.sp * dt); b.x += dx / d * s + Math.sin(now / 90 + b.ox * 20) * .6; b.y += dy / d * s + Math.cos(now / 80 + b.oy * 20) * .6; }
+        else if (r) { b.chew += dt; if (b.chew > .5) { b.chew = 0; bite(b.tgt, r, b.x - r.left, b.y - r.top); if (bitesOf(b.tgt) >= 10) retarget(b, now); } }
+        b.el.style.transform = `translate(${b.x - 9}px,${b.y - 9}px)`;
+      }
+      if (!bugs.length && !pending) { raf = 0; if (had) { had = false; gg(); } return; }
+      raf = requestAnimationFrame(loop);
+    }
+    function start() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+    function wave(n) {
+      if (!on) return;
+      for (let i = 0; i < n; i++) { pending++; timers.push(setTimeout(() => { pending--; if (on && bugs.length < 40) spawn(performance.now()); start(); }, i * rnd(150, 450))); }
+    }
+    function reset() { cancelAnimationFrame(raf); raf = 0; bugs.splice(0).forEach(b => b.el.remove()); bitten.forEach((st, el) => { el.style.opacity = st.o; el.style.maskImage = st.mi; el.style.maskComposite = st.mc; el.style.webkitMaskImage = st.wmi; el.style.webkitMaskComposite = st.wmc; }); bitten.clear(); pending = 0; had = false; }
+    return { wave, reset, count: () => bugs.length };
+  })();
+
+  /* ---------- gravity / floating: elements fall and stay piled up, or drift around forever (transforms only, all still work) ---------- */
+  const bodies = [], piles = new Map();
+  let engRaf = 0, engLast = 0;
+  const put = p => { p.el.style.translate = `${p.dx}px ${p.dy}px`; p.el.style.rotate = `${p.rot}deg`; };
+  function engine(now) {
+    const dt = Math.min(.04, (now - engLast) / 1000); engLast = now;
+    for (let i = bodies.length - 1; i >= 0; i--) {
+      const p = bodies[i]; if (now < p.t0) continue;
+      if (p.kind === 'float') {
+        const k = Math.min(1, (now - p.t0) / 1500);
+        p.dx += p.vx * dt * k; p.dy += p.vy * dt * k; p.rot += p.vr * dt * k;
+        if (p.dx < p.mnx) { p.dx = p.mnx; p.vx = Math.abs(p.vx); } else if (p.dx > p.mxx) { p.dx = p.mxx; p.vx = -Math.abs(p.vx); }
+        if (p.dy < p.mny) { p.dy = p.mny; p.vy = Math.abs(p.vy); } else if (p.dy > p.mxy) { p.dy = p.mxy; p.vy = -Math.abs(p.vy); }
+        if (Math.abs(p.rot) > 20) { p.rot = clamp(p.rot, -20, 20); p.vr = -p.vr; }
+        put(p); continue;
+      }
+      const c = p.c;
+      p.vy += 2200 * dt; p.dy += p.vy * dt; p.dx += p.vx * dt; p.rot += p.vr * dt;
+      if (Math.abs(p.rot) > 25) { p.rot = clamp(p.rot, -25, 25); p.vr = -p.vr; }
+      const L = p.l + p.dx;
+      if (L < c.sx) { p.dx += c.sx - L; p.vx = Math.abs(p.vx); } else if (L + p.w > c.sx + c.W) { p.dx -= L + p.w - c.sx - c.W; p.vx = -Math.abs(p.vx); }
+      const c0 = clamp(Math.floor((p.l + p.dx - c.sx) / c.cw), 0, c.cols - 1), c1 = clamp(Math.floor((p.l + p.dx + p.w - c.sx) / c.cw), 0, c.cols - 1);
+      let top = 0; for (let k = c0; k <= c1; k++) top = Math.max(top, c.colH[k]);
+      const pile = c.floorY - top, bottom = p.t + p.h + p.dy;
+      if (bottom >= pile) {
+        p.dy += pile - bottom;
+        if (Math.abs(p.vy) < 140 || pile - p.h < c.sy) { p.done = true; p.rot = rnd(-12, 12); for (let k = c0; k <= c1; k++) c.colH[k] = c.floorY - (p.t + p.dy); }
+        else { p.vy *= -.3; p.vx *= .6; p.vr *= .5; }
+      }
+      put(p);
+      if (p.done) bodies.splice(i, 1); // settled for good: the inline transform stays, no more work per frame
+    }
+    engRaf = bodies.length ? requestAnimationFrame(engine) : 0;
+  }
+  function physBatch(kind) {
+    const its = scan({ flat: true, max: kind === 'fall' ? 40 : 30, maxFrac: .3, skip: [mv, rt] }); if (its.length < 2) return;
+    if (kind === 'float' && bodies.filter(b => b.kind === 'float').length > 120) return;
+    const sx = scrollX, sy = scrollY, W = innerWidth, H = innerHeight, now = performance.now(), floorY = sy + H, key = Math.round(floorY), cols = 48;
+    if (!piles.has(key)) piles.set(key, new Float32Array(cols));
+    const c = { sx, sy, W, H, floorY, cols, cw: W / cols, colH: piles.get(key) };
+    its.sort((a, b) => (b.r.bottom) - (a.r.bottom)); // lowest first so they land first
+    its.forEach(({ el, r }, i) => {
+      mv.add(el); rt.add(el);
+      const st = el.style.translate, sr = el.style.rotate;
+      const p = { kind, el, l: r.left + sx, t: r.top + sy, w: r.width, h: r.height, dx: 0, dy: 0, vx: 0, vy: 0, rot: 0, vr: 0, done: false, t0: now + (kind === 'fall' ? i * 35 + rnd(0, 400) : 0), c };
+      if (kind === 'fall') { p.vx = rnd(-60, 60); p.vr = rnd(-40, 40); }
+      else {
+        p.vx = rnd(-50, 50); p.vy = rnd(-90, -20); p.vr = rnd(-14, 14);
+        p.mnx = sx - p.l; p.mxx = sx + W - (p.l + p.w); p.mny = sy - p.t; p.mxy = sy + H - (p.t + p.h);
+        if (p.mxx < p.mnx) p.mnx = p.mxx = 0; if (p.mxy < p.mny) p.mny = p.mxy = 0;
+      }
+      bodies.push(p);
+      undo.push(() => { el.style.translate = st; el.style.rotate = sr; mv.delete(el); rt.delete(el); });
+    });
+    if (!engRaf) { engLast = performance.now(); engRaf = requestAnimationFrame(engine); }
+  }
+  const gravity = () => physBatch('fall'), floatFx = () => physBatch('float');
+
+  /* ---------- scheduling + invisible typed triggers ---------- */
+  const EFFECTS = [
+    { n: 'ball', w: 3, ok: () => cnt('ball') < 3, f: ball },
+    { n: 'confetti', w: 2, ok: () => !active.confetti, f: confetti },
+    { n: 'logo', w: 2, ok: () => FINE && !active.logo && !pendingLogo, f: logo },
+    { n: 'dvd', w: 1.5, ok: () => cnt('dvd') < 2, f: dvd },
+    { n: 'zerg', w: 3, ok: () => Zerg.count() < 30, f: () => Zerg.wave(ri(6, 10)) },
+    { n: 'spin', w: 3, f: spin }, { n: 'askew', w: 3, f: askew },
+    { n: 'gravity', w: 2, f: gravity }, { n: 'float', w: 2, f: floatFx }
+  ];
+  function fire() {
+    if (!on || document.hidden || typing() || modalOpen()) return;
+    const opts = EFFECTS.filter(e => !e.ok || e.ok());
+    let r = Math.random() * opts.reduce((s, e) => s + e.w, 0);
+    for (const e of opts) if ((r -= e.w) <= 0) { try { e.f(); } catch (err) { warn(err); } break; }
+  }
+  function schedule(first) {
+    timers.push(setTimeout(() => { fire(); if (on) schedule(false); }, first ? rnd(3000, 6000) : rnd(9000, 22000)));
+  }
+  const run = n => () => { const e = EFFECTS.find(x => x.n === n); try { if (e && (!e.ok || e.ok())) e.f(); } catch (err) { warn(err); } };
+  const WORDS = { ball: run('ball'), confetti: run('confetti'), logo: run('logo'), spin: run('spin'), askew: run('askew'), dvd: run('dvd'), zerg: run('zerg'), gravity: run('gravity'), float: run('float'), shy: () => Dodge.reset(), aprilfools: fire };
+  function onKey(e) {
+    touch();
+    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || !e.key || e.key.length !== 1) return;
+    const t = e.composedPath ? e.composedPath()[0] : e.target;
+    if (fieldy(t)) { buf = ''; return; }
+    buf = (buf + e.key.toLowerCase()).slice(-12);
+    for (const w in WORDS) if (buf.endsWith(w)) { buf = ''; WORDS[w](); break; }
+  }
+
+  const CSS_TEXT = `
+    html.dp-af-nocursor, html.dp-af-nocursor * { cursor: none !important; }
+    .dp-af-bug { position: fixed; left: 0; top: 0; width: 18px; height: 18px; border: 4px solid; border-radius: 50%; box-sizing: border-box; z-index: 2147483001; cursor: crosshair; touch-action: none; animation: dp-af-wob .35s linear infinite; }
+    .dp-af-bug::after { content: ''; position: absolute; inset: -9px; border-radius: 50%; }
+    .dp-af-splat { pointer-events: none; animation: dp-af-splat .25s ease-out forwards; }
+    @keyframes dp-af-wob { 50% { scale: 1.15 .85; } }
+    @keyframes dp-af-splat { to { scale: 2.4; opacity: 0; } }
+    .dp-af-gg { position: fixed; left: 50%; top: 40%; translate: -50% -50%; font: 900 96px/1 system-ui, sans-serif; color: #fff; text-shadow: 0 4px 24px rgba(0,0,0,.6); pointer-events: none; z-index: 2147483002; animation: dp-af-gg 1.8s ease-out forwards; }
+    @keyframes dp-af-gg { 0% { opacity: 0; scale: .6; } 15% { opacity: 1; scale: 1.1; } 100% { opacity: 0; scale: 1; } }`;
+
+  function init() {
+    if (inited || !mode()) return;
+    inited = true; on = true;
+    document.documentElement.setAttribute('data-april-fools', '');
+    styleEl = document.createElement('style'); styleEl.id = 'dp-af-css'; styleEl.textContent = CSS_TEXT; document.head.appendChild(styleEl);
+    addEventListener('pointermove', track, { passive: true });
+    ['pointerdown', 'wheel', 'scroll'].forEach(ev => addEventListener(ev, touch, { passive: true, capture: true }));
+    addEventListener('keydown', onKey);
+    Dodge.start(); schedule(true);
+  }
+  function destroy() { // only used when the topbar is removed or the page is taken over: puts everything back
+    if (!inited) return;
+    inited = false; on = false; pendingLogo = false;
+    timers.forEach(clearTimeout); timers.length = 0;
+    Object.values(active).slice().forEach(f => { try { f(); } catch (e) { warn(e); } });
+    cancelAnimationFrame(engRaf); engRaf = 0; bodies.length = 0; piles.clear();
+    undo.splice(0).forEach(f => { try { f(); } catch (e) { warn(e); } });
+    Zerg.reset(); Dodge.stop();
+    removeEventListener('pointermove', track); removeEventListener('keydown', onKey);
+    ['pointerdown', 'wheel', 'scroll'].forEach(ev => removeEventListener(ev, touch, true));
+    if (fake) { fake.remove(); fake = null; }
+    document.documentElement.classList.remove('dp-af-nocursor'); document.documentElement.removeAttribute('data-april-fools');
+    if (styleEl) { styleEl.remove(); styleEl = null; }
+  }
+  return { init, destroy };
+})();
+
 class DPTopbar extends HTMLElement {
   constructor() {
     super();
@@ -1303,6 +1757,7 @@ this._applyWebViewMode();
     this._seasonUnsub = DPSeasonal.subscribe(() => this._renderSeason());
     // no seasonal effects on legacy pages
     if (!this._legacy) DPSeasonal.init();
+    if (!this._legacy) DPAprilFools.init();
     this._renderSeason();
     this._setLocale(this._getBrowserLocale(), { redirect: false });
 
@@ -1345,6 +1800,7 @@ this._applyWebViewMode();
   disconnectedCallback() {
     if (this._authUnsub) this._authUnsub();
     if (this._seasonUnsub) this._seasonUnsub();
+    DPAprilFools.destroy();
     document.removeEventListener('click', this._boundOnDocumentClick, true);
     window.removeEventListener('keydown', this._boundOnWindowKeydown);
     window.removeEventListener('resize', this._boundOnResize);
@@ -1450,12 +1906,18 @@ this._applyWebViewMode();
   }
 
   _wireUI() {
+    this._shadow.addEventListener('click', e => {
+      if (!this._isTermsPage()) return;
+      const a = e.composedPath().find(n => n && n.tagName === 'A');
+      if (a) e.preventDefault();
+    }, true);
+
     this.$coin.addEventListener('click', e => {
       if (this._pageLocked) return;
       e.stopPropagation();
       if (this.$coinDropdown.contains(e.target)) return;
       if (!this._currentUser && !this._deactivated) {
-        window.location.href = this._localizePath('/login');
+        this._go(this._localizePath('/login'));
         return;
       }
       this._toggleCoinDropdown();
@@ -1469,7 +1931,7 @@ this._applyWebViewMode();
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         if (!this._currentUser && !this._deactivated) {
-          window.location.href = this._localizePath('/login');
+          this._go(this._localizePath('/login'));
           return;
         }
         this._toggleCoinDropdown();
@@ -1540,7 +2002,7 @@ this._applyWebViewMode();
         if (this._pageLocked) return;
         e.stopPropagation();
         if (!this._currentUser && !this._deactivated) {
-          window.location.href = this._localizePath('/login');
+          this._go(this._localizePath('/login'));
           return;
         }
         this._toggleCoinDropdown();
@@ -1555,7 +2017,7 @@ this._applyWebViewMode();
         if (this._pageLocked) return;
         e.preventDefault();
         const target = this._resolveNavigationTarget(a);
-        if (target) window.location.href = target;
+        if (target) this._go(target);
       });
     });
 
@@ -1563,7 +2025,7 @@ this._applyWebViewMode();
     this._openProfileSheetForEmail = async (email) => {
     if (!email) {
       // No user email — open login instead
-      window.location.href = this._localizePath('/login');
+      this._go(this._localizePath('/login'));
       return;
     }
 
@@ -1607,25 +2069,25 @@ this._applyWebViewMode();
     this.$brand.addEventListener('click', e => {
       if (this._pageLocked) return;
       e.preventDefault();
-      window.location.href = this._localizePath('/home');
+      this._go(this._localizePath('/home'));
     });
 
     if (this.$legacyReturn) this.$legacyReturn.addEventListener('click', e => {
       if (this._pageLocked) return;
       e.preventDefault();
-      window.location.href = this._localizePath('/home');
+      this._go(this._localizePath('/home'));
     });
 
     this.$login.addEventListener('click', e => {
       if (this._pageLocked) return;
       e.preventDefault();
-      window.location.href = this._localizePath('/login');
+      this._go(this._localizePath('/login'));
     });
 
     this.$edit.addEventListener('click', e => {
       if (this._pageLocked) return;
       e.preventDefault();
-      window.location.href = this._localizePath('/profile');
+      this._go(this._localizePath('/profile'));
     });
 
     this.$logout.addEventListener('click', async () => {
@@ -1649,37 +2111,37 @@ this._applyWebViewMode();
     if (this.$settings) this.$settings.addEventListener('click', e => {
       if (this._pageLocked) return;
       e.preventDefault();
-      window.location.href = this._localizePath('/my/account');
+      this._go(this._localizePath('/my/account'));
     });
     if (this.$migrateLink) this.$migrateLink.addEventListener('click', e => {
       if (this._pageLocked) return;
       e.preventDefault();
-      window.location.href = this._localizePath('/migrate');
+      this._go(this._localizePath('/migrate'));
     });
     if (this.$connections) this.$connections.addEventListener('click', e => {
       if (this._pageLocked) return;
       e.preventDefault();
-      window.location.href = this._localizePath('/connections');
+      this._go(this._localizePath('/connections'));
     });
     if (this.$support) {
   this.$support.addEventListener("click", e => {
     if (this._pageLocked) return;
 
     e.preventDefault();
-    window.location.href = this._localizePath("/support");
+    this._go(this._localizePath("/support"));
   });
 }
 
     if (this.$manageBlocked) this.$manageBlocked.addEventListener('click', e => {
       if (this._pageLocked) return;
       e.preventDefault();
-      window.location.href = this._localizePath('/manageblockedusers');
+      this._go(this._localizePath('/manageblockedusers'));
     });
 
     if (this.$beta) this.$beta.addEventListener('click', e => {
       if (this._pageLocked) return;
       e.preventDefault();
-      window.location.href = this._localizePath('/creator/beta-features');
+      this._go(this._localizePath('/creator/beta-features'));
     });
 
     if (this.$drawerClose) this.$drawerClose.addEventListener('click', e => { e.stopPropagation(); this._closeMobileMenu(); });
@@ -1723,7 +2185,7 @@ this._applyWebViewMode();
       if (this._pageLocked) return;
       e.stopPropagation();
       if (!this._currentUserEmail) {
-        window.location.href = this._localizePath('/login');
+        this._go(this._localizePath('/login'));
         return;
       }
       if (this.$searchInput.value.trim()) {
@@ -1734,7 +2196,7 @@ this._applyWebViewMode();
     this.$searchInput.addEventListener('input', e => {
       if (this._pageLocked) return;
       if (!this._currentUserEmail) {
-        window.location.href = this._localizePath('/login');
+        this._go(this._localizePath('/login'));
         return;
       }
       this._updateSearchHintVisibility();
@@ -1767,7 +2229,7 @@ this._applyWebViewMode();
         const query = String(this.$searchInput?.value || '').trim();
         if (!query) return;
         const discoverPath = this._localizePath(`/discover?q=${encodeURIComponent(query)}`);
-        window.location.href = discoverPath;
+        this._go(discoverPath);
       }
     });
 
@@ -1775,7 +2237,7 @@ this._applyWebViewMode();
       if (this._pageLocked) return;
       e.stopPropagation();
       if (!this._currentUserEmail) {
-        window.location.href = this._localizePath('/login');
+        this._go(this._localizePath('/login'));
         return;
       }
       if (this.$searchInput.value.trim()) {
@@ -1848,7 +2310,7 @@ this._applyWebViewMode();
     }
 
     if (!this._currentUserEmail) {
-      window.location.href = this._localizePath('/login');
+      this._go(this._localizePath('/login'));
       return;
     }
 
@@ -2095,7 +2557,7 @@ this._applyWebViewMode();
     item.appendChild(text);
 
     item.addEventListener('click', () => {
-      window.location.href = this._localizePath(`/viewprofile?profile=${encodeURIComponent(user.email)}`);
+      this._go(this._localizePath(`/viewprofile?profile=${encodeURIComponent(user.email)}`));
     });
     return item;
   }
@@ -2159,7 +2621,7 @@ this._applyWebViewMode();
       item.appendChild(iconWrap);
       item.appendChild(text);
       item.addEventListener('click', () => {
-        window.location.href = preset.href;
+        this._go(preset.href);
       });
 
       presetList.appendChild(item);
@@ -2195,7 +2657,7 @@ this._applyWebViewMode();
         chip.type = 'button';
         chip.textContent = suggestion;
         chip.addEventListener('click', () => {
-          window.location.href = this._localizePath(`/discover?q=${encodeURIComponent(suggestion)}`);
+          this._go(this._localizePath(`/discover?q=${encodeURIComponent(suggestion)}`));
         });
         chipRow.appendChild(chip);
       });
@@ -2527,6 +2989,21 @@ this._applyWebViewMode();
     this._applyTheme(saved);
   }
 
+  /** /terms, /terms-de, /terms-* (optionally behind /es|/ru|/de|/ja): the topbar must not send the user anywhere. */
+  _isTermsPage() {
+    const path = (window.location.pathname || '/')
+      .replace(LOCALE_PATH_RX, '')
+      .replace(/\.html$/i, '')
+      .replace(/\/+$/, '') || '/';
+    return /^\/terms(?:-[a-z0-9-]+)?(?:\/|$)/i.test(path);
+  }
+
+  /** Single exit point for every topbar navigation. */
+  _go(url) {
+    if (!url || this._isTermsPage()) return;
+    window.location.href = url;
+  }
+
   _isReactivatePath() {
     const path = String(window.location.pathname || '').replace(/\.html$/, '').replace(/\/+/g, '/');
     return /^(?:\/(?:es|ru|de|ja))?\/reactivate(?:\/|$)/i.test(path);
@@ -2566,7 +3043,7 @@ this._applyWebViewMode();
   }
 
   _shouldRedirectToReactivate() {
-    if (this._isReactivatePath()) return false;
+    if (this._isReactivatePath() || this._isTermsPage()) return false;
     try {
       if (sessionStorage.getItem('reactivate_ticket')) return true;
     } catch (_) {}
@@ -2574,7 +3051,7 @@ this._applyWebViewMode();
   }
 
   _redirectToReactivate() {
-    if (this._isReactivatePath()) return;
+    if (this._isReactivatePath() || this._isTermsPage()) return;
     const target = this._localizePath('/reactivate');
     window.location.replace(target);
   }
@@ -2670,7 +3147,7 @@ this._applyWebViewMode();
     if (this.$mobileCoinBtn) this.$mobileCoinBtn.setAttribute('aria-label', strings.mobileCoinAria);
     if (this.$coinLabel) this.$coinLabel.textContent = strings.balanceLabel;
 
-    const navLabels = [strings.navHome, strings.navPosts, strings.navCreate, strings.navChats];
+    const navLabels = [strings.navHome, strings.navPosts, strings.navCreate, strings.navMarketplace, strings.navChats];
     this._shadow.querySelectorAll('.nav a').forEach((a, index) => {
       if (navLabels[index]) a.textContent = navLabels[index];
       a.href = this._localizePath(a.getAttribute('data-target') || a.getAttribute('href'));
@@ -2740,6 +3217,7 @@ this._applyWebViewMode();
 
   _maybeRedirectForLocale() {
     try {
+      if (this._isTermsPage()) return;
       const pathname = window.location.pathname || '/';
       // Avoid redirecting for static assets or special paths
       const ignoredPrefixes = ['/assets/', '/org-owner.jpg', '/favicon', '/site.webmanifest', '/manifest', '/robots.txt', '/extras/', '/public/', '/flatpak/', '/release/', '/downloads/', '/legacy/', '/system/'];
@@ -3229,6 +3707,7 @@ this._applyWebViewMode();
     if (this._pageLocked) return;
     this._pageLocked = true;
     try { DPSeasonal.destroy(); } catch (_) {}
+    try { DPAprilFools.destroy(); } catch (e) { console.warn('April Fools cleanup failed', e); }
 
     try {
       if (this._authUnsub) {

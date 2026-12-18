@@ -214,6 +214,14 @@
     .confirm-meta .c-title{font-weight:600;font-size:15px;}
     .confirm-meta .c-by{font-size:12px;color:var(--muted);margin-top:3px;}
     .confirm-meta .c-desc{font-size:12px;color:var(--muted);margin-top:6px;}
+    .confirm-row.bundle{flex-direction:column;align-items:stretch;gap:0;padding:0;}
+    .bundle-head{display:flex;gap:14px;align-items:center;padding:14px;}
+    .bundle-head > img{width:64px;height:64px;border-radius:var(--ctrl-radius);object-fit:cover;border:1px solid var(--border);flex-shrink:0;}
+    .bundle-list{border-top:1px solid var(--divider);max-height:280px;overflow-y:auto;}
+    .bundle-item{display:flex;gap:12px;align-items:center;padding:12px 14px;}
+    .bundle-item + .bundle-item{border-top:1px solid var(--divider);}
+    .bundle-item > img{width:44px;height:44px;border-radius:var(--ctrl-radius);object-fit:cover;border:1px solid var(--border);flex-shrink:0;}
+    .bundle-item .c-title{font-size:13px;}
 
     /* ── Success / You're all set ── */
     .success-icon{
@@ -408,6 +416,11 @@
       descRole: "It will appear publicly on your profile",
       descBundle: "Included content for the DarkPurpleOF's Website",
       descDefault: "After you redeem this code, the item will be added to your account immediately.",
+      bundleTitle: "Bundle",
+      headingBundle: "This bundle includes",
+      addedBundle: "{n} items have been added to your account.",
+      addedBundleCoins: "{n} items and {c} coins (DF$) have been added to your account.",
+      detailBundleItems: "You can find them in your library.",
       by: "by {name}", system: "System",
       coinsTitle: "{n} Coins",
       addedLegacy: "{n} coins have been added to your account.",
@@ -457,6 +470,11 @@
       descRole: "Aparecerá públicamente en tu perfil",
       descBundle: "Contenido incluido para DarkPurpleOF's Website",
       descDefault: "Después de canjear este código, el artículo se agregará de inmediato a tu cuenta.",
+      bundleTitle: "Paquete",
+      headingBundle: "Este paquete incluye",
+      addedBundle: "Se agregaron {n} artículos a tu cuenta.",
+      addedBundleCoins: "Se agregaron {n} artículos y {c} monedas (DF$) a tu cuenta.",
+      detailBundleItems: "Los encontrarás en tu biblioteca.",
       by: "por {name}", system: "Sistema",
       coinsTitle: "{n} monedas",
       addedLegacy: "Se agregaron {n} monedas a tu cuenta.",
@@ -506,6 +524,11 @@
       descRole: "Она будет отображаться в вашем профиле",
       descBundle: "Включённый контент для DarkPurpleOF's Website",
       descDefault: "После активации этого кода предмет сразу будет добавлен в ваш аккаунт.",
+      bundleTitle: "Набор",
+      headingBundle: "В этот набор входит",
+      addedBundle: "Предметов добавлено на ваш аккаунт: {n}.",
+      addedBundleCoins: "Предметов: {n} и монет: {c} (DF$) добавлены на ваш аккаунт.",
+      detailBundleItems: "Они находятся в вашей библиотеке.",
       by: "от {name}", system: "Система",
       coinsTitle: "Монеты: {n}",
       addedLegacy: "Монеты ({n}) добавлены на ваш аккаунт.",
@@ -555,6 +578,11 @@
       descRole: "プロフィールに公開表示されます",
       descBundle: "DarkPurpleOF's Website 用の含まれるコンテンツ",
       descDefault: "このコードを引き換えると、アイテムはすぐにアカウントに追加されます。",
+      bundleTitle: "バンドル",
+      headingBundle: "このバンドルの内容",
+      addedBundle: "{n} 個のアイテムがアカウントに追加されました。",
+      addedBundleCoins: "{n} 個のアイテムと {c} コイン (DF$) がアカウントに追加されました。",
+      detailBundleItems: "ライブラリで確認できます。",
       by: "作成者: {name}", system: "システム",
       coinsTitle: "{n} コイン",
       addedLegacy: "{n} コインがアカウントに追加されました。",
@@ -604,6 +632,11 @@
       descRole: "Sie wird öffentlich in deinem Profil angezeigt",
       descBundle: "Enthaltene Inhalte für DarkPurpleOF's Website",
       descDefault: "Nach dem Einlösen dieses Codes wird der Artikel sofort deinem Konto hinzugefügt.",
+      bundleTitle: "Paket",
+      headingBundle: "Dieses Paket enthält",
+      addedBundle: "{n} Artikel wurden deinem Konto hinzugefügt.",
+      addedBundleCoins: "{n} Artikel und {c} Münzen (DF$) wurden deinem Konto hinzugefügt.",
+      detailBundleItems: "Du findest sie in deiner Bibliothek.",
       by: "von {name}", system: "System",
       coinsTitle: "{n} Münzen",
       addedLegacy: "{n} Münzen wurden deinem Konto hinzugefügt.",
@@ -911,6 +944,8 @@
   const BADGE = `<img src="/assets/verified.png" style="width:16px;height:16px;margin-left:5px;vertical-align:middle;">`;
 
   function renderPreview(p){
+    confirmRow.classList.remove('bundle');
+    if (p.kind === 'bundle') { renderBundlePreview(p); return; }
     let heading, title, desc;
     let by;
 
@@ -963,6 +998,55 @@
     `;
   }
 
+  function variantDesc(variant, forAddon){
+    switch (variant) {
+      case 'sticker': return escapeHtml(t('descAddon'));
+      case 'plugin': {
+        let d = escapeHtml(t('descPlugin'));
+        if (forAddon) d += '<br>' + escapeHtml(t('descAddonFor', { for: forAddon }));
+        return d;
+      }
+      case 'role':   return escapeHtml(t('descRole'));
+      case 'bundle': return escapeHtml(t('descBundle'));
+      default:       return escapeHtml(t('descDefault'));
+    }
+  }
+
+  function renderBundlePreview(p){
+    document.querySelector('#screen-2 h1').textContent = t('headingBundle');
+    confirmRow.classList.add('bundle');
+
+    const img = escapeHtml(p.image);
+    const coinsRow = p.coins > 0 ? `
+      <div class="bundle-item">
+        <img src="${img}" alt="">
+        <div class="confirm-meta">
+          <div class="c-title">${escapeHtml(t('coinsTitle', { n: p.coins }))} <span style="color:var(--muted);font-weight:500">(DF$)</span></div>
+        </div>
+      </div>` : '';
+
+    const itemRows = (p.items || []).map(i => `
+      <div class="bundle-item">
+        <img src="${escapeHtml(i.image)}" alt="">
+        <div class="confirm-meta">
+          <div class="c-title">${escapeHtml(i.title)}${i.titleBadge ? BADGE : ''}</div>
+          <div class="c-by">${escapeHtml(t('by', { name: i.by }))}${i.byBadge ? BADGE : ''}</div>
+          <div class="c-desc">${variantDesc(i.variant, i.forAddon)}</div>
+        </div>
+      </div>`).join('');
+
+    confirmRow.innerHTML = `
+      <div class="bundle-head">
+        <img src="${img}" alt="">
+        <div class="confirm-meta">
+          <div class="c-title">${escapeHtml(p.title || t('bundleTitle'))}</div>
+          <div class="c-by">${escapeHtml(t('by', { name: p.by }))}${p.byBadge ? BADGE : ''}</div>
+        </div>
+      </div>
+      <div class="bundle-list">${coinsRow}${itemRows}</div>
+    `;
+  }
+
   // ── Step 2 → Step 3 ──────────────────────────────────────
   confirmBtn.addEventListener('click', async ()=>{
     if(!confirmCode || !confirmFingerprint) return;
@@ -976,6 +1060,16 @@
         showSuccess(t('addedLegacy', { n: r.amount }), t('detailCoins', { n: r.newCoins }));
       } else if (r.kind === 'coins') {
         showSuccess(t('addedCoins', { n: r.amount }), t('detailCoins', { n: r.newCoins }));
+      } else if (r.kind === 'bundle') {
+        const n = (r.items || []).length;
+        const lead = r.coins > 0
+          ? t('addedBundleCoins', { n, c: r.coins })
+          : t('addedBundle', { n });
+        const names = (r.items || []).map(i => `• ${escapeHtml(i.name)}`).join('<br>');
+        let detail = names;
+        if (n) detail += (names ? '<br><br>' : '') + escapeHtml(t('detailBundleItems'));
+        if (r.newCoins != null) detail += (detail ? '<br>' : '') + t('detailCoins', { n: r.newCoins });
+        showSuccess(lead, detail);
       } else {
         showSuccess(t('addedItem', { name: r.name }), t('detailItem'));
       }

@@ -106,6 +106,26 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
+
+    /* ============ settings search (?search=...) ============ */
+    .search-hidden { display:none !important; }
+    .search-wrap { position:relative; margin: 0 0 18px; }
+    .search-wrap svg { position:absolute; left:12px; top:50%; transform:translateY(-50%); width:18px; height:18px; color:var(--muted); pointer-events:none; }
+    .search-wrap input {
+      width:100%; padding:12px 40px 12px 40px; font:inherit; font-size:14px;
+      color:var(--text); background:var(--card); border:1px solid var(--border); border-radius:var(--radius-item);
+    }
+    .search-wrap input::placeholder { color:var(--muted); }
+    .search-wrap input:focus-visible { outline:2px solid var(--accent-strong); outline-offset:1px; }
+    .search-wrap .search-clear {
+      position:absolute; right:6px; top:50%; transform:translateY(-50%);
+      background:none; border:none; color:var(--muted); cursor:pointer; padding:6px 9px; border-radius:8px; font-size:18px; line-height:1;
+    }
+    .search-wrap .search-clear:hover { background:var(--soft); color:var(--text); }
+    .search-empty { text-align:center; color:var(--muted); font-size:14px; padding:28px 8px; }
+    mark.search-hit { background: rgba(107,33,168,.45); color:inherit; border-radius:3px; padding:0 1px; }
+    body.light mark.search-hit { background: rgba(107,33,168,.2); }
+
     /* ============ settings cards (mirrors SettingsCard composable) ============ */
     .card {
       background: var(--card); border:1px solid var(--border);
@@ -328,7 +348,7 @@
       .appbar{ padding:18px 32px; }
       .appbar h1{ font-size:22px; }
       .page-shell{ padding:28px 32px 90px; column-count:2; column-gap:24px; }
-      .page-shell > .page-sub, .page-shell > #permissionCard{ column-span:all; }
+      .page-shell > .page-sub, .page-shell > #permissionCard, .page-shell > .search-wrap, .page-shell > .search-empty{ column-span:all; }
       .card{ break-inside:avoid; margin-bottom:24px; padding:20px 22px; }
       .card-header h2{ font-size:16px; }
       .item{ padding:14px 10px; }
@@ -369,6 +389,14 @@
   <!-- ============ PAGE ============ -->
   <div class="page-shell">
     <p class="page-sub">Adjust web settings</p>
+
+    <!-- Settings search (synced with ?search=) -->
+    <div class="search-wrap" role="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="settingsSearch" autocomplete="off" spellcheck="false" placeholder="Search settings…" aria-label="Search settings" />
+      <button type="button" class="search-clear search-hidden" id="settingsSearchClear" aria-label="Clear search">&times;</button>
+    </div>
+    <div class="search-empty search-hidden" id="searchEmpty" role="status" aria-live="polite"></div>
 
     <!-- Notification permission card -->
     <div id="permissionCard"></div>
@@ -1284,6 +1312,28 @@
       }
 };
 
+    /* Connected apps entry (added) */
+    Object.assign(I18N.en, {
+      manage_connected_apps: "Manage connected apps",
+      manage_connected_apps_desc: "See which apps can access your account and revoke access."
+    });
+    Object.assign(I18N.es, {
+      manage_connected_apps: "Administrar aplicaciones conectadas",
+      manage_connected_apps_desc: "Consulta qué aplicaciones pueden acceder a tu cuenta y revoca el acceso."
+    });
+    Object.assign(I18N.de, {
+      manage_connected_apps: "Verbundene Apps verwalten",
+      manage_connected_apps_desc: "Sieh dir an, welche Apps auf dein Konto zugreifen können, und widerrufe den Zugriff."
+    });
+    Object.assign(I18N.ru, {
+      manage_connected_apps: "Управление подключёнными приложениями",
+      manage_connected_apps_desc: "Посмотрите, какие приложения имеют доступ к вашему аккаунту, и отзовите доступ."
+    });
+    Object.assign(I18N.ja, {
+      manage_connected_apps: "連携アプリを管理",
+      manage_connected_apps_desc: "アカウントにアクセスできるアプリを確認し、アクセスを取り消します。"
+    });
+
     function normalizeLang(lang) {
       const code = String(lang || 'en').toLowerCase().trim();
       return SUPPORTED_LANGS.includes(code) ? code : 'en';
@@ -1522,6 +1572,12 @@
           desc: t('enroll_beta_desc'),
           enabled: loggedIn,
           onClick: () => { if (loggedIn) window.location.href = '/creator/beta-features'; }
+        },
+        {
+          title: t('manage_connected_apps'),
+          desc: t('manage_connected_apps_desc'),
+          enabled: loggedIn,
+          onClick: () => { window.location.href = '/connected-apps'; }
         },
         {
           title: t('manage_plugins'),
@@ -1912,12 +1968,149 @@
       }, () => toast.show(t('could_not_load_user_data'), 'red'));
     }
 
+
+    /* ============ Settings search (?search=...) ============ */
+    const SEARCH_I18N = {
+      en: { placeholder: 'Search settings…', clear: 'Clear search', none: 'No settings match' },
+      es: { placeholder: 'Buscar ajustes…', clear: 'Borrar búsqueda', none: 'Ningún ajuste coincide con' },
+      ru: { placeholder: 'Поиск настроек…', clear: 'Очистить поиск', none: 'Нет настроек по запросу' },
+      de: { placeholder: 'Einstellungen suchen…', clear: 'Suche löschen', none: 'Keine Einstellungen gefunden für' },
+      ja: { placeholder: '設定を検索…', clear: '検索をクリア', none: '一致する設定がありません:' }
+    };
+    const st = (k) => (SEARCH_I18N[currentLang] || SEARCH_I18N.en)[k];
+
+    // lowercase + strip accents so "idioma" matches "Idiómá", "ano" matches "año", etc.
+    const normSearch = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+    function getSearchParam() {
+      return new URLSearchParams(window.location.search).get('search') || '';
+    }
+
+    function setSearchParam(value) {
+      const url = new URL(window.location.href);
+      if (value) url.searchParams.set('search', value);
+      else url.searchParams.delete('search');
+      history.replaceState(history.state, '', url);
+    }
+
+    function clearHighlights(root) {
+      root.querySelectorAll('mark.search-hit').forEach(m => {
+        m.replaceWith(document.createTextNode(m.textContent));
+      });
+      root.normalize();
+    }
+
+    // Wrap matching terms inside a text element (title/desc) with <mark>
+    function highlightIn(el, terms) {
+      const text = el.textContent;
+      const plain = normSearch(text); // NFD strip can change length for some chars; guard below
+      if (plain.length !== text.length) return;
+      const ranges = [];
+      terms.forEach(term => {
+        let i = plain.indexOf(term);
+        while (i !== -1) { ranges.push([i, i + term.length]); i = plain.indexOf(term, i + term.length); }
+      });
+      if (!ranges.length) return;
+      ranges.sort((a, b) => a[0] - b[0]);
+      const merged = [ranges[0].slice()];
+      for (const r of ranges.slice(1)) {
+        const last = merged[merged.length - 1];
+        if (r[0] <= last[1]) last[1] = Math.max(last[1], r[1]); else merged.push(r.slice());
+      }
+      const frag = document.createDocumentFragment();
+      let pos = 0;
+      merged.forEach(([a, b]) => {
+        if (a > pos) frag.appendChild(document.createTextNode(text.slice(pos, a)));
+        const m = document.createElement('mark');
+        m.className = 'search-hit';
+        m.textContent = text.slice(a, b);
+        frag.appendChild(m);
+        pos = b;
+      });
+      if (pos < text.length) frag.appendChild(document.createTextNode(text.slice(pos)));
+      el.textContent = '';
+      el.appendChild(frag);
+    }
+
+    function applySettingsSearch() {
+      const input = $('#settingsSearch');
+      const clearBtn = $('#settingsSearchClear');
+      const empty = $('#searchEmpty');
+      const raw = input.value;
+      const terms = normSearch(raw).split(/\s+/).filter(Boolean);
+      const searching = terms.length > 0;
+
+      input.placeholder = st('placeholder');
+      clearBtn.setAttribute('aria-label', st('clear'));
+      clearBtn.classList.toggle('search-hidden', !raw);
+
+      // The notification banner isn't a setting; get it out of the way while searching
+      $('#permissionCard').classList.toggle('search-hidden', searching);
+
+      let visibleItems = 0;
+      document.querySelectorAll('.page-shell .card').forEach(card => {
+        // Cards that are intentionally hidden (e.g. Debug until unlocked) stay hidden
+        if (card.style.display === 'none') return;
+
+        const headerEl = card.querySelector('.card-header h2');
+        clearHighlights(card);
+        const headerMatches = searching && terms.every(t => normSearch(headerEl?.textContent).includes(t));
+        let cardVisible = 0;
+
+        card.querySelectorAll('.item').forEach(item => {
+          const titleEl = item.querySelector('.item-title');
+          const descEl = item.querySelector('.item-desc');
+          const hay = normSearch((titleEl?.textContent || '') + ' ' + (descEl?.textContent || ''));
+          const match = !searching || headerMatches || terms.every(t => hay.includes(t));
+          item.classList.toggle('search-hidden', !match);
+          if (match) {
+            cardVisible++;
+            if (searching) {
+              if (titleEl) highlightIn(titleEl, terms);
+              if (descEl) highlightIn(descEl, terms);
+            }
+          }
+        });
+
+        card.classList.toggle('search-hidden', searching && cardVisible === 0);
+        visibleItems += cardVisible;
+      });
+
+      if (searching && visibleItems === 0) {
+        empty.textContent = `${st('none')} “${raw.trim()}”`;
+        empty.classList.remove('search-hidden');
+      } else {
+        empty.classList.add('search-hidden');
+      }
+    }
+
+    function initSettingsSearch() {
+      const input = $('#settingsSearch');
+      input.value = getSearchParam();            // ← ?search=A
+      input.addEventListener('input', () => {
+        setSearchParam(input.value.trim());
+        applySettingsSearch();
+      });
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && input.value) { input.value = ''; input.dispatchEvent(new Event('input')); }
+      });
+      $('#settingsSearchClear').addEventListener('click', () => {
+        input.value = '';
+        input.dispatchEvent(new Event('input'));
+        input.focus();
+      });
+      // Back/forward or external URL changes
+      window.addEventListener('popstate', () => { input.value = getSearchParam(); applySettingsSearch(); });
+      applySettingsSearch();
+    }
+
     function renderAll() {
       renderUserInfoCard();
       renderProfileCard();
       renderExtrasCard();
       renderInfoCard();
       renderDebugCard();
+      applySettingsSearch(); // re-apply filter after every (re)render
     }
 
     function initAuth() {
@@ -1930,6 +2123,7 @@
     function initPage() {
       initTheme();
       initStaticButtons();
+      initSettingsSearch();
       buildRegionList('');
       currentLang = 'en';
       applyTranslations();

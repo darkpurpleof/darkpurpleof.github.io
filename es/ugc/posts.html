@@ -694,9 +694,22 @@ const searchInput = document.getElementById('searchInput');
 const feedCount = document.getElementById('feedCount');
 const view = { q: '', sort: 'new', noResultsText: '' };
 
+/* ---------- ?query=... support (deep-link / shareable search) ---------- */
+// lowercase + strip accents so "publicacion" matches "publicación"
+const normQ = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function getQueryParam(){ return new URLSearchParams(location.search).get('query') || ''; }
+function setQueryParam(value){
+  const url = new URL(location.href);
+  if (value) url.searchParams.set('query', value); else url.searchParams.delete('query');
+  history.replaceState(history.state, '', url);
+}
+// apply initial value from the URL before posts finish loading (applyView runs after render)
+view.q = getQueryParam();
+searchInput.value = view.q;
+
 function applyView(){
   const cards = Array.from(postsListEl.querySelectorAll('.post-card'));
-  const q = view.q.trim().toLowerCase();
+  const q = normQ(view.q).trim();
 
   cards.sort((a, b) => {
     if (view.sort === 'top') return (Number(b.dataset.likes) - Number(a.dataset.likes)) || (Number(b.dataset.ts) - Number(a.dataset.ts));
@@ -705,7 +718,7 @@ function applyView(){
 
   let shown = 0;
   cards.forEach(c => {
-    const match = !q || c.dataset.search.includes(q);
+    const match = !q || normQ(c.dataset.search).includes(q);
     c.hidden = !match;
     if (match) shown++;
     postsListEl.appendChild(c); // re-append = reorder
@@ -726,7 +739,8 @@ function applyView(){
   }
 }
 
-searchInput.addEventListener('input', () => { view.q = searchInput.value; applyView(); });
+searchInput.addEventListener('input', () => { view.q = searchInput.value; setQueryParam(view.q.trim()); applyView(); });
+window.addEventListener('popstate', () => { view.q = getQueryParam(); searchInput.value = view.q; applyView(); });
 document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
   view.sort = b.dataset.sort;
   document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b));
@@ -736,7 +750,7 @@ document.addEventListener('keydown', e => {
   if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) {
     e.preventDefault(); searchInput.focus();
   } else if (e.key === 'Escape' && document.activeElement === searchInput) {
-    searchInput.value = ''; view.q = ''; searchInput.blur(); applyView();
+    searchInput.value = ''; view.q = ''; setQueryParam(''); searchInput.blur(); applyView();
   }
 });
 

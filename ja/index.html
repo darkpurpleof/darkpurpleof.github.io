@@ -387,6 +387,20 @@
     .feed>:nth-child(5){animation-delay:.22s}.feed>:nth-child(6){animation-delay:.28s}.feed>:nth-child(7){animation-delay:.34s}
     .feed>:nth-child(8){animation-delay:.4s}.feed>:nth-child(9){animation-delay:.46s}
 
+
+    /* ---- promo card: share profile ---- */
+    .promo-card{display:flex;align-items:center;gap:16px;text-decoration:none;color:var(--brand-pale);cursor:pointer;
+      padding:20px 22px;border-radius:var(--shape-lg);overflow:hidden;position:relative;
+      background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 2px,transparent 2px 14px),linear-gradient(135deg,var(--brand-vivid),var(--brand-deep))}
+    .promo-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--brand-tint);z-index:1}
+    .promo-icon{flex-shrink:0;width:52px;height:52px;border-radius:var(--shape-md);background:color-mix(in srgb,#FFFFFF 18%,transparent);display:grid;place-items:center}
+    .promo-icon svg{width:28px;height:28px;color:#FFFFFF}
+    .promo-text{min-width:0;flex:1}
+    .promo-title{font:800 20px/26px Inter;letter-spacing:-.01em;color:#FFFFFF;overflow-wrap:anywhere}
+    .promo-sub{font:var(--type-body-medium);opacity:.92;margin-top:4px;max-width:62ch}
+    .promo-arrow{flex-shrink:0;width:24px;height:24px;color:#FFFFFF;opacity:.9}
+    @media (max-width:600px){.promo-card{padding:16px;gap:12px}.promo-icon{width:44px;height:44px}.promo-title{font-size:17px;line-height:23px}.promo-arrow{display:none}}
+
     /* ---- hero: greeting left, balance + links right on desktop ---- */
     .hero{display:none;position:relative;overflow:hidden;padding:26px 28px;color:var(--brand-pale);
       grid-template-columns:minmax(0,1fr) auto;column-gap:28px;align-items:center;
@@ -444,6 +458,17 @@
       display: grid; gap: 12px; box-shadow: var(--elev-3);
       animation: ann-up .22s ease;
     }
+    .ann-sheet {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent) transparent;
+    }
+    .ann-sheet::-webkit-scrollbar { width: 10px; }
+    .ann-sheet::-webkit-scrollbar-track { background: transparent; margin: 12px 0; }
+    .ann-sheet::-webkit-scrollbar-thumb {
+      background: color-mix(in srgb, var(--muted) 45%, transparent);
+      border-radius: 999px; border: 3px solid transparent; background-clip: content-box;
+    }
+    .ann-sheet::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--muted) 75%, transparent); background-clip: content-box; }
     @keyframes ann-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
     .ann-grab { width: 32px; height: 4px; border-radius: 2px; background: var(--border-strong); justify-self: center; opacity: .6; }
     .ann-sheet-head { display: flex; align-items: center; gap: 8px; color: var(--md-primary); font: var(--type-label-large); }
@@ -548,6 +573,17 @@
     <section class="feed">
       <div class="feed-header" id="feed-header"><h1 id="t-home">Home</h1></div>
 
+      <a class="promo-card m3-state" id="promo-card" href="/shareprofile">
+        <div class="promo-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M17 20h4v-3"/></svg>
+        </div>
+        <div class="promo-text">
+          <div class="promo-title" id="t-promo-title">Get a special profile of your own!!!</div>
+          <div class="promo-sub" id="t-promo-sub">You can now create a customized profile card with a QR code to share in or out of DarkPurpleOF's Website, with many special features.</div>
+        </div>
+        <svg class="promo-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+
 <section class="hero" id="hero">
   <div class="hero-hi" id="hero-hi"></div>
   <div class="hero-sub" id="hero-sub"></div>
@@ -620,7 +656,7 @@
         <div class="ann-preview" id="announcement-preview" role="button" tabindex="0" aria-haspopup="dialog">
           <rich-text class="ann-title" id="announcement-title" text="Loading..."></rich-text>
           <div id="announcement-media" style="display:none;"></div>
-          <rich-markdown class="ann-text" id="announcement-message" text="Please wait..."></rich-markdown>
+          <rich-markdown mode="markdown" class="ann-text" id="announcement-message" text="Please wait..."></rich-markdown>
         </div>
         <div class="post-footer" id="announcement-footer" style="display:none;">
           <span id="announcement-date"></span>
@@ -727,6 +763,12 @@ Object.assign(I18N.de,{legacyTitle:'Konto migrieren',legacyBody:'Dieses Konto me
 Object.assign(I18N.ja,{legacyTitle:'アカウントを移行してください',legacyBody:'このアカウントはまだメールアドレスでログインしています。レガシーアカウントは{date}以降使用できなくなります。アクセスを失わないよう、事前にユーザー名へ移行してください。',legacyDays:'残り{n}日',legacyDay:'最終日',legacyPast:'期限切れ',legacyMigrate:'今すぐ移行'});
 
 
+Object.assign(I18N.en,{promoTitle:'Get a special profile of your own!!!',promoSub:"You can now create a customized profile card with a QR code to share in or out of DarkPurpleOF's Website, with many special features."});
+Object.assign(I18N.es,{promoTitle:'¡¡¡Consigue un perfil especial para ti!!!',promoSub:"Ahora puedes crear una tarjeta de perfil personalizada con código QR para compartir dentro o fuera de DarkPurpleOF's Website, con muchas funciones especiales."});
+Object.assign(I18N.ru,{promoTitle:'Получите свой особенный профиль!!!',promoSub:"Теперь вы можете создать персональную карточку профиля с QR-кодом, чтобы делиться ею в DarkPurpleOF's Website и за его пределами. Множество особых функций."});
+Object.assign(I18N.de,{promoTitle:'Hol dir dein eigenes besonderes Profil!!!',promoSub:"Du kannst jetzt eine individuelle Profilkarte mit QR-Code erstellen, die du in und außerhalb von DarkPurpleOF's Website teilen kannst – mit vielen besonderen Funktionen."});
+Object.assign(I18N.ja,{promoTitle:'あなただけの特別なプロフィールを手に入れよう！！！',promoSub:"QRコード付きのカスタマイズ可能なプロフィールカードを作成して、DarkPurpleOF's Websiteの内外で共有できるようになりました。特別な機能がたくさん。"});
+
     const SUPPORTED_LANGS = ['en', 'es', 'ru', 'de', 'ja'];
     let currentLang = 'en';
 
@@ -760,6 +802,8 @@ Object.assign(I18N.ja,{legacyTitle:'アカウントを移行してください',
       document.documentElement.lang = currentLang;
       setText('t-home', t('home'));
       setText('t-login', t('login'));
+      setText('t-promo-title', t('promoTitle'));
+      setText('t-promo-sub', t('promoSub'));
       setText('t-login-sub', t('loginSub'));
       setText('t-notif', t('notifications'));
       setText('notif-btn', t('enable'));
@@ -914,6 +958,7 @@ Object.assign(I18N.ja,{legacyTitle:'アカウントを移行してください',
         txt = txt.replace(/^[\r\n]+|[\r\n]+$/g, '');
         if (!txt.trim()) return;
         const md = document.createElement('rich-markdown');
+        md.setAttribute('mode', 'markdown');
         md.setAttribute('text', txt);
         body.appendChild(md);
       };

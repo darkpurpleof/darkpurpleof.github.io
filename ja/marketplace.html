@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Marketplace</title>
+<script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore-compat.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;width:100%;overflow-x:hidden}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit}
+:root{color-scheme:dark;--bg:#171717;--surface:#1f1f1f;--raised:#242424;--border:rgba(255,255,255,.07);--border-s:rgba(255,255,255,.16);--text:#eaeaea;--muted:#a8a8a8;--accent:#6b21a8;--accent-h:#5b21b6;--accent-t:#c4b5fd;--danger:#c0392b;--star:#F5B400;--ok:#c4b5fd;--r:3px;--sb:env(safe-area-inset-bottom,0px);--tbh:57px}
+body.light{color-scheme:light;--bg:#f6f8fb;--surface:#fff;--raised:#f1f3f7;--border:rgba(0,0,0,.09);--border-s:rgba(0,0,0,.22);--text:#0f172a;--muted:#475569;--accent-t:#6b21a8;--ok:#8b5cf6}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:14.5px;line-height:1.55;min-height:100vh}
+dp-topbar{display:block;position:sticky;top:0;z-index:100}
+[hidden]{display:none!important}
+svg.i{width:18px;height:18px;flex:none;display:block}
+.muted{color:var(--muted)}.star{color:var(--star)}
+.vb{width:15px;height:15px;flex:none;display:inline-block;vertical-align:-3px;margin-left:5px}.nm .vb{margin:0}
+
+/* ---------- layout ---------- */
+.wrap{max-width:1320px;margin:0 auto;padding:22px 20px calc(64px + var(--sb))}
+.hd{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding-bottom:16px;margin-bottom:20px;border-bottom:1px solid var(--border)}
+h1{font-size:26px;line-height:1.2;margin:0 0 4px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0;font-weight:600}
+h3{margin:0}
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r)}
+
+/* ---------- buttons / inputs ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:var(--r);border:1px solid rgba(128,128,128,.3);background:transparent;cursor:pointer;font-weight:600;font-size:14px;min-height:40px;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:var(--muted)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn.primary:hover:not(:disabled){background:var(--accent-h);border-color:var(--accent-h)}
+.btn.danger{border-color:rgba(192,57,43,.6);color:#e8786b}.btn.danger:hover:not(:disabled){border-color:var(--danger)}
+.btn.ghost{border-color:transparent;color:var(--muted)}.btn.ghost:hover:not(:disabled){color:var(--text);border-color:transparent;background:rgba(128,128,128,.12)}
+.badge{min-width:20px;padding:0 6px;height:20px;border-radius:2px;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.badge:empty{display:none}
+textarea,input,select{width:100%;background:var(--raised);color:var(--text);border:1px solid var(--border-s);border-radius:var(--r);padding:10px 12px;font:inherit;height:40px}
+select{width:auto;cursor:pointer;padding-right:8px}
+textarea:focus,input:focus,select:focus,.btn:focus-visible,.opt:focus-visible,.ib2:focus-visible,.bn:focus-visible,.nm a:focus-visible,.seg button:focus-visible{outline:2px solid var(--accent-h);outline-offset:-1px}
+.nm a:focus-visible{outline-offset:2px}
+
+/* ---------- sidebar ---------- */
+#side{position:sticky;top:calc(var(--tbh) + 20px);max-height:calc(100vh - var(--tbh) - 40px);overflow-y:auto;overscroll-behavior:contain}
+.sg{padding:14px 16px 12px;border-top:1px solid var(--border)}.sg:first-child{border-top:0}
+.sg h2{margin-bottom:8px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:8px;width:calc(100% + 16px);margin:0 -8px;padding:7px 8px;background:none;border:0;border-radius:var(--r);cursor:pointer;color:var(--muted);text-align:left;font-size:13.5px;box-shadow:inset 2px 0 0 transparent;min-height:34px}
+.opt:hover{background:rgba(128,128,128,.1);color:var(--text)}
+.opt.on{color:var(--text);font-weight:600;background:rgba(107,33,168,.16);box-shadow:inset 2px 0 0 var(--accent)}
+body.light .opt.on{background:rgba(107,33,168,.1)}
+.opt .l{display:flex;align-items:center;gap:9px;min-width:0}.opt .l span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opt .n{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bx{width:15px;height:15px;border:1px solid var(--border-s);border-radius:2px;flex:none;position:relative}
+.opt.on .bx{background:var(--accent);border-color:var(--accent)}
+.opt.on .bx::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.side-h,.side-f{display:none}
+
+/* ---------- toolbar ---------- */
+.bar{position:sticky;top:var(--tbh);z-index:40;background:var(--bg);padding:0 0 12px;display:flex;gap:8px;align-items:center}
+.sf{flex:1;position:relative;display:flex;align-items:center;min-width:0}
+.sf>#sf-ico{position:absolute;left:12px;top:0;bottom:0;display:flex;align-items:center;opacity:.7;pointer-events:none}
+.sf input{padding-left:38px;padding-right:38px}
+.sf .clr{position:absolute;right:2px;top:2px;width:36px;height:36px;display:grid;place-items:center;background:none;border:0;color:var(--muted);cursor:pointer;border-radius:var(--r)}
+.sf .clr:hover{color:var(--text)}
+.seg{display:inline-flex;border:1px solid var(--border-s);border-radius:var(--r);overflow:hidden;flex:none}
+.seg button{width:40px;height:38px;display:grid;place-items:center;background:var(--raised);border:0;color:var(--muted);cursor:pointer}
+.seg button+button{border-left:1px solid var(--border-s)}
+.seg button.on{background:var(--accent);color:#fff}
+#filters-btn{display:none}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border:1px solid var(--border-s);border-radius:2px;background:var(--surface);font-size:12.5px;font-weight:600;cursor:pointer;color:var(--text)}
+.tag svg{width:14px;height:14px;opacity:.7}.tag:hover svg{opacity:1}
+
+/* ---------- sections ---------- */
+.sh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 10px}.sh:first-child{margin-top:0}
+.sh .c{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;overscroll-behavior-x:contain;padding-bottom:8px;scrollbar-width:thin;scrollbar-color:rgba(128,128,128,.45) transparent}
+.rail>*{scroll-snap-align:start}
+.rail::-webkit-scrollbar{height:6px}.rail::-webkit-scrollbar-track{background:transparent}.rail::-webkit-scrollbar-thumb{background:rgba(128,128,128,.4);border-radius:3px}.rail::-webkit-scrollbar-thumb:hover{background:rgba(128,128,128,.7)}
+#side::-webkit-scrollbar,.db::-webkit-scrollbar,.md::-webkit-scrollbar{width:6px}
+#side::-webkit-scrollbar-thumb,.db::-webkit-scrollbar-thumb,.md::-webkit-scrollbar-thumb{background:rgba(128,128,128,.4);border-radius:3px}
+#side,.db,.md{scrollbar-width:thin;scrollbar-color:rgba(128,128,128,.45) transparent}
+
+/* thumbs */
+.th{background:var(--raised);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;display:grid;place-items:center;flex:none;color:var(--muted)}
+.th img{width:100%;height:100%;object-fit:cover}
+.th img.fb{object-fit:contain;padding:12%}
+
+/* bundles */
+.bn{flex:0 0 290px;position:relative;display:flex;flex-direction:column;gap:6px;padding:16px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--border-s);border-radius:var(--r);cursor:pointer;text-align:left}
+.bn:hover{border-color:var(--border-s);border-left-color:var(--accent)}
+.bn.feat{flex-basis:380px;border-left-color:var(--accent);background:linear-gradient(0deg,rgba(107,33,168,.12),rgba(107,33,168,.12)),var(--surface)}
+.bn h3{font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+.bn p{margin:0;font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tg{align-self:flex-start;font-size:11.5px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:2px;background:var(--accent-h);color:#fff}
+.stack{display:flex;margin:6px 0 2px}.stack .th{width:38px;height:38px;border:2px solid var(--surface)}.stack .th+.th{margin-left:-8px}
+.stack .more{width:38px;height:38px;margin-left:-8px;border:2px solid var(--surface);border-radius:var(--r);background:var(--raised);display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--muted)}
+.bf{display:flex;align-items:baseline;gap:8px;margin-top:auto;padding-top:8px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted)}
+.bf .sp{flex:1}.bf .old{text-decoration:line-through}.bf b{color:var(--accent-t);font-size:15px}
+
+/* mini cards (suggestions) */
+.mc{flex:0 0 208px;position:relative;display:flex;flex-direction:column;gap:4px;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r)}
+.mc:hover{border-color:var(--border-s)}
+.mc .th{width:56px;height:56px;margin-bottom:6px}
+.mc .why{font-size:11.5px;color:var(--accent-t);font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* items */
+.items{display:flex;flex-direction:column;gap:8px}
+.it{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);display:grid;grid-template-columns:72px minmax(0,1fr) auto;grid-template-areas:"th bd ac" "th ft ac";column-gap:14px;padding:12px;align-items:start;transition:border-color .14s}
+.it:hover{border-color:var(--border-s)}
+.it .th{grid-area:th;width:72px;height:72px}
+.it .bd{grid-area:bd;min-width:0}
+.it .ft{grid-area:ft;align-self:end}
+.it .ac{grid-area:ac;display:flex;flex-direction:column;gap:6px;position:relative;z-index:2}
+.it.off .th,.it.off .bd,.it.off .ft{opacity:.55}
+.nm{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14.5px;min-width:0;line-height:1.35}
+.nm a{color:inherit;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.nm a::after{content:"";position:absolute;inset:0;z-index:1}
+.au{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:8px;min-width:0}
+.au>span:first-child{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.au .cat{flex:0 1 auto;min-width:0;max-width:55%;padding:0 6px;border:1px solid var(--border-s);border-radius:2px;font-size:11px;line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds{margin:6px 0 0;font-size:12.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.why{margin-top:5px;font-size:12px;font-weight:600;color:var(--accent-t)}
+.ft{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;padding-top:8px;min-width:0}
+.rt{white-space:nowrap}
+.rt{display:inline-flex;align-items:center;gap:4px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pr{font-weight:700;font-size:14px;color:var(--accent-t);white-space:nowrap}.pr.own{color:var(--ok);font-size:13px}.pr.off{color:var(--muted);font-weight:600;font-size:12.5px}
+.ib2{width:36px;height:36px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--border-s);border-radius:var(--r);cursor:pointer;color:var(--muted);padding:0}
+.ib2:hover:not(:disabled){color:var(--text);border-color:var(--muted)}
+.ib2.on{color:var(--accent-t);border-color:var(--accent);background:rgba(107,33,168,.2)}
+.ib2:disabled{opacity:.35;cursor:not-allowed}
+.sk{height:96px;border:1px solid var(--border);border-radius:var(--r);background:linear-gradient(90deg,var(--surface),var(--raised),var(--surface));background-size:200% 100%;animation:sk 1.4s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.empty{padding:48px 16px;text-align:center;color:var(--muted);border:1px dashed var(--border-s);border-radius:var(--r)}
+.err{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;margin-bottom:14px;border:1px solid rgba(192,57,43,.5);background:rgba(192,57,43,.12);border-radius:var(--r);font-size:13px}
+.err span{flex:1;min-width:180px;overflow-wrap:anywhere}
+.more-w{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:18px}
+
+/* ---------- drawers / sheets ---------- */
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:299;opacity:0;pointer-events:none;transition:opacity .18s}
+#scrim.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(100%,430px);z-index:300;background:var(--surface);border-left:1px solid var(--border-s);display:flex;flex-direction:column;transform:translateX(102%);transition:transform .22s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+.drawer.open{transform:none;visibility:visible}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--border)}
+.dh h2{font-size:15px;letter-spacing:0;text-transform:none;color:var(--text)}
+.dh .sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.db{flex:1;overflow-y:auto;padding:6px 18px;overscroll-behavior:contain}
+.df{padding:16px 18px calc(16px + var(--sb));border-top:1px solid var(--border);display:flex;flex-direction:column;gap:10px}
+.cl{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.cl .th{width:44px;height:44px}.cl .m{flex:1;min-width:0}.cl .m b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cl .m span{font-size:12.5px;color:var(--muted)}
+.cl .p{font-weight:600;white-space:nowrap;font-size:13.5px}
+.sumr{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;color:var(--muted)}
+.sumr.t{color:var(--text);font-weight:700;font-size:15px;padding-top:10px;border-top:1px solid var(--border)}.sumr.t b{font-size:20px;color:var(--accent-t)}
+.warn{padding:9px 12px;border:1px solid rgba(192,57,43,.5);background:rgba(192,57,43,.12);border-radius:var(--r);font-size:13px}
+.emptyc{padding:48px 0;text-align:center;color:var(--muted)}.emptyc svg{width:40px;height:40px;margin:0 auto 12px;opacity:.6}.emptyc b{display:block;color:var(--text);margin-bottom:2px}
+#cartbar{display:none}
+
+/* ---------- toast / dialog (same as viewugc) ---------- */
+#toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);padding:10px 16px;border-radius:var(--r);font-weight:600;font-size:14px;display:none;z-index:99999;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#toast.purple{background:var(--accent-h);color:#fff}#toast.yellow{background:#e6b800;color:#222}#toast.red{background:#c0392b;color:#fff}
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99990;align-items:center;justify-content:center;padding:16px}
+.md{background:var(--surface);border:1px solid var(--border-s);border-radius:var(--r);width:100%;max-width:440px;padding:22px;max-height:90vh;overflow:auto}.md.wide{max-width:560px}
+.md h3{margin:0 0 8px;font-size:17px}.md p{margin:6px 0 14px;color:var(--muted);font-size:14px}.md p b{color:var(--text)}
+.ma{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}.ma .btn{padding:9px 16px}
+.bi{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--border);color:inherit;text-decoration:none}
+.bi:hover .n{text-decoration:underline}.bi .th{width:40px;height:40px}.bi .m{flex:1;min-width:0}.bi .n{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bi .s{font-size:12.5px;color:var(--muted)}
+
+/* ---------- wide ---------- */
+@media(min-width:861px){
+.items.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:12px}
+.items.grid .it{display:flex;flex-direction:column;padding:0}
+.items.grid .th{width:100%;height:auto;aspect-ratio:16/10;border:0;border-bottom:1px solid var(--border);border-radius:0}
+.items.grid .th .ph{width:22%;height:22%}
+.items.grid{grid-template-columns:repeat(auto-fill,minmax(min(236px,100%),1fr))}
+.items.grid .it{min-width:0;overflow:hidden}
+.items.grid .bd{padding:12px 14px 0;width:100%}
+.items.grid .ft{padding:10px 14px 14px;margin-top:auto}
+.items.grid .ds{min-height:2.9em}
+.items.grid .ac{position:absolute;top:8px;right:8px;flex-direction:row}
+.items.grid .ib2{background:rgba(23,23,23,.82)}body.light .items.grid .ib2{background:rgba(255,255,255,.9)}
+.rail.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));overflow:visible}
+.rail.feat .bn{flex-basis:auto}
+}
+
+/* ---------- phone ---------- */
+@media(max-width:860px){
+.wrap{padding:0 0 calc(88px + var(--sb))}
+.hd{padding:16px 16px 14px;margin-bottom:0;border-bottom:1px solid var(--border)}
+h1{font-size:22px}
+.hd .btn .t{display:none}
+.shell{display:block}
+main#main{padding:0 16px}
+.bar{padding:12px 0;margin:0 -16px;padding-left:16px;padding-right:16px;border-bottom:1px solid var(--border);margin-bottom:12px}
+.seg,.sort-l{display:none}
+select#sort{max-width:120px}
+#filters-btn{display:inline-flex;padding:0 12px}
+#side{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:88vh;z-index:300;border-radius:6px 6px 0 0;border-bottom:0;transform:translateY(105%);transition:transform .22s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;overflow:hidden;visibility:hidden}
+#side.open{transform:none;visibility:visible}
+#side .side-b{overflow-y:auto;flex:1;overscroll-behavior:contain}
+.side-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border)}
+.side-h h2{font-size:15px;letter-spacing:0;text-transform:none;color:var(--text)}
+.side-f{display:flex;gap:8px;padding:12px 16px calc(12px + var(--sb));border-top:1px solid var(--border)}.side-f .btn{flex:1}
+.opt{min-height:44px;font-size:14.5px}
+.it{padding:12px}
+.ib2{width:40px;height:40px}
+.rail.feat{display:flex}
+.bn,.bn.feat{flex-basis:84%;max-width:340px}
+.drawer{top:7vh;width:100%;border-left:0;border-top:1px solid var(--border-s);border-radius:6px 6px 0 0;transform:translateY(105%)}
+.drawer.open{transform:none}
+.btn{min-height:46px}
+#cartbar{position:fixed;left:0;right:0;bottom:0;z-index:200;display:flex;align-items:center;gap:12px;padding:10px 14px calc(10px + var(--sb));background:var(--surface);border-top:1px solid var(--border-s)}
+#cartbar[hidden]{display:none!important}
+#cartbar .info{flex:1;min-width:0;font-size:13px;color:var(--muted)}#cartbar .info b{display:block;color:var(--text);font-size:15px}
+.ov{align-items:flex-end;padding:0}.md,.md.wide{max-width:100%;border-radius:6px 6px 0 0;padding-bottom:calc(20px + var(--sb))}
+#toast{top:auto;bottom:calc(84px + var(--sb))}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<!-- initialize firebase early so dp-topbar and other components can access firebase globals -->
+<script>
+(function(){
+  const firebaseConfig = {
+    apiKey: "AIzaSyCAPZF2zwU6z5rhikrIVZ4TVxf1tS5aTbA",
+    authDomain: "darkpurpleof-s-website.firebaseapp.com",
+    projectId: "darkpurpleof-s-website",
+    storageBucket: "darkpurpleof-s-website.firebasestorage.app",
+    messagingSenderId: "520651082420",
+    appId: "1:520651082420:web:bb05c0c3fd64517952e5e1"
+  };
+  if (!window.firebase || !firebase.apps || firebase.apps.length === 0) {
+    try { firebase.initializeApp(firebaseConfig); }
+    catch(e){ console.warn('Firebase init failed (maybe already initialized)', e); }
+  }
+  window._DPF_FIREBASE_READY = true;
+  window.dpFirebase = firebase;
+  window.dpAuth = firebase.auth();
+  window.dpDb = firebase.firestore();
+})();
+</script>
+<script type="module" src="/dp-topbar.js"></script>
+</head>
+<body>
+<dp-topbar></dp-topbar>
+<div class="wrap">
+  <header class="hd">
+    <div><h1 data-i="title"></h1><div class="muted" data-i="tagline"></div></div>
+    <button class="btn" id="cart-btn" data-a="cart-open" type="button"><span id="cart-ico"></span><span class="t" data-i="cartBtn"></span><span class="badge" id="cart-n"></span></button>
+  </header>
+  <div class="shell">
+    <aside id="side" class="panel" aria-label="Filters">
+      <div class="side-h"><h2 data-i="filters"></h2><button class="ib2" data-a="filters-close" type="button" data-ia="close" id="side-x"></button></div>
+      <div class="side-b" id="side-b"></div>
+      <div class="side-f"><button class="btn ghost" data-a="reset" type="button" data-i="reset"></button><button class="btn primary" data-a="filters-close" type="button" id="side-show"></button></div>
+    </aside>
+    <main id="main">
+      <div class="bar" id="bar">
+        <label class="sf"><span id="sf-ico"></span><input id="q" type="search" autocomplete="off" spellcheck="false" data-ip="searchPh" data-ia="searchPh"><button class="clr" id="q-clr" data-a="q-clear" type="button" data-ia="clearSearch" hidden></button></label>
+        <select id="sort" data-ia="sort"></select>
+        <div class="seg" id="view"><button type="button" data-a="view" data-v="grid" data-ia="viewGrid" id="v-grid"></button><button type="button" data-a="view" data-v="list" data-ia="viewList" id="v-list"></button></div>
+        <button class="btn" id="filters-btn" data-a="filters-open" type="button"><span id="flt-ico"></span><span id="flt-t"></span></button>
+      </div>
+      <div class="tags" id="tags"></div>
+      <div id="err"></div>
+      <div id="home"></div>
+      <div id="res"></div>
+    </main>
+  </div>
+</div>
+
+<div id="scrim" data-a="scrim"></div>
+<aside class="drawer" id="cart" aria-hidden="true" aria-label="Cart">
+  <div class="dh"><div><h2 data-i="yourCart"></h2><div class="sub" id="cart-sub"></div></div><button class="ib2" data-a="cart-close" type="button" data-ia="close" id="cart-x"></button></div>
+  <div class="db" id="cart-body"></div>
+  <div class="df" id="cart-foot"></div>
+</aside>
+<div id="cartbar" hidden><div class="info"><span id="cb-n"></span><b id="cb-t"></b></div><button class="btn primary" data-a="cart-open" type="button" data-i="viewCart"></button></div>
+
+<div id="toast" class="purple"></div>
+<div class="ov" id="ov"><div class="md" id="md" role="dialog" aria-modal="true">
+  <h3 id="m-title"></h3><div id="m-body"></div>
+  <div class="ma"><button class="btn" id="m-cancel"></button><button class="btn primary" id="m-ok"></button></div>
+</div></div>
+
+<script>
+const SUPPORTED_LANGS=['en','es','ru','de','ja'];
+const I18N={
+en:{pageTitle:'Marketplace',title:'Marketplace',tagline:'Plugins, themes, stickers and more from the community.',searchPh:'Search items, authors, keywords',clearSearch:'Clear search',
+ filters:'Filters',filtersN:'Filters ({n})',source:'Source',all:'All',store:'Store',developer:'Developer',availability:'Availability',onSale:'On sale',wishlist:'Wishlist',categories:'Categories',reset:'Reset filters',showResults:'Show {n} results',
+ sort:'Sort',sFeatured:'Featured',sRating:'Top rated',sPriceAsc:'Price: low to high',sPriceDesc:'Price: high to low',sName:'Name A–Z',viewGrid:'Grid view',viewList:'List view',
+ featuredBundles:'Featured bundles',bundles:'Bundles',suggested:'Suggested for you',allItems:'All items',results:'Results',empty:'Nothing here. Try different filters.',loadFail:'Could not load the marketplace: {msg}',retry:'Retry',
+ by:'by {name}',free:'Free',notForSale:'Not for sale',owned:'✓ You own this',noRatings:'No ratings',wishAdd:'Add to wishlist',wishRemove:'Remove from wishlist',cartAdd:'Add to cart',cartRemove:'Remove from cart',
+ cartBtn:'Cart',yourCart:'Your cart',cartCount:'Entries in your cart: {n}',cartEmpty:'Your cart is empty',cartEmptyDesc:'Add items to buy several at once.',orderSummary:'Order summary',items:'Items',total:'Total',balance:'Your balance',notEnough:'Not enough DF$ for this order',
+ continuePrice:'Continue · {total} DF$',clearCart:'Clear cart',remove:'Remove',confirmPurchase:'Confirm purchase',aboutToPurchase:'Items in this order: {n}.',thisWillCost:'This will cost {total} DF$.',cannotUndo:'This action cannot be undone.',
+ cancel:'Cancel',confirm:'Confirm',close:'Close',purchaseComplete:'Purchase complete',purchaseFailed:'Purchase failed',clearTitle:'Clear your cart?',clearWarn:'Everything will be removed from your cart (entries: {n}).',keepItems:'Keep items',
+ bundleAdded:'Bundle added to cart',addToCartPrice:'Add to cart · {price} DF$',addToCart:'Add to cart',itemsCount:'Items: {n}',bundleItems:'In this bundle',limitedTime:'Limited time',becauseYouLike:'Because you like {cat}',needLogin:'You need to log in to purchase items',
+ loadMore:'Show more',shownOf:'Showing {a} of {b}',verified:'verified',viewCart:'View cart',loading:'Loading...',
+ notEnoughCoins:'Not enough coins',errBanned:'Your account is restricted',errAuth:'Please sign in and try again',itemNotOnSale:'This item is not currently on sale',errNetwork:'Network error. Check your connection',errGeneric:'Something went wrong. Please try again',alreadyOwn:'You already own this item',
+ cat_Plugins:'Plugins',cat_Themes:'Themes',cat_Wallpapers:'Wallpapers',cat_Frames:'Frames',cat_Stickers:'Stickers',cat_Sounds:'Sounds',cat_Tools:'Tools',cat_Role:'Roles',cat_Other:'Other'},
+es:{pageTitle:'Marketplace',title:'Marketplace',tagline:'Plugins, temas, stickers y más de la comunidad.',searchPh:'Buscar artículos, autores, palabras clave',clearSearch:'Borrar búsqueda',
+ filters:'Filtros',filtersN:'Filtros ({n})',source:'Origen',all:'Todo',store:'Tienda',developer:'Desarrollador',availability:'Disponibilidad',onSale:'En venta',wishlist:'Lista de deseos',categories:'Categorías',reset:'Restablecer filtros',showResults:'Ver {n} resultados',
+ sort:'Ordenar',sFeatured:'Destacados',sRating:'Mejor valorados',sPriceAsc:'Precio: de menor a mayor',sPriceDesc:'Precio: de mayor a menor',sName:'Nombre A–Z',viewGrid:'Vista de cuadrícula',viewList:'Vista de lista',
+ featuredBundles:'Paquetes destacados',bundles:'Paquetes',suggested:'Sugeridos para ti',allItems:'Todos los artículos',results:'Resultados',empty:'No hay nada aquí. Prueba con otros filtros.',loadFail:'No se pudo cargar el marketplace: {msg}',retry:'Reintentar',
+ by:'por {name}',free:'Gratis',notForSale:'No está a la venta',owned:'✓ Ya es tuyo',noRatings:'Sin valoraciones',wishAdd:'Añadir a la lista de deseos',wishRemove:'Quitar de la lista de deseos',cartAdd:'Añadir al carrito',cartRemove:'Quitar del carrito',
+ cartBtn:'Carrito',yourCart:'Tu carrito',cartCount:'Elementos en tu carrito: {n}',cartEmpty:'Tu carrito está vacío',cartEmptyDesc:'Añade artículos para comprar varios a la vez.',orderSummary:'Resumen del pedido',items:'Artículos',total:'Total',balance:'Tu saldo',notEnough:'No tienes suficientes DF$ para este pedido',
+ continuePrice:'Continuar · {total} DF$',clearCart:'Vaciar carrito',remove:'Quitar',confirmPurchase:'Confirmar compra',aboutToPurchase:'Artículos en este pedido: {n}.',thisWillCost:'Costará {total} DF$.',cannotUndo:'Esta acción no se puede deshacer.',
+ cancel:'Cancelar',confirm:'Confirmar',close:'Cerrar',purchaseComplete:'Compra completada',purchaseFailed:'La compra falló',clearTitle:'¿Vaciar el carrito?',clearWarn:'Se quitará todo de tu carrito (elementos: {n}).',keepItems:'Conservar',
+ bundleAdded:'Paquete añadido al carrito',addToCartPrice:'Añadir al carrito · {price} DF$',addToCart:'Añadir al carrito',itemsCount:'Artículos: {n}',bundleItems:'Contenido del paquete',limitedTime:'Tiempo limitado',becauseYouLike:'Porque te gusta {cat}',needLogin:'Necesitas iniciar sesión para comprar artículos',
+ loadMore:'Mostrar más',shownOf:'Mostrando {a} de {b}',verified:'verificado',viewCart:'Ver carrito',loading:'Cargando...',
+ notEnoughCoins:'No tienes suficientes monedas',errBanned:'Tu cuenta está restringida',errAuth:'Inicia sesión e inténtalo de nuevo',itemNotOnSale:'Este artículo no está a la venta actualmente',errNetwork:'Error de red. Revisa tu conexión',errGeneric:'Algo salió mal. Inténtalo de nuevo',alreadyOwn:'Ya eres dueño de este artículo',
+ cat_Plugins:'Plugins',cat_Themes:'Temas',cat_Wallpapers:'Fondos de pantalla',cat_Frames:'Marcos',cat_Stickers:'Stickers',cat_Sounds:'Sonidos',cat_Tools:'Herramientas',cat_Role:'Roles',cat_Other:'Otros'},
+ru:{pageTitle:'Marketplace',title:'Marketplace',tagline:'Плагины, темы, стикеры и многое другое от сообщества.',searchPh:'Поиск товаров, авторов, ключевых слов',clearSearch:'Очистить поиск',
+ filters:'Фильтры',filtersN:'Фильтры ({n})',source:'Источник',all:'Все',store:'Магазин',developer:'Разработчик',availability:'Доступность',onSale:'В продаже',wishlist:'Избранное',categories:'Категории',reset:'Сбросить фильтры',showResults:'Показать результаты: {n}',
+ sort:'Сортировка',sFeatured:'Рекомендуемые',sRating:'С лучшим рейтингом',sPriceAsc:'Цена: по возрастанию',sPriceDesc:'Цена: по убыванию',sName:'Название А–Я',viewGrid:'Сетка',viewList:'Список',
+ featuredBundles:'Рекомендуемые наборы',bundles:'Наборы',suggested:'Рекомендуем вам',allItems:'Все товары',results:'Результаты',empty:'Здесь ничего нет. Попробуйте другие фильтры.',loadFail:'Не удалось загрузить маркетплейс: {msg}',retry:'Повторить',
+ by:'от {name}',free:'Бесплатно',notForSale:'Не продаётся',owned:'✓ Это ваш товар',noRatings:'Нет оценок',wishAdd:'Добавить в избранное',wishRemove:'Убрать из избранного',cartAdd:'В корзину',cartRemove:'Убрать из корзины',
+ cartBtn:'Корзина',yourCart:'Ваша корзина',cartCount:'Позиций в корзине: {n}',cartEmpty:'Корзина пуста',cartEmptyDesc:'Добавьте товары, чтобы купить несколько сразу.',orderSummary:'Сводка заказа',items:'Товары',total:'Итого',balance:'Ваш баланс',notEnough:'Недостаточно DF$ для этого заказа',
+ continuePrice:'Продолжить · {total} DF$',clearCart:'Очистить корзину',remove:'Убрать',confirmPurchase:'Подтвердить покупку',aboutToPurchase:'Товаров в заказе: {n}.',thisWillCost:'Стоимость: {total} DF$.',cannotUndo:'Это действие нельзя отменить.',
+ cancel:'Отмена',confirm:'Подтвердить',close:'Закрыть',purchaseComplete:'Покупка завершена',purchaseFailed:'Не удалось купить',clearTitle:'Очистить корзину?',clearWarn:'Из корзины будет удалено всё (позиций: {n}).',keepItems:'Оставить',
+ bundleAdded:'Набор добавлен в корзину',addToCartPrice:'В корзину · {price} DF$',addToCart:'В корзину',itemsCount:'Товаров: {n}',bundleItems:'Состав набора',limitedTime:'Ограниченное время',becauseYouLike:'Потому что вам нравится: {cat}',needLogin:'Войдите, чтобы покупать товары',
+ loadMore:'Показать ещё',shownOf:'Показано {a} из {b}',verified:'подтверждён',viewCart:'Открыть корзину',loading:'Загрузка...',
+ notEnoughCoins:'Недостаточно монет',errBanned:'Ваш аккаунт ограничен',errAuth:'Войдите и повторите попытку',itemNotOnSale:'Этот товар сейчас не продаётся',errNetwork:'Ошибка сети. Проверьте подключение',errGeneric:'Что-то пошло не так. Повторите попытку',alreadyOwn:'У вас уже есть этот товар',
+ cat_Plugins:'Плагины',cat_Themes:'Темы',cat_Wallpapers:'Обои',cat_Frames:'Рамки',cat_Stickers:'Стикеры',cat_Sounds:'Звуки',cat_Tools:'Инструменты',cat_Role:'Роли',cat_Other:'Другое'},
+de:{pageTitle:'Marketplace',title:'Marketplace',tagline:'Plugins, Themes, Sticker und mehr aus der Community.',searchPh:'Artikel, Autoren, Stichwörter suchen',clearSearch:'Suche löschen',
+ filters:'Filter',filtersN:'Filter ({n})',source:'Quelle',all:'Alle',store:'Shop',developer:'Entwickler',availability:'Verfügbarkeit',onSale:'Im Verkauf',wishlist:'Wunschliste',categories:'Kategorien',reset:'Filter zurücksetzen',showResults:'{n} Ergebnisse anzeigen',
+ sort:'Sortieren',sFeatured:'Empfohlen',sRating:'Am besten bewertet',sPriceAsc:'Preis: aufsteigend',sPriceDesc:'Preis: absteigend',sName:'Name A–Z',viewGrid:'Rasteransicht',viewList:'Listenansicht',
+ featuredBundles:'Empfohlene Bundles',bundles:'Bundles',suggested:'Für dich vorgeschlagen',allItems:'Alle Artikel',results:'Ergebnisse',empty:'Hier ist nichts. Probiere andere Filter.',loadFail:'Marketplace konnte nicht geladen werden: {msg}',retry:'Erneut versuchen',
+ by:'von {name}',free:'Kostenlos',notForSale:'Nicht im Verkauf',owned:'✓ Dir gehört das',noRatings:'Keine Bewertungen',wishAdd:'Zur Wunschliste hinzufügen',wishRemove:'Von der Wunschliste entfernen',cartAdd:'In den Warenkorb',cartRemove:'Aus dem Warenkorb entfernen',
+ cartBtn:'Warenkorb',yourCart:'Dein Warenkorb',cartCount:'Einträge im Warenkorb: {n}',cartEmpty:'Dein Warenkorb ist leer',cartEmptyDesc:'Füge Artikel hinzu, um mehrere auf einmal zu kaufen.',orderSummary:'Bestellübersicht',items:'Artikel',total:'Gesamt',balance:'Dein Kontostand',notEnough:'Nicht genug DF$ für diese Bestellung',
+ continuePrice:'Weiter · {total} DF$',clearCart:'Warenkorb leeren',remove:'Entfernen',confirmPurchase:'Kauf bestätigen',aboutToPurchase:'Artikel in dieser Bestellung: {n}.',thisWillCost:'Das kostet {total} DF$.',cannotUndo:'Diese Aktion kann nicht rückgängig gemacht werden.',
+ cancel:'Abbrechen',confirm:'Bestätigen',close:'Schließen',purchaseComplete:'Kauf abgeschlossen',purchaseFailed:'Kauf fehlgeschlagen',clearTitle:'Warenkorb leeren?',clearWarn:'Alles wird aus deinem Warenkorb entfernt (Einträge: {n}).',keepItems:'Behalten',
+ bundleAdded:'Bundle zum Warenkorb hinzugefügt',addToCartPrice:'In den Warenkorb · {price} DF$',addToCart:'In den Warenkorb',itemsCount:'Artikel: {n}',bundleItems:'Inhalt des Bundles',limitedTime:'Zeitlich begrenzt',becauseYouLike:'Weil dir {cat} gefällt',needLogin:'Du musst dich anmelden, um Artikel zu kaufen',
+ loadMore:'Mehr anzeigen',shownOf:'{a} von {b} angezeigt',verified:'verifiziert',viewCart:'Warenkorb ansehen',loading:'Wird geladen...',
+ notEnoughCoins:'Nicht genug Münzen',errBanned:'Dein Konto ist eingeschränkt',errAuth:'Bitte melde dich an und versuche es erneut',itemNotOnSale:'Dieser Artikel ist derzeit nicht im Verkauf',errNetwork:'Netzwerkfehler. Prüfe deine Verbindung',errGeneric:'Etwas ist schiefgelaufen. Bitte versuche es erneut',alreadyOwn:'Du besitzt diesen Artikel bereits',
+ cat_Plugins:'Plugins',cat_Themes:'Themes',cat_Wallpapers:'Hintergründe',cat_Frames:'Rahmen',cat_Stickers:'Sticker',cat_Sounds:'Sounds',cat_Tools:'Tools',cat_Role:'Rollen',cat_Other:'Sonstiges'},
+ja:{pageTitle:'マーケットプレイス',title:'マーケットプレイス',tagline:'コミュニティによるプラグイン、テーマ、ステッカーなど。',searchPh:'アイテム、作者、キーワードを検索',clearSearch:'検索をクリア',
+ filters:'フィルター',filtersN:'フィルター ({n})',source:'ソース',all:'すべて',store:'ストア',developer:'開発者',availability:'販売状況',onSale:'販売中',wishlist:'ほしいものリスト',categories:'カテゴリ',reset:'フィルターをリセット',showResults:'{n} 件の結果を表示',
+ sort:'並べ替え',sFeatured:'おすすめ',sRating:'高評価順',sPriceAsc:'価格の安い順',sPriceDesc:'価格の高い順',sName:'名前順',viewGrid:'グリッド表示',viewList:'リスト表示',
+ featuredBundles:'注目のバンドル',bundles:'バンドル',suggested:'あなたへのおすすめ',allItems:'すべてのアイテム',results:'検索結果',empty:'該当するものがありません。条件を変えてお試しください。',loadFail:'マーケットプレイスを読み込めませんでした: {msg}',retry:'再試行',
+ by:'{name} 作',free:'無料',notForSale:'販売していません',owned:'✓ 所持済み',noRatings:'評価なし',wishAdd:'ほしいものリストに追加',wishRemove:'ほしいものリストから削除',cartAdd:'カートに追加',cartRemove:'カートから削除',
+ cartBtn:'カート',yourCart:'カート',cartCount:'カート内の項目: {n}',cartEmpty:'カートは空です',cartEmptyDesc:'アイテムを追加すると、まとめて購入できます。',orderSummary:'注文内容',items:'アイテム',total:'合計',balance:'残高',notEnough:'この注文にはDF$が足りません',
+ continuePrice:'続行 · {total} DF$',clearCart:'カートを空にする',remove:'削除',confirmPurchase:'購入の確認',aboutToPurchase:'この注文のアイテム数: {n}。',thisWillCost:'{total} DF$ かかります。',cannotUndo:'この操作は元に戻せません。',
+ cancel:'キャンセル',confirm:'確認',close:'閉じる',purchaseComplete:'購入が完了しました',purchaseFailed:'購入に失敗しました',clearTitle:'カートを空にしますか？',clearWarn:'カートからすべて削除されます（{n} 件）。',keepItems:'残す',
+ bundleAdded:'バンドルをカートに追加しました',addToCartPrice:'カートに追加 · {price} DF$',addToCart:'カートに追加',itemsCount:'{n} アイテム',bundleItems:'バンドルの内容',limitedTime:'期間限定',becauseYouLike:'{cat} がお好きなので',needLogin:'アイテムを購入するにはログインしてください',
+ loadMore:'もっと見る',shownOf:'{b} 件中 {a} 件を表示',verified:'認証済み',viewCart:'カートを見る',loading:'読み込み中...',
+ notEnoughCoins:'コインが足りません',errBanned:'アカウントが制限されています',errAuth:'サインインしてもう一度お試しください',itemNotOnSale:'このアイテムは現在販売されていません',errNetwork:'ネットワークエラーです。接続を確認してください',errGeneric:'問題が発生しました。もう一度お試しください',alreadyOwn:'このアイテムはすでに所持しています',
+ cat_Plugins:'プラグイン',cat_Themes:'テーマ',cat_Wallpapers:'壁紙',cat_Frames:'フレーム',cat_Stickers:'ステッカー',cat_Sounds:'サウンド',cat_Tools:'ツール',cat_Role:'ロール',cat_Other:'その他'}
+};
+let currentLang='en';
+const normalizeLang=c=>{c=String(c||'').trim().toLowerCase();return SUPPORTED_LANGS.includes(c)?c:'en'};
+const localeForLang=()=>({en:'en-US',es:'es-ES',ru:'ru-RU',de:'de-DE',ja:'ja-JP'})[currentLang]||'en-US';
+function t(k,v={}){const o=(I18N[currentLang]||{})[k]??I18N.en[k]??k;return String(o).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'')}
+const catName=c=>{const k='cat_'+c;const o=(I18N[currentLang]||{})[k]??I18N.en[k];return o||c};
+const pathLang=()=>{const m=/^\/(es|ru|de|ja)(?=\/|$)/.exec(location.pathname);return m?m[1]:null};
+const prefix=()=>currentLang==='en'?'':'/'+currentLang;
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=n=>Number(n).toLocaleString(localeForLang());
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const auth=window.dpAuth||firebase.auth(), db=window.dpDb||firebase.firestore();
+
+/* ---------- icons ---------- */
+const P={search:'M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z',close:'M6 6l12 12M18 6L6 18',heart:'M12 20.5S3.5 15.3 3.5 9.2C3.5 6.6 5.5 5 7.6 5c1.8 0 3.3 1 4.4 2.6C13.1 6 14.6 5 16.4 5c2.1 0 4.1 1.6 4.1 4.2 0 6.1-8.5 11.3-8.5 11.3z',cart:'M3 4h2.2l2.3 11h10.2L19.6 8H6.2M9.5 20h.01M17 20h.01',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',list:'M4 6h16M4 12h16M4 18h16',filter:'M4 5h16l-6 7.5V19l-4 2v-8.5z',puzzle:'M9 4h6v3a2 2 0 1 0 0 4v0h3v4h-3a2 2 0 1 1-4 0H9v-3a2 2 0 1 1 0-4z',bag:'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2'};
+const ic=(n,fill)=>`<svg class="i" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+
+/* ---------- backend (same host as the Android app) ---------- */
+const LOCAL=/^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname);
+const API_BASE=window.DP_API_BASE||(LOCAL?`${location.protocol}//${location.hostname}:8888`:'https://darkpurpleofswebsite.netlify.app');
+const API={purchaseCart:'/economy/purchasecart'};
+async function call(path,{method='GET',body,needAuth=false}={}){
+  let tk=null;
+  try{ if(auth.currentUser) tk=await auth.currentUser.getIdToken(false); }catch(e){ console.error(e); }
+  if(needAuth&&!tk) return {ok:false,code:'auth_required'};
+  try{
+    const r=await fetch(API_BASE+path,{method,headers:{...(tk?{Authorization:'Bearer '+tk}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+    if(!r.ok){let j={};try{j=await r.clone().json()}catch(e){}return {ok:false,code:j.code||'http_'+r.status,msg:typeof j.error==='string'?j.error:''}}
+    return {ok:true,res:r};
+  }catch(e){console.error(e);return {ok:false,code:'network'}}
+}
+function errText(r){
+  const m={not_enough_coins:'notEnoughCoins',banned:'errBanned',item_not_for_sale:'itemNotOnSale',item_not_found:'itemNotOnSale',auth_required:'errAuth',already_owned:'alreadyOwn',network:'errNetwork'};
+  return m[r.code]?t(m[r.code]):(r.msg||t('errGeneric'));
+}
+
+/* ---------- model (ported from MarketplaceScreen.kt) ---------- */
+const CATEGORY_RULES=[
+  ['Plugins',['plugin','extension','dpplugin','addon','add-on']],
+  ['Themes',['theme','colour','color','dark mode','material','style','skin']],
+  ['Wallpapers',['wallpaper','background']],
+  ['Frames',['frame','border','avatar']],
+  ['Stickers',['sticker','emoji','meme']],
+  ['Sounds',['sound','music','ringtone','audio']],
+  ['Tools',['tool','utility','cli','lua','command','script']],
+  ['Role',['role','roles','rolepack','extra roles','new roles']]
+];
+const anyToList=v=>Array.isArray(v)?v.filter(x=>typeof x==='string').map(x=>x.trim()).filter(Boolean):(typeof v==='string'?v.split(/[,; ]/).map(x=>x.trim()).filter(Boolean):[]);
+const anyMillis=v=>{if(v&&typeof v.toMillis==='function')return v.toMillis();if(typeof v==='number')return v<1e11?v*1000:v;return null};
+function categorize(field,name,desc,kw,plugin){
+  if(typeof field==='string'&&field.trim())return field.trim().charAt(0).toUpperCase()+field.trim().slice(1);
+  if(plugin)return 'Plugins';
+  const hay=(name+' '+desc+' '+kw.join(' ')).toLowerCase();let best='Other',hits=0;
+  for(const [c,w] of CATEGORY_RULES){const n=w.filter(x=>hay.includes(x)).length;if(n>hits){best=c;hits=n}}
+  return best;
+}
+function parseItem(doc,type,authorOverride){
+  const d=doc.data()||{};
+  if(d.hidden===true)return null;
+  const name=String(d.name||d.title||d.Name||'').trim();
+  if(!name||name.toLowerCase()==='[content deleted]')return null;
+  let author=authorOverride;
+  if(!author){const ad=doc.ref.parent&&doc.ref.parent.parent,col=ad&&ad.parent;if(!col||col.id!=='ugc')return null;author=ad.id}
+  const desc=String(d.description||d.desc||d.Description||'');
+  const kw=[...new Set([...anyToList(d.keywords),...anyToList(d.tags)])];
+  const isPlugin=['category','kind','type','itemType','item_type'].some(k=>typeof d[k]==='string'&&d[k].toLowerCase()==='plugin')||Object.values(d).some(v=>typeof v==='string'&&/\.dpplugin$/i.test(v));
+  const pr=parseInt(d.price,10);
+  const e={id:doc.id,author,type,name,desc,image:typeof d.image==='string'?d.image:'',price:Number.isFinite(pr)?pr:0,
+    offSale:d.off_sale===true||d.on_sale===false,verified:d.verified===true||d.is_verified===true,
+    category:categorize(d.category,name,desc,kw,isPlugin),keywords:kw,utype:String(d.type||''),rolename:d.rolename||'',
+    rs:+d.rating_sum||0,rc:+d.rating_count||0};
+  e.key=`${type}|${author}|${doc.id}`;
+  e.text=(name+' '+desc+' '+kw.join(' ')+' '+author).toLowerCase();
+  e.buyable=!e.offSale&&e.price>=0;
+  return e;
+}
+function parseBundle(doc){
+  const d=doc.data()||{};
+  const title=d.title||d.name;if(!title)return null;
+  const refs=(Array.isArray(d.items)?d.items:[]).map(r=>{
+    if(r&&typeof r==='object'){if(!r.author||!r.id)return null;const ty=typeof r.type==='number'?r.type:(String(r.type||'').toLowerCase().startsWith('dev')?1:0);return `${ty}|${r.author}|${r.id}`}
+    if(typeof r==='string'&&r.split('|').length===3)return r;return null}).filter(Boolean);
+  if(!refs.length)return null;
+  const n=v=>typeof v==='number'?v:null;
+  return {id:doc.id,title:String(title),desc:String(d.description||''),image:d.image||'',price:typeof d.price==='number'?Math.trunc(d.price):-1,refs,advertised:d.advertised===true,
+    reason:typeof d.reason==='string'?d.reason:'',plugins:anyToList(d.plugins),minSdk:n(d.min_sdk),maxSdk:n(d.max_sdk),romPrefix:d.rom_prefix||'',
+    from:anyMillis(d.start),to:anyMillis(d.end),priority:typeof d.priority==='number'?d.priority:0};
+}
+
+/* ---------- state ---------- */
+const PAGE=48;
+const S={items:[],byKey:new Map(),bundles:[],loading:true,error:null,q:'',type:null,cat:null,sort:'featured',onSale:false,wish:false,view:LS.get('dp_mp_view','grid')==='list'?'list':'grid',limit:PAGE};
+let currentUser=null,userDoc=null,owned=new Set(),busy=false,cartErr='';
+let wl=new Set(LS.get('dp_mp_wish',[]));
+const cart={items:new Set(LS.get('dp_mp_cart_items',[])),bundles:new Set(LS.get('dp_mp_cart_bundles',[]))};
+const aff=LS.get('dp_mp_aff',{});
+const AU=LS.get('dp_mp_authors',{}),auReq=new Set();
+const saveWish=()=>LS.set('dp_mp_wish',[...wl]);
+const saveCart=()=>{LS.set('dp_mp_cart_items',[...cart.items]);LS.set('dp_mp_cart_bundles',[...cart.bundles])};
+
+const isOwned=e=>owned.has(e.id)||(e.utype==='Role'&&!!e.rolename&&((userDoc&&userDoc.roles)||[]).includes(e.rolename));
+const rating=e=>e.rc>0?{avg:e.rs/e.rc,n:e.rc}:null;
+const vb=v=>v?`<img class="vb" src="/assets/verified.png" alt="${esc(t('verified'))}">`:'';
+const priceText=e=>e.offSale||e.price<0?t('notForSale'):e.price===0?t('free'):`${num(e.price)} DF$`;
+const itemHref=e=>`${prefix()}/ugc/viewugc?id=${encodeURIComponent(e.id)}&author=${encodeURIComponent(e.author)}&type=${e.type}`;
+function toast(text,type='purple',ms=2800){const e=$('#toast');e.className=type;e.textContent=text;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',ms)}
+function dialog({title,body='',ok,cancel,onOk,wide}){
+  $('#md').className='md'+(wide?' wide':'');$('#m-title').textContent=title||'';$('#m-title').hidden=!title;$('#m-body').innerHTML=body;
+  const okB=$('#m-ok'),cB=$('#m-cancel');okB.hidden=!ok;cB.hidden=!cancel&&!ok;okB.textContent=ok||'';cB.textContent=cancel||t('cancel');okB.disabled=false;
+  $('.ma').style.display=(ok||cancel)?'flex':'none';
+  okB.onclick=async()=>{if(okB.disabled)return;okB.disabled=true;let keep;try{keep=await onOk?.()}finally{okB.disabled=false}if(keep!==true)closeDialog()};
+  cB.onclick=closeDialog;$('#ov').style.display='flex';
+}
+function closeDialog(){$('#ov').style.display='none';$('#m-body').innerHTML=''}
+$('#ov').addEventListener('mousedown',e=>{if(e.target.id==='ov')closeDialog()});
+
+/* ---------- derived data ---------- */
+function filtered(){
+  const tok=S.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let l=S.items.filter(e=>(S.type==null||e.type===S.type)&&(S.cat==null||e.category===S.cat)&&(!S.onSale||e.buyable)&&(!S.wish||wl.has(e.key))&&tok.every(x=>e.text.includes(x)));
+  const av=e=>{const r=rating(e);return r?r.avg:0},nm=(a,b)=>a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+  const cmp={featured:(a,b)=>(b.verified-a.verified)||(av(b)-av(a))||nm(a,b),rating:(a,b)=>av(b)-av(a),priceAsc:(a,b)=>(a.price<0?1e12:a.price)-(b.price<0?1e12:b.price),priceDesc:(a,b)=>b.price-a.price,name:nm}[S.sort];
+  return l.sort(cmp);
+}
+const filtersActive=()=>!!(S.q.trim()||S.type!=null||S.cat||S.onSale||S.wish);
+const filterCount=()=>(S.type!=null)+(!!S.cat)+S.onSale+S.wish;
+function bundleRows(){
+  const now=Date.now();
+  return S.bundles.map(b=>{
+    if(b.from&&now<b.from)return null;if(b.to&&now>b.to)return null;
+    /* device targeting (installed plugins, Android SDK, ROM) cannot be evaluated in a browser: only advertised bundles apply */
+    const targeted=b.plugins.length||b.minSdk!=null||b.maxSdk!=null||b.romPrefix;
+    if(targeted&&!b.advertised)return null;
+    const its=b.refs.map(k=>S.byKey.get(k)).filter(Boolean);if(!its.length)return null;
+    return {b,its,reason:(b.reason&&b.reason.trim())||(b.to?t('limitedTime'):'')};
+  }).filter(Boolean).sort((a,b)=>b.b.priority-a.b.priority);
+}
+function suggestions(){
+  const wc={};wl.forEach(k=>{const e=S.byKey.get(k);if(e)wc[e.category]=(wc[e.category]||0)+1});
+  return S.items.filter(e=>e.buyable&&!isOwned(e)&&!cart.items.has(e.key)&&!wl.has(e.key)).map(e=>{
+    const a=(aff[e.category]||0)+(wc[e.category]||0)*3;
+    return a>0?{e,score:a*2+(e.verified?1:0),reason:t('becauseYouLike',{cat:catName(e.category)})}:null;
+  }).filter(Boolean).sort((a,b)=>b.score-a.score).slice(0,12);
+}
+const bundleTotal=b=>b.price>=0?b.price:b.refs.map(k=>S.byKey.get(k)).filter(e=>e&&e.price>0).reduce((s,e)=>s+e.price,0);
+function cartInfo(){
+  const its=[...cart.items].map(k=>S.byKey.get(k)).filter(e=>e&&!isOwned(e));
+  const bs=[...cart.bundles].map(id=>S.bundles.find(b=>b.id===id)).filter(Boolean);
+  const buyable=its.filter(e=>e.buyable);
+  const total=buyable.reduce((s,e)=>s+e.price,0)+bs.reduce((s,b)=>s+bundleTotal(b),0);
+  return {its,bs,buyable,total,count:buyable.length+bs.length,entries:its.length+bs.length};
+}
+
+/* ---------- authors ---------- */
+const authorInfo=em=>{const a=AU[em.toLowerCase()];return a?{name:a[0],v:!!a[1]}:{name:em.split('@')[0]||em,v:false}};
+const authorHTML=em=>{const a=authorInfo(em);return esc(t('by',{name:a.name}))+vb(a.v)};
+function paintAuthors(){document.querySelectorAll('[data-au]').forEach(n=>{n.innerHTML=authorHTML(n.dataset.au)})}
+async function queueAuthors(list){
+  const need=[...new Set(list.map(e=>e.author))].filter(a=>{const k=a.toLowerCase(),c=AU[k];return !(c&&Date.now()-c[2]<864e5)&&!auReq.has(k)});
+  if(!need.length)return;need.forEach(a=>auReq.add(a.toLowerCase()));
+  await Promise.all(need.map(async a=>{
+    try{const d=await db.collection('user_data').doc(a).get(),x=d.exists?d.data():{};
+      const name=['display name','display_name','displayName','username'].map(k=>typeof x[k]==='string'&&x[k].trim()).find(Boolean)||a.split('@')[0];
+      AU[a.toLowerCase()]=[name,!!(x.is_verified||x.verified),Date.now()];
+    }catch(e){console.warn('author lookup failed',a,e)}
+  }));
+  LS.set('dp_mp_authors',AU);paintAuthors();
+}
+
+/* ---------- rendering ---------- */
+/* fallback icons live in /assets; `kind` is an item category or 'bundle' */
+const DEF={Plugins:'plugin',Themes:'client',Wallpapers:'image',Frames:'frame',Stickers:'sticker',Sounds:'sample',Tools:'command',Role:'role',Other:'unknown',bundle:'bundle'};
+const thumb=(u,kind)=>{const d=`/assets/default_${DEF[kind]||'unknown'}.png`;return `<span class="th"><img${u?'':' class="fb"'} src="${esc(u||d)}" alt="" loading="lazy" data-fb="${d}"></span>`};
+const stars=e=>{const r=rating(e);return r?`<span class="rt"><span class="star">★</span>${r.avg.toFixed(1)} (${num(r.n)})</span>`:`<span class="rt">${esc(t('noRatings'))}</span>`};
+const priceHTML=e=>isOwned(e)?`<span class="pr own">${esc(t('owned'))}</span>`:`<span class="pr${e.offSale||e.price<0?' off':''}">${esc(priceText(e))}</span>`;
+function itemCard(e){
+  const wish=wl.has(e.key),inc=cart.items.has(e.key),own=isOwned(e);
+  return `<article class="it${e.offSale?' off':''}">${thumb(e.image,e.category)}
+    <div class="bd"><div class="nm"><a href="${esc(itemHref(e))}" data-a="open" data-k="${esc(e.key)}">${esc(e.name)}</a>${vb(e.verified)}</div>
+      <div class="au"><span data-au="${esc(e.author)}">${authorHTML(e.author)}</span><span class="cat">${esc(catName(e.category))}</span></div>
+      ${e.desc.trim()?`<p class="ds">${esc(e.desc)}</p>`:''}</div>
+    <div class="ft">${stars(e)}${priceHTML(e)}</div>
+    <div class="ac"><button class="ib2${wish?' on':''}" type="button" data-a="wish" data-k="${esc(e.key)}" aria-pressed="${wish}" aria-label="${esc(t(wish?'wishRemove':'wishAdd'))}" title="${esc(t(wish?'wishRemove':'wishAdd'))}">${ic('heart',wish)}</button>
+      <button class="ib2${inc?' on':''}" type="button" data-a="cart" data-k="${esc(e.key)}" ${e.buyable&&!own?'':'disabled'} aria-pressed="${inc}" aria-label="${esc(t(inc?'cartRemove':'cartAdd'))}" title="${esc(t(inc?'cartRemove':'cartAdd'))}">${ic('cart')}</button></div></article>`;
+}
+function miniCard({e,reason}){
+  return `<article class="mc">${thumb(e.image,e.category)}<div class="nm"><a href="${esc(itemHref(e))}" data-a="open" data-k="${esc(e.key)}">${esc(e.name)}</a>${vb(e.verified)}</div>
+    <div class="why">${esc(reason)}</div>${stars(e)}${priceHTML(e)}</article>`;
+}
+function bundleCard({b,its,reason},feat){
+  const orig=its.filter(e=>e.price>0).reduce((s,e)=>s+e.price,0),p=b.price>=0?b.price:orig;
+  return `<div class="bn${feat?' feat':''}" role="button" tabindex="0" data-a="bundle" data-id="${esc(b.id)}">
+    ${reason?`<span class="tg">${esc(reason)}</span>`:''}<h3>${esc(b.title)}</h3>${b.desc.trim()?`<p>${esc(b.desc)}</p>`:''}
+    <div class="stack">${its.slice(0,5).map(e=>thumb(e.image,e.category)).join('')}${its.length>5?`<span class="more">+${its.length-5}</span>`:''}</div>
+    <div class="bf"><span>${esc(t('itemsCount',{n:its.length}))}</span><span class="sp"></span>${b.price>=0&&orig>b.price?`<span class="old">${num(orig)}</span>`:''}${p>0?`<b>${num(p)} DF$</b>`:''}</div></div>`;
+}
+function renderSide(list){
+  const cats={};S.items.forEach(e=>cats[e.category]=(cats[e.category]||0)+1);
+  const cl=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+  const o=(on,a,label,n,extra='')=>`<button class="opt${on?' on':''}" type="button" data-a="${a}" ${extra} aria-pressed="${on}"><span class="l">${a==='sale'||a==='wishf'?'<span class="bx"></span>':''}<span>${esc(label)}</span></span>${n!=null?`<span class="n">${n}</span>`:''}</button>`;
+  const cnt=t=>S.items.filter(e=>t==null||e.type===t).length;
+  $('#side-b').innerHTML=
+    `<div class="sg"><h2>${esc(t('source'))}</h2>${o(S.type==null,'type',t('all'),cnt(null),'data-v=""')}${o(S.type===0,'type',t('store'),cnt(0),'data-v="0"')}${o(S.type===1,'type',t('developer'),cnt(1),'data-v="1"')}</div>
+     <div class="sg"><h2>${esc(t('availability'))}</h2>${o(S.onSale,'sale',t('onSale'),null)}${o(S.wish,'wishf',t('wishlist'),wl.size)}</div>
+     ${cl.length?`<div class="sg"><h2>${esc(t('categories'))}</h2>${cl.map(([c,n])=>o(S.cat===c,'cat',catName(c),n,`data-v="${esc(c)}"`)).join('')}</div>`:''}`;
+  $('#side-show').textContent=t('showResults',{n:list.length});
+}
+function renderTags(){
+  const tg=[];
+  if(S.type!=null)tg.push(['type-x',t(S.type===0?'store':'developer')]);
+  if(S.cat)tg.push(['cat-x',catName(S.cat)]);
+  if(S.onSale)tg.push(['sale',t('onSale')]);
+  if(S.wish)tg.push(['wishf',t('wishlist')]);
+  $('#tags').hidden=!tg.length;
+  $('#tags').innerHTML=tg.map(([a,l])=>`<button class="tag" type="button" data-a="${a}">${esc(l)}${ic('close')}</button>`).join('')+(tg.length>1?`<button class="tag" type="button" data-a="reset" style="border-style:dashed;color:var(--muted)">${esc(t('reset'))}</button>`:'');
+}
+function renderHome(){
+  const box=$('#home');
+  if(filtersActive()||S.loading){box.innerHTML='';return}
+  const rows=bundleRows(),adv=rows.filter(r=>r.b.advertised),dev=rows.filter(r=>!r.b.advertised),sug=suggestions();
+  const sec=(title,cls,html)=>`<div class="sh"><h2>${esc(title)}</h2></div><div class="rail ${cls}">${html}</div>`;
+  box.innerHTML=(adv.length?sec(t('featuredBundles'),'feat',adv.map(r=>bundleCard(r,true)).join('')):'')
+    +(dev.length?sec(t('bundles'),'',dev.map(r=>bundleCard(r,false)).join('')):'')
+    +(sug.length?sec(t('suggested'),'',sug.map(miniCard).join('')):'');
+  const first=box.firstElementChild;if(first)first.style.marginTop='0';
+}
+function renderResults(){
+  const list=filtered();S._n=list.length;
+  renderSide(list);renderTags();
+  $('#flt-t').textContent=filterCount()?t('filtersN',{n:filterCount()}):t('filters');
+  $('#q-clr').hidden=!S.q;
+  const box=$('#res');
+  if(S.loading){box.innerHTML=`<div class="items ${S.view}">${Array.from({length:8},()=>'<div class="sk"></div>').join('')}</div>`;return}
+  const show=list.slice(0,S.limit);
+  box.innerHTML=`<div class="sh"><h2>${esc(t(filtersActive()?'results':'allItems'))}</h2><span class="c">${num(list.length)}</span></div>`
+    +(list.length?`<div class="items ${S.view}">${show.map(itemCard).join('')}</div>`:`<div class="empty">${esc(t('empty'))}</div>`)
+    +(list.length>show.length?`<div class="more-w"><span class="muted" style="font-size:12.5px">${esc(t('shownOf',{a:num(show.length),b:num(list.length)}))}</span><button class="btn" id="more" type="button" data-a="more">${esc(t('loadMore'))}</button></div>`:'');
+  queueAuthors(show);observeMore();
+}
+function renderError(){
+  $('#err').innerHTML=S.error?`<div class="err"><span>${esc(t('loadFail',{msg:String(S.error).slice(0,110)}))}</span><button class="btn" type="button" data-a="retry">${esc(t('retry'))}</button></div>`:'';
+}
+function render(){renderError();renderHome();renderResults();renderCart();syncBar();queueAuthors(S.items.filter(e=>cart.items.has(e.key)))}
+function renderCart(){
+  const c=cartInfo(),n=c.entries;
+  $('#cart-n').textContent=n||'';
+  $('#cart-sub').textContent=n?t('cartCount',{n}):t('cartEmptyDesc');
+  const body=$('#cart-body'),foot=$('#cart-foot');
+  if(!n){
+    body.innerHTML=`<div class="emptyc">${ic('cart')}<b>${esc(t('cartEmpty'))}</b>${esc(t('cartEmptyDesc'))}</div>`;foot.innerHTML='';
+  }else{
+    body.innerHTML=c.bs.map(b=>`<div class="cl">${thumb(b.image,'bundle')}<div class="m"><b>${esc(b.title)}</b><span>${esc(t('itemsCount',{n:b.refs.length}))}</span></div><span class="p">${num(bundleTotal(b))} DF$</span><button class="ib2" type="button" data-a="rm-bundle" data-id="${esc(b.id)}" aria-label="${esc(t('remove'))}" title="${esc(t('remove'))}">${ic('close')}</button></div>`).join('')
+      +c.its.map(e=>`<div class="cl">${thumb(e.image,e.category)}<div class="m"><b>${esc(e.name)}</b><span>${esc(catName(e.category))}</span></div><span class="p">${esc(priceText(e))}</span><button class="ib2" type="button" data-a="rm-item" data-k="${esc(e.key)}" aria-label="${esc(t('remove'))}" title="${esc(t('remove'))}">${ic('close')}</button></div>`).join('');
+    const coins=userDoc?(+userDoc.coins||0):null,short=currentUser&&coins!=null&&coins<c.total;
+    foot.innerHTML=`<div class="sumr"><span>${esc(t('items'))}</span><span>${c.count}</span></div>
+      ${coins!=null?`<div class="sumr"><span>${esc(t('balance'))}</span><span>${num(coins)} DF$</span></div>`:''}
+      <div class="sumr t"><span>${esc(t('total'))}</span><b>${num(c.total)} DF$</b></div>
+      ${short?`<div class="warn">${esc(t('notEnough'))}</div>`:''}${cartErr?`<div class="warn">${esc(cartErr)}</div>`:''}
+      <button class="btn primary" type="button" data-a="checkout" ${busy||!c.count?'disabled':''}>${ic('bag')}${esc(busy?t('loading'):t('continuePrice',{total:num(c.total)}))}</button>
+      <button class="btn danger" type="button" data-a="clear" ${busy?'disabled':''}>${esc(t('clearCart'))}</button>`;
+  }
+  const cb=$('#cartbar');cb.hidden=!n||$('#cart').classList.contains('open');
+  $('#cb-n').textContent=t('cartCount',{n});$('#cb-t').textContent=`${num(c.total)} DF$`;
+}
+function syncBar(){
+  $('#sort').value=S.sort;
+  $('#v-grid').classList.toggle('on',S.view==='grid');$('#v-list').classList.toggle('on',S.view==='list');
+  $('#v-grid').setAttribute('aria-pressed',S.view==='grid');$('#v-list').setAttribute('aria-pressed',S.view==='list');
+}
+function applyStatic(){
+  document.documentElement.lang=currentLang;document.title=t('pageTitle');
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll('[data-ip]').forEach(e=>e.placeholder=t(e.dataset.ip));
+  document.querySelectorAll('[data-ia]').forEach(e=>{e.setAttribute('aria-label',t(e.dataset.ia));e.title=t(e.dataset.ia)});
+  $('#sort').innerHTML=[['featured','sFeatured'],['rating','sRating'],['priceAsc','sPriceAsc'],['priceDesc','sPriceDesc'],['name','sName']].map(([v,k])=>`<option value="${v}">${esc(t(k))}</option>`).join('');
+  $('#sort').value=S.sort;
+}
+function paintIcons(){
+  $('#cart-ico').innerHTML=ic('cart');$('#sf-ico').innerHTML=ic('search');$('#flt-ico').innerHTML=ic('filter');
+  $('#q-clr').innerHTML=ic('close');$('#v-grid').innerHTML=ic('grid');$('#v-list').innerHTML=ic('list');
+  $('#side-x').innerHTML=ic('close');$('#cart-x').innerHTML=ic('close');
+}
+
+/* ---------- panels ---------- */
+function lock(on){document.documentElement.style.overflow=on?'hidden':''}
+function openPanel(id){$(id).classList.add('open');$(id).setAttribute('aria-hidden','false');$('#scrim').classList.add('show');lock(true);renderCart()}
+function closePanels(){['#side','#cart'].forEach(id=>{$(id).classList.remove('open');$(id).setAttribute('aria-hidden','true')});$('#scrim').classList.remove('show');lock(false);renderCart()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#ov').style.display==='flex')closeDialog();else closePanels()}});
+
+matchMedia('(min-width:861px)').addEventListener&&matchMedia('(min-width:861px)').addEventListener('change',e=>{if(e.matches)closePanels()});
+let moreIO=null;
+function observeMore(){
+  if(moreIO)moreIO.disconnect();
+  const b=$('#more');if(!b||!('IntersectionObserver' in window))return;
+  moreIO=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){moreIO.disconnect();S.limit+=PAGE;renderResults()}},{rootMargin:'400px'});moreIO.observe(b);
+}
+
+/* ---------- url state (topbar search presets link here: ?filter=…&type=dev) ---------- */
+function readURL(){
+  const p=new URLSearchParams(location.search),ty=(p.get('type')||'').toLowerCase();
+  S.q=(p.get('filter')||'').trim();
+  S.type=['dev','developer','1'].includes(ty)?1:['store','0'].includes(ty)?0:null;
+  S.cat=p.get('category')||null;
+  $('#q').value=S.q;
+}
+function writeURL(){
+  const p=new URLSearchParams();
+  if(S.q.trim())p.set('filter',S.q.trim());if(S.type!=null)p.set('type',S.type===1?'dev':'store');if(S.cat)p.set('category',S.cat);
+  const s=p.toString(),next=location.pathname+(s?'?'+s:'');
+  if(next!==location.pathname+location.search)history.replaceState(null,'',next);
+}
+
+/* ---------- actions ---------- */
+function recordView(k){const e=S.byKey.get(k);if(!e)return;aff[e.category]=(aff[e.category]||0)+1;LS.set('dp_mp_aff',aff)}
+function changed(){S.limit=PAGE;writeURL();renderHome();renderResults()}
+function toggleCart(k){
+  const e=S.byKey.get(k);if(!e||!e.buyable||isOwned(e))return;
+  if(!cart.items.delete(k))cart.items.add(k);saveCart();cartErr='';render();
+}
+function openBundle(id){
+  const b=S.bundles.find(x=>x.id===id);if(!b)return;
+  const its=b.refs.map(k=>S.byKey.get(k)).filter(Boolean);
+  dialog({wide:true,title:b.title,
+    body:`${b.desc.trim()?`<p>${esc(b.desc)}</p>`:''}<div class="muted" style="font-size:12px;letter-spacing:.07em;text-transform:uppercase;font-weight:600;margin-bottom:4px">${esc(t('bundleItems'))}</div>`
+      +its.map(e=>`<a class="bi" href="${esc(itemHref(e))}" data-a="open" data-k="${esc(e.key)}">${thumb(e.image,e.category)}<span class="m"><span class="n">${esc(e.name)}</span><span class="s">${esc(priceText(e))}</span></span></a>`).join(''),
+    ok:b.price>=0?t('addToCartPrice',{price:num(b.price)}):t('addToCart'),cancel:t('close'),
+    onOk:()=>{cart.bundles.add(b.id);saveCart();cartErr='';render();toast(t('bundleAdded'))}});
+}
+function checkout(){
+  if(!currentUser){toast(t('needLogin'),'yellow');return}
+  const c=cartInfo();if(!c.count||busy)return;
+  dialog({title:t('confirmPurchase'),body:`<p>${esc(t('aboutToPurchase',{n:c.count}))}</p><p><b>${esc(t('thisWillCost',{total:num(c.total)}))}</b></p><p>${esc(t('cannotUndo'))}</p>`,
+    ok:t('confirmPurchase'),cancel:t('cancel'),onOk:doCheckout});
+}
+async function doCheckout(){
+  const c=cartInfo();busy=true;cartErr='';renderCart();
+  const r=await call(API.purchaseCart,{method:'POST',needAuth:true,body:{items:c.buyable.map(e=>({ugcId:e.id,typeId:e.type,author:e.author})),bundles:c.bs.map(b=>b.id)}});
+  busy=false;
+  if(r.ok){cart.items.clear();cart.bundles.clear();saveCart();toast(t('purchaseComplete'));await refreshUser();closePanels()}
+  else{cartErr=errText(r)||t('purchaseFailed');renderCart();toast(t('purchaseFailed'),'red')}
+  render();
+}
+function clearCart(){
+  const n=cartInfo().entries;if(!n)return;
+  dialog({title:t('clearTitle'),body:`<p>${esc(t('clearWarn',{n}))}</p>`,ok:t('clearCart'),cancel:t('keepItems'),onOk:()=>{cart.items.clear();cart.bundles.clear();saveCart();cartErr='';render()}});
+}
+const ACT={
+  open:(d)=>recordView(d.k),
+  wish:d=>{if(!wl.delete(d.k))wl.add(d.k);saveWish();render()},
+  cart:d=>toggleCart(d.k),
+  bundle:d=>openBundle(d.id),
+  type:d=>{const v=d.v===''?null:+d.v;S.type=S.type===v?null:v;changed()},
+  'type-x':()=>{S.type=null;changed()},
+  cat:d=>{S.cat=S.cat===d.v?null:d.v;changed()},
+  'cat-x':()=>{S.cat=null;changed()},
+  sale:()=>{S.onSale=!S.onSale;changed()},
+  wishf:()=>{S.wish=!S.wish;changed()},
+  reset:()=>{S.q='';S.type=null;S.cat=null;S.onSale=false;S.wish=false;$('#q').value='';changed()},
+  'q-clear':()=>{S.q='';$('#q').value='';$('#q').focus();changed()},
+  view:d=>{S.view=d.v;LS.set('dp_mp_view',S.view);syncBar();renderResults()},
+  more:()=>{S.limit+=PAGE;renderResults()},
+  retry:()=>load(),
+  'filters-open':()=>openPanel('#side'),'filters-close':closePanels,scrim:closePanels,
+  'cart-open':()=>openPanel('#cart'),'cart-close':closePanels,
+  'rm-item':d=>{cart.items.delete(d.k);saveCart();cartErr='';render()},
+  'rm-bundle':d=>{cart.bundles.delete(d.id);saveCart();cartErr='';render()},
+  checkout,clear:clearCart
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b||!ACT[b.dataset.a])return;
+  if(b.dataset.a==='open'){ACT.open(b.dataset);return}   /* let the link navigate */
+  ACT[b.dataset.a](b.dataset);
+});
+document.addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.bn[data-a]')){e.preventDefault();ACT.bundle(e.target.dataset)}
+});
+let qT;$('#q').addEventListener('input',e=>{S.q=e.target.value;clearTimeout(qT);qT=setTimeout(changed,130)});
+$('#sort').addEventListener('change',e=>{S.sort=e.target.value;changed()});
+document.addEventListener('error',e=>{
+  const i=e.target;if(i&&i.tagName==='IMG'&&i.dataset.fb&&!i.classList.contains('fb')){i.classList.add('fb');i.src=i.dataset.fb}
+},true);
+
+/* ---------- loading ---------- */
+async function loadGroup(col,type){
+  try{
+    const s=await db.collectionGroup(col).get();
+    return s.docs.map(d=>parseItem(d,type,null)).filter(Boolean);
+  }catch(e){
+    console.warn(`collectionGroup(${col}) failed, falling back per author`,e);
+    const au=await db.collection('ugc').get();
+    const parts=await Promise.all(au.docs.map(a=>a.ref.collection(col).get().then(s=>s.docs.map(d=>parseItem(d,type,a.id))).catch(()=>[])));
+    return parts.flat().filter(Boolean);
+  }
+}
+async function load(){
+  S.loading=true;S.error=null;render();
+  try{
+    const [a,b]=await Promise.all([loadGroup('store-items',0),loadGroup('development-items',1)]);
+    const m=new Map();[...a,...b].forEach(e=>{if(!m.has(e.key))m.set(e.key,e)});
+    S.items=[...m.values()];S.byKey=m;
+  }catch(e){console.error('load items failed',e);S.error=e.message||String(e)}
+  S.loading=false;render();
+  try{
+    const s=await db.collection('bundles').get();
+    S.bundles=s.docs.map(parseBundle).filter(Boolean);render();
+  }catch(e){console.warn('bundles are optional',e)}
+}
+async function refreshUser(){
+  userDoc=null;owned=new Set();
+  if(currentUser){
+    const em=currentUser.email;
+    try{const u=await db.collection('user_data').doc(em).get();userDoc=u.exists?u.data():null}catch(e){console.error(e)}
+    try{const s=await db.collection('transactions').doc(em).collection('records').get();owned=new Set(s.docs.map(d=>d.id))}catch(e){console.warn('owned records failed',e)}
+  }
+  const l=normalizeLang((userDoc&&userDoc.lang)||pathLang()||(navigator.language||'en').slice(0,2));
+  if(l!==currentLang){currentLang=l;applyStatic()}
+  render();
+}
+
+currentLang=normalizeLang(pathLang()||(navigator.language||'en').slice(0,2));
+paintIcons();applyStatic();readURL();
+render();load();
+auth.onAuthStateChanged(async u=>{currentUser=u?{uid:u.uid,email:u.email}:null;await refreshUser()});
+</script>
+</body>
+</html>

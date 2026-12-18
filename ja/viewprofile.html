@@ -250,6 +250,24 @@ html{scroll-behavior:smooth}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
 }
+
+/* promo card: share profile (own profile only) */
+.promo-card{display:flex;align-items:center;gap:16px;text-decoration:none;color:#EFDBFF;cursor:pointer;position:relative;overflow:hidden;
+padding:18px 20px;border-radius:8px;
+background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 2px,transparent 2px 14px),linear-gradient(135deg,#8800EC,#6700B5);
+animation:vpBanner .45s var(--ease) .12s backwards;transition:transform .14s var(--ease),filter .18s}
+.promo-card[hidden]{display:none}
+.promo-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#DCB8FF}
+.promo-card:hover{filter:brightness(1.08)}.promo-card:active{transform:translateY(1px)}
+.promo-card:focus-visible{outline:2px solid #DCB8FF;outline-offset:2px}
+.promo-ic{flex:0 0 auto;width:48px;height:48px;border-radius:6px;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.promo-ic svg{width:26px;height:26px;color:#fff}
+.promo-text{flex:1;min-width:0}
+.promo-title{font-weight:800;font-size:18px;line-height:1.3;color:#fff;overflow-wrap:anywhere}
+.promo-sub{margin-top:3px;font-size:13px;line-height:1.5;opacity:.92;max-width:64ch}
+.promo-arrow{flex:0 0 auto;width:22px;height:22px;color:#fff;opacity:.9;transition:transform .2s var(--ease)}
+.promo-card:hover .promo-arrow{transform:translateX(3px)}
+@media(max-width:860px){.promo-card{border-radius:0;padding:16px;gap:12px}.promo-ic{width:42px;height:42px}.promo-title{font-size:16px}.promo-arrow{display:none}}
 </style>
 </head>
 <body>
@@ -301,6 +319,12 @@ html{scroll-behavior:smooth}
       <div class="stat-item"><span class="v" id="friends-count">0</span><span class="k">Friends</span></div>
     </div>
   </article>
+
+  <a id="promoCard" class="promo-card" href="/shareprofile" hidden>
+    <div class="promo-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M17 20h4v-3"/></svg></div>
+    <div class="promo-text"><div class="promo-title" id="promoTitle"></div><div class="promo-sub" id="promoSub"></div></div>
+    <svg class="promo-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+  </a>
 
   <div id="migrateBanner" class="migrate-banner" role="alert" hidden>
     <span class="mb-ic" aria-hidden="true"></span>
@@ -1608,6 +1632,30 @@ html{scroll-behavior:smooth}
   const _ast=applyStaticTranslations;
   applyStaticTranslations=function(){_ast.apply(this,arguments);try{renderMigrationNotice()}catch(e){}};
   renderMigrationNotice();
+})();
+</script>
+<script>
+(function(){
+  Object.assign(I18N.en,{promoTitle:"Get a special profile of your own!!!",promoSub:"You can now create a customized profile card with a QR code to share in or out of DarkPurpleOF's Website, with many special features."});
+  Object.assign(I18N.es||(I18N.es={}),{promoTitle:"¡¡¡Consigue un perfil especial para ti!!!",promoSub:"Ahora puedes crear una tarjeta de perfil personalizada con código QR para compartir dentro o fuera de DarkPurpleOF's Website, con muchas funciones especiales."});
+  Object.assign(I18N.ru||(I18N.ru={}),{promoTitle:"Получите свой особенный профиль!!!",promoSub:"Теперь вы можете создать персональную карточку профиля с QR-кодом, чтобы делиться ею в DarkPurpleOF's Website и за его пределами. Множество особых функций."});
+  Object.assign(I18N.de||(I18N.de={}),{promoTitle:"Hol dir dein eigenes besonderes Profil!!!",promoSub:"Du kannst jetzt eine individuelle Profilkarte mit QR-Code erstellen, die du in und außerhalb von DarkPurpleOF's Website teilen kannst – mit vielen besonderen Funktionen."});
+  Object.assign(I18N.ja||(I18N.ja={}),{promoTitle:"あなただけの特別なプロフィールを手に入れよう！！！",promoSub:"QRコード付きのカスタマイズ可能なプロフィールカードを作成して、DarkPurpleOF's Websiteの内外で共有できるようになりました。特別な機能がたくさん。"});
+
+  const card=document.getElementById('promoCard');
+  function renderPromo(){
+    const e=viewedEmail, u=currentUser;
+    const own=!!(e&&u&&u.email&&u.email.toLowerCase()===String(e).toLowerCase());
+    card.hidden=!own;
+    if(!own) return;
+    document.getElementById('promoTitle').textContent=t('promoTitle');
+    document.getElementById('promoSub').textContent=t('promoSub');
+  }
+  const _rib2=renderInteractionButtons;
+  renderInteractionButtons=function(){_rib2.apply(this,arguments);try{renderPromo()}catch(e){console.warn(e)}};
+  const _ast2=applyStaticTranslations;
+  applyStaticTranslations=function(){_ast2.apply(this,arguments);try{renderPromo()}catch(e){}};
+  renderPromo();
 })();
 </script>
 <script>
