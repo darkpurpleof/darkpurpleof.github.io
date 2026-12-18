@@ -1,6 +1,11 @@
-/* RichText & RichMarkdown Web Components — FIXED
-   - Fixes: emoji/tags parsing anywhere in text (not just at start), emojis render as <img> when map points to images,
-     CSS typo fixed, reading raw text via textContent (not innerHTML), default text color set to white.
+/* RichText & RichMarkdown Web Components
+   Changes in this version:
+   - Markdown: tables, images (![alt](url)), <div align="center"> style blocks, real <hr>, styled code blocks and quotes
+   - Markdown: *italic* is italic (was bold), _italic_ no longer triggers inside words/URLs (snake_case, links)
+   - Markdown: bold / italic / strike / colors now parse emoji, links and other formatting nested inside them
+   - Lists no longer get a huge indent; h4-h6 are styled; <br> works
+   - Raw links no longer swallow trailing punctuation
+   - createRichTextNode no longer goes through innerHTML (the old escape turned "<<" into "undefined")
    - Usage unchanged: drop this module file in place of the old one and import as before.
 */
 
@@ -14,12 +19,8 @@ const DEFAULT_EMOJI_MAP = {
   furry: '/assets/boykisser.png'
 };
 
-function escapeHtml(s) {
-  return s.replace(/[&<>\"]+/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-}
-
-// Raw URLs / emails inside text (not perfect but fine for chat content)
-const linkifyRegex = /https?:\/\/[^\s)]+|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
+// Raw URLs / emails inside text (trailing punctuation such as "." or "," is not part of the link)
+const linkifyRegex = /https?:\/\/[^\s)]*[^\s).,;:!?]|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
 
 function buildLinkNode(url, textContent, component) {
   const a = document.createElement('a');
@@ -114,12 +115,15 @@ function replaceInlineRich(text, options) {
   const fragment = document.createDocumentFragment();
   let remaining = text;
 
-  // Patterns without start anchors — we will search for earliest match anywhere in the remaining string
+  // Patterns without start anchors — we search for the earliest match anywhere in the remaining string.
+  // On a tie the pattern listed first wins (image before link, ** before *, ~~ before ~).
   const patterns = [
+    {type: 'image', re: /!\[([^\]]*)]\((\/[^\s)]*|https?:\/\/[^\s)]+)\)/},
     {type: 'link_md', re: /\[([^\]]+)]\((https?:\/\/[^\s)]+)\)/i},
+    {type: 'br', re: /<br\s*\/?>/i},
     {type: 'bold', re: /\*\*(.+?)\*\*/s},
-    {type: 'bold', re: /\*(.*?)\*/s},
-    {type: 'italic', re: /_(.*?)_/s},
+    {type: 'italic', re: /(?<!\*)\*(?![\s*])(.+?)(?<![\s*])\*(?!\*)/s},
+    {type: 'italic', re: /(?<![A-Za-z0-9_])_(?![\s_])(.+?)(?<![\s_])_(?![A-Za-z0-9_])/s},
     {type: 'code', re: /`(.*?)`/s},
     {type: 'color', re: /<(red|cyan|green|blue|yellow)>(.*?)<\/\1>/s},
     {type: 'emoji', re: /:([a-zA-Z0-9_]+):/},
@@ -135,31 +139,14 @@ function replaceInlineRich(text, options) {
     let earliestMatch = null;
 
     for (const p of patterns) {
-      // reset lastIndex just in case
-      if (p.re.global) p.re.lastIndex = 0;
       const m = p.re.exec(remaining);
-      if (m && typeof m.index === 'number' && m.index >= 0 && m.index < earliestIndex) {
+      if (m && m.index < earliestIndex) {
         earliest = p; earliestMatch = m; earliestIndex = m.index;
       }
     }
 
     if (!earliest) {
-      // No special patterns at all (but still detect raw URLs/emails anywhere)
-      // If there is a URL or email somewhere, split before it so it can be processed on next loop
-      const nextUrl = remaining.search(/https?:\/\//i);
-      const nextEmail = remaining.search(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
-      let nextPos = -1;
-      if (nextUrl >= 0 && nextEmail >= 0) nextPos = Math.min(nextUrl, nextEmail);
-      else if (nextUrl >= 0) nextPos = nextUrl;
-      else if (nextEmail >= 0) nextPos = nextEmail;
-
-      if (nextPos > 0) {
-        fragment.appendChild(document.createTextNode(remaining.slice(0, nextPos)));
-        remaining = remaining.slice(nextPos);
-        continue;
-      }
-
-      // nothing else, append remaining as text and break
+      // No special patterns left: append the rest as text (raw URLs/emails are linkified in the final pass)
       fragment.appendChild(document.createTextNode(remaining));
       break;
     }
@@ -170,35 +157,39 @@ function replaceInlineRich(text, options) {
     }
 
     const type = earliest.type; const m = earliestMatch;
-    // process the matched token
     switch (type) {
+      case 'image': {
+        const img = document.createElement('img');
+        img.src = m[2]; img.alt = m[1]; img.className = 'md-image'; img.loading = 'lazy';
+        fragment.appendChild(img);
+        break;
+      }
       case 'link_md': {
-        const title = m[1]; const url = m[2];
-        fragment.appendChild(buildLinkNode(url, title, options.component));
-        remaining = remaining.slice(earliestIndex + m[0].length);
+        fragment.appendChild(buildLinkNode(m[2], m[1], options.component));
+        break;
+      }
+      case 'br': {
+        fragment.appendChild(document.createElement('br'));
         break;
       }
       case 'bold': {
-        const sp = document.createElement('span'); sp.style.fontWeight = '700'; sp.textContent = m[1]; fragment.appendChild(sp);
-        remaining = remaining.slice(earliestIndex + m[0].length);
+        const sp = document.createElement('span'); sp.style.fontWeight = '700';
+        sp.appendChild(replaceInlineRich(m[1], options)); fragment.appendChild(sp);
         break;
       }
       case 'italic': {
-        const sp = document.createElement('span'); sp.style.fontStyle = 'italic'; sp.textContent = m[1]; fragment.appendChild(sp);
-        remaining = remaining.slice(earliestIndex + m[0].length);
+        const sp = document.createElement('span'); sp.style.fontStyle = 'italic';
+        sp.appendChild(replaceInlineRich(m[1], options)); fragment.appendChild(sp);
         break;
       }
       case 'code': {
-        const code = document.createElement('code'); code.textContent = m[1]; code.style.background = '#eee'; code.style.fontFamily = 'monospace'; code.style.padding = '0 4px'; fragment.appendChild(code);
-        remaining = remaining.slice(earliestIndex + m[0].length);
+        const code = document.createElement('code'); code.textContent = m[1]; fragment.appendChild(code);
         break;
       }
       case 'color': {
-        const colorName = m[1]; const content = m[2];
-        const sp = document.createElement('span');
-        const col = ({red:'#d32f2f', cyan:'#00bcd4', green:'#388e3c', blue:'#1976d2', yellow:'#fbc02d'})[colorName] || 'inherit';
-        sp.style.color = col; sp.textContent = content; fragment.appendChild(sp);
-        remaining = remaining.slice(earliestIndex + m[0].length);
+        const col = ({red:'#d32f2f', cyan:'#00bcd4', green:'#388e3c', blue:'#1976d2', yellow:'#fbc02d'})[m[1]] || 'inherit';
+        const sp = document.createElement('span'); sp.style.color = col;
+        sp.appendChild(replaceInlineRich(m[2], options)); fragment.appendChild(sp);
         break;
       }
       case 'emoji': {
@@ -219,28 +210,23 @@ function replaceInlineRich(text, options) {
           node.textContent = val || (':' + id + ':');
           fragment.appendChild(node);
         }
-        remaining = remaining.slice(earliestIndex + m[0].length);
         break;
       }
       case 'strike': {
-        const sp = document.createElement('span'); sp.style.textDecoration = 'line-through'; sp.textContent = m[1]; fragment.appendChild(sp);
-        remaining = remaining.slice(earliestIndex + m[0].length);
+        const sp = document.createElement('span'); sp.style.textDecoration = 'line-through';
+        sp.appendChild(replaceInlineRich(m[1], options)); fragment.appendChild(sp);
         break;
       }
       case 'sub': {
-        const sp = document.createElement('sub'); sp.textContent = m[1]; fragment.appendChild(sp);
-        remaining = remaining.slice(earliestIndex + m[0].length);
+        const sp = document.createElement('sub'); sp.appendChild(replaceInlineRich(m[1], options)); fragment.appendChild(sp);
         break;
       }
       case 'super': {
-        const sp = document.createElement('sup'); sp.textContent = m[1]; fragment.appendChild(sp);
-        remaining = remaining.slice(earliestIndex + m[0].length);
+        const sp = document.createElement('sup'); sp.appendChild(replaceInlineRich(m[1], options)); fragment.appendChild(sp);
         break;
       }
-      default:
-        fragment.appendChild(document.createTextNode(m[0]));
-        remaining = remaining.slice(earliestIndex + m[0].length);
     }
+    remaining = remaining.slice(earliestIndex + m[0].length);
   }
 
   // Final pass: raw URLs / emails inside any text (also inside styled spans) become links, and emails that
@@ -277,13 +263,16 @@ function replaceInlineRich(text, options) {
 }
 
 function parseMarkdownToFragment(md, options) {
-  const container = document.createDocumentFragment();
+  const root = document.createDocumentFragment();
+  const stack = [root]; // alignment blocks (<div align="center"> ... </div>) push/pop here
   const lines = md.split(/\r?\n/);
   let i = 0;
   let inCodeFence = false; let codeAccum = [];
 
   while (i < lines.length) {
     const raw = lines[i];
+    const container = stack[stack.length - 1];
+
     // fenced code
     if (raw.trim().startsWith('```')) {
       if (!inCodeFence) { inCodeFence = true; codeAccum = []; i++; continue; }
@@ -294,8 +283,43 @@ function parseMarkdownToFragment(md, options) {
     }
     if (inCodeFence) { codeAccum.push(raw); i++; continue; }
 
-    // hr
-    if (/^(---|\*\*\*|___)\s*$/.test(raw)) { const hr = document.createElement('div'); hr.className='hr-line'; hr.textContent='────────────────────'; container.appendChild(hr); i++; continue; }
+    // alignment blocks: <div align="center">, <p align="right">, <center> ... closing tag
+    const am = /^\s*<(?:(?:div|p)\s+align=["']?(left|center|right)["']?|(center))\s*>\s*$/i.exec(raw);
+    if (am) {
+      const d = document.createElement('div'); d.style.textAlign = (am[1] || 'center').toLowerCase();
+      container.appendChild(d); stack.push(d); i++; continue;
+    }
+    if (/^\s*<\/(?:div|p|center)>\s*$/i.test(raw)) { if (stack.length > 1) stack.pop(); i++; continue; }
+
+    // table: a header row followed by a |---|---| separator row (the header may be empty)
+    if (raw.includes('|') && i + 1 < lines.length && lines[i + 1].includes('|') &&
+        /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(lines[i + 1])) {
+      const aligns = lines[i + 1].trim().replace(/^\||\|$/g, '').split('|').map(c => {
+        c = c.trim();
+        return c.startsWith(':') && c.endsWith(':') ? 'center' : c.endsWith(':') ? 'right' : c.startsWith(':') ? 'left' : '';
+      });
+      const table = document.createElement('table'); table.className = 'md-table';
+      let j = i;
+      while (j < lines.length && lines[j].includes('|') && lines[j].trim() !== '') {
+        if (j === i + 1) { j++; continue; } // separator row
+        const cells = lines[j].trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(c => c.trim().replace(/\\\|/g, '|'));
+        const isHead = j === i;
+        if (isHead && cells.every(c => c === '')) { j++; continue; } // empty header: skip it
+        const tr = document.createElement('tr');
+        cells.forEach((c, k) => {
+          const cell = document.createElement(isHead ? 'th' : 'td');
+          if (aligns[k]) cell.style.textAlign = aligns[k];
+          cell.appendChild(replaceInlineRich(c, options));
+          tr.appendChild(cell);
+        });
+        table.appendChild(tr); j++;
+      }
+      const wrap = document.createElement('div'); wrap.className = 'md-table-wrap'; wrap.appendChild(table);
+      container.appendChild(wrap); i = j; continue;
+    }
+
+    // hr (--- *** ___ and spaced variants)
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(raw)) { const hr = document.createElement('hr'); hr.className = 'md-hr'; container.appendChild(hr); i++; continue; }
 
     // heading
     const hm = /^(#{1,6})\s+(.*)$/.exec(raw);
@@ -327,7 +351,7 @@ function parseMarkdownToFragment(md, options) {
     const p = document.createElement('p'); p.appendChild(replaceInlineRich(raw, options)); container.appendChild(p); i++;
   }
 
-  return container;
+  return root;
 }
 
 class RichTextElement extends HTMLElement {
@@ -417,7 +441,7 @@ class RichTextElement extends HTMLElement {
       .dp-richtext-root { color: inherit; line-height: 1.5; white-space: pre-wrap; }
       .dp-richtext-root * { color: inherit; }
       .dp-richtext-root a { color: var(--accent, #6b21a8); text-decoration: underline; cursor: pointer; }
-      .dp-richtext-root code { background:#f3f3f3; padding:0 4px; border-radius:3px; color:#111; }
+      .dp-richtext-root code { background:#f3f3f3; padding:0 4px; border-radius:3px; color:#111; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:.92em; }
       .dp-richtext-root.is-markdown { white-space: normal; }
       .is-markdown > :first-child { margin-top:0; }
       .is-markdown > :last-child { margin-bottom:0; }
@@ -426,10 +450,20 @@ class RichTextElement extends HTMLElement {
       .md-h1 { font-size:22px; }
       .md-h2 { font-size:18px; }
       .md-h3 { font-size:16px; }
-      .md-blockquote { font-style:italic; color: inherit; opacity:0.9; }
-      .hr-line { color: inherit; opacity:0.6; }
-      ul, ol { margin:6px 0 6px 20px; }
+      .md-h4 { font-size:15px; }
+      .md-h5 { font-size:14px; }
+      .md-h6 { font-size:13px; opacity:0.8; }
+      .md-blockquote { margin:4px 0; padding:2px 0 2px 12px; border-left:3px solid var(--accent, #6b21a8); font-style:italic; opacity:0.9; }
+      .md-hr { border:0; border-top:1px solid rgba(128,128,128,.4); margin:14px 0; }
+      pre { background:rgba(128,128,128,.16); border-radius:8px; padding:10px 12px; margin:8px 0; overflow:auto; white-space:pre; }
+      .dp-richtext-root pre code { background:none; padding:0; color:inherit; }
+      ul, ol { margin:6px 0; padding-left:22px; }
       p { margin:6px 0; }
+      .md-table-wrap { overflow-x:auto; margin:8px 0; }
+      .md-table { border-collapse:collapse; }
+      .md-table th, .md-table td { border:1px solid rgba(128,128,128,.35); padding:6px 12px; text-align:left; vertical-align:top; }
+      .md-table th { background:rgba(128,128,128,.15); font-weight:700; }
+      .md-image { max-width:100%; height:auto; border-radius:10px; vertical-align:top; }
       .emoji-inline { display:inline-block; width:1em; height:1em; vertical-align:middle; }
       .dp-richtext-root a.email-chip { display:inline-flex; align-items:center; gap:.3em; height:1.6em; max-width:100%; box-sizing:border-box; padding:0 .55em 0 .15em; border-radius:999px; background:rgba(128,128,128,.18); border:1px solid rgba(128,128,128,.3); color:inherit; text-decoration:none; vertical-align:middle; white-space:nowrap; }
       .dp-richtext-root a.email-chip:hover { background:rgba(128,128,128,.28); }
@@ -469,9 +503,10 @@ for (const t of TAGS) {
 }
 
 export function createRichTextNode({text='', mode='rich', chatComponents=false}) {
-  const el = document.createElement('div');
-  el.innerHTML = `<${mode === 'markdown' ? 'rich-markdown' : 'rich-text'}${chatComponents ? ' chat-components' : ''}>${escapeHtml(text)}</${mode === 'markdown' ? 'rich-markdown' : 'rich-text'}>`;
-  return el.firstElementChild;
+  const el = document.createElement(mode === 'markdown' ? 'rich-markdown' : 'rich-text');
+  el.setAttribute('text', text);
+  if (chatComponents) el.setAttribute('chat-components', '');
+  return el;
 }
 
 window.DPRichText = { create: createRichTextNode };
