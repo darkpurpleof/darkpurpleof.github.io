@@ -122,17 +122,15 @@ body:not(.light) a.inline{color:#c9a8ff;}
 <script>
 // ---- i18n: the language comes from the address bar (/es/reactivate, /de/reactivate, /ru/reactivate,
 // /ja/reactivate). Anything else, including /reactivate, is English.
+const SITE_TITLE = "DarkPurpleOF's Website";
+
 const I18N = {
   en: {
-    pageTitle: "DarkPurpleOF's Website",
     checking: 'Checking your account…',
     deactivatedTitle: 'Account Deactivated',
     deactivatedText: 'Your account is currently deactivated.',
     reactivate: 'Reactivate',
     reactivating: 'Reactivating…',
-    notLoggedIn: 'Not logged in',
-    pleaseLogin: 'Please {link} first.',
-    loginLink: 'log in',
     reactivated: 'Account reactivated!',
     errInvalidTicket: 'Your login expired. Please log in again.',
     errNotDeactivated: 'This account is not deactivated.',
@@ -143,15 +141,11 @@ const I18N = {
     errFailed: 'Failed to reactivate!'
   },
   es: {
-    pageTitle: 'Sitio web de DarkPurpleOF',
     checking: 'Comprobando tu cuenta…',
     deactivatedTitle: 'Cuenta desactivada',
     deactivatedText: 'Tu cuenta está desactivada actualmente.',
     reactivate: 'Reactivar',
     reactivating: 'Reactivando…',
-    notLoggedIn: 'No has iniciado sesión',
-    pleaseLogin: 'Por favor, {link} primero.',
-    loginLink: 'inicia sesión',
     reactivated: '¡Cuenta reactivada!',
     errInvalidTicket: 'Tu inicio de sesión expiró. Vuelve a iniciar sesión.',
     errNotDeactivated: 'Esta cuenta no está desactivada.',
@@ -162,15 +156,11 @@ const I18N = {
     errFailed: '¡No se pudo reactivar!'
   },
   de: {
-    pageTitle: 'Website von DarkPurpleOF',
     checking: 'Dein Konto wird geprüft…',
     deactivatedTitle: 'Konto deaktiviert',
     deactivatedText: 'Dein Konto ist derzeit deaktiviert.',
     reactivate: 'Reaktivieren',
     reactivating: 'Wird reaktiviert…',
-    notLoggedIn: 'Nicht angemeldet',
-    pleaseLogin: 'Bitte {link}, um fortzufahren.',
-    loginLink: 'melde dich an',
     reactivated: 'Konto reaktiviert!',
     errInvalidTicket: 'Deine Anmeldung ist abgelaufen. Bitte melde dich erneut an.',
     errNotDeactivated: 'Dieses Konto ist nicht deaktiviert.',
@@ -181,15 +171,11 @@ const I18N = {
     errFailed: 'Reaktivierung fehlgeschlagen!'
   },
   ru: {
-    pageTitle: 'Сайт DarkPurpleOF',
     checking: 'Проверяем ваш аккаунт…',
     deactivatedTitle: 'Аккаунт деактивирован',
     deactivatedText: 'Ваш аккаунт сейчас деактивирован.',
     reactivate: 'Восстановить',
     reactivating: 'Восстановление…',
-    notLoggedIn: 'Вы не вошли в систему',
-    pleaseLogin: 'Сначала {link}.',
-    loginLink: 'войдите в аккаунт',
     reactivated: 'Аккаунт восстановлен!',
     errInvalidTicket: 'Срок действия входа истёк. Войдите снова.',
     errNotDeactivated: 'Этот аккаунт не деактивирован.',
@@ -200,15 +186,11 @@ const I18N = {
     errFailed: 'Не удалось восстановить аккаунт!'
   },
   ja: {
-    pageTitle: 'DarkPurpleOF のウェブサイト',
     checking: 'アカウントを確認しています…',
     deactivatedTitle: 'アカウントは無効化されています',
     deactivatedText: 'お使いのアカウントは現在無効化されています。',
     reactivate: '再有効化',
     reactivating: '再有効化中…',
-    notLoggedIn: 'ログインしていません',
-    pleaseLogin: 'まず{link}してください。',
-    loginLink: 'ログイン',
     reactivated: 'アカウントを再有効化しました！',
     errInvalidTicket: 'ログインの有効期限が切れました。もう一度ログインしてください。',
     errNotDeactivated: 'このアカウントは無効化されていません。',
@@ -232,11 +214,10 @@ function t(key, vars){
 
 // Same prefixes the topbar uses: English has none, the others are /es, /de, /ru, /ja.
 const PREFIX = LANG === 'en' ? '' : '/' + LANG;
-const LOGIN_PATH = PREFIX + '/login';
 const HOME_PATH = PREFIX ? PREFIX + '/' : '/';
 
 document.documentElement.lang = LANG;
-document.title = t('pageTitle');
+document.title = SITE_TITLE;
 document.getElementById('card').setAttribute('aria-label', t('deactivatedTitle'));
 document.getElementById('title').textContent = t('checking');
 document.getElementById('reactivate-btn').textContent = t('reactivate');
@@ -287,20 +268,7 @@ const ERROR_KEYS = {
 let ticket = sessionStorage.getItem('reactivate_ticket');
 let handled = false;
 
-function showSignedOut(){
-  $('title').textContent = t('notLoggedIn');
-  // the sentence has a {link} slot, so the link text and the words around it can be ordered per language
-  const [before, after] = t('pleaseLogin').split('{link}');
-  const link = document.createElement('a');
-  link.className = 'inline';
-  link.href = LOGIN_PATH;
-  link.textContent = t('loginLink');
-  $('text').replaceChildren(before || '', link, after || '');
-  btn.hidden = true;
-}
-
 function showDeactivated(){
-  document.title = t('deactivatedTitle') + ' · ' + t('pageTitle');
   $('title').textContent = t('deactivatedTitle');
   $('text').textContent = t('deactivatedText');
   btn.textContent = t('reactivate');
@@ -313,12 +281,11 @@ if (ticket) {
   showDeactivated();
 }
 
-// No ticket: a normal signed-in user has nothing to reactivate, anyone else must log in first.
+// No ticket: a normal signed-in user goes to their home, anyone else goes to /.
 auth.onAuthStateChanged(user => {
   if (handled) return;
   handled = true;
-  if (user) window.location.replace(HOME_PATH);
-  else showSignedOut();
+  window.location.replace(user ? HOME_PATH : '/');
 });
 
 btn.addEventListener('click', async () => {
@@ -340,8 +307,8 @@ btn.addEventListener('click', async () => {
       if (data.error === 'reactivate/invalid-ticket'){
         sessionStorage.removeItem('reactivate_ticket');
         ticket = null;
-        showSignedOut();
         showToast(t(ERROR_KEYS[data.error]), 'red');
+        setTimeout(() => window.location.replace('/'), 1500);
         return;
       }
       throw new Error(ERROR_KEYS[data.error] ? t(ERROR_KEYS[data.error]) : t('errRequest', { status: res.status }));
